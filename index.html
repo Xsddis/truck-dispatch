@@ -381,7 +381,8 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
       </div>
       <div id="pxPrev" style="margin-top:10px"></div>
     </details>
-    <form class="panel" id="addForm" autocomplete="off">
+    <details class="panel px" id="addBox"><summary><b>Add one order by hand</b> <span class="hint">type one customer at a time</span></summary>
+    <form id="addForm" autocomplete="off" style="margin-top:12px">
       <div class="oc-grid">
         <div class="oc-fields">
           <div class="oc-step"><span class="oc-num">1</span>Customer</div>
@@ -437,6 +438,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
         </aside>
       </div>
     </form>
+    </details>
     <div class="filters">
       <label>Status
         <select id="fStatus">
@@ -1255,7 +1257,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     if(!c){toast("Please enter the customer");return}
     var pk=$("aPickup").value.trim();
     if(pk&&pk!==DEF&&!inList(S.pick,pk)){toast("Pick the pickup point from the suggestions, or leave it blank");return}
-    if(!$("aDept").value){toast("Please select your department");return}
+    if(!S.myDept&&!$("aDept").value){toast("Please select your department");return}
     if(!$("aProduct").value||!$("aLoad").value){toast("Please select product and loading date");return}
     var lt=$("aLoad").value,ul=$("aUnload").value,pk2=lt+"|"+ul;
     if(S.pastOk!==pk2){
@@ -1278,7 +1280,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     var id=ids[0];
     var o={customer:c.name,customerId:c.id,address:addr,contact:c.contact||"",phone:c.phone||"",remark:c.remark||"",
       mapLink:(addr===String(c.address||"").trim())?(c.mapLink||""):"",stops:extras,
-      dept:(!S.isAdmin&&S.myDept)?S.myDept:$("aDept").value,product:$("aProduct").value,mt:30,loadDate:$("aLoad").value,unloadDate:$("aUnload").value,pickup:pk||DEF,
+      dept:S.myDept||$("aDept").value,product:$("aProduct").value,mt:30,loadDate:$("aLoad").value,unloadDate:$("aUnload").value,pickup:pk||DEF,
       status:"待派车",transporter:"",truck:"",driver:"",driverPhone:"",dn:"",createdBy:S.myId||"",createdAt:Date.now()};
     $("aSubmit").disabled=true;
     Promise.all(ids.map(function(x){return setDoc("orders/"+x,JSON.parse(JSON.stringify(o)))})).then(function(){
@@ -1349,7 +1351,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
       h+='<tr'+(o.ok?'':' style="background:#fde2e2"')+'><td class="l"><b>'+esc(o.cust.name)+'</b>'+(o.known?' <span style="color:#166534">✓</span>':'')+'</td><td class="l">'+esc(String(o.address).replace(/\s*\n\s*/g," "))+'</td><td>'+esc(o.unload)+'</td><td>'+esc(o.load)+'</td><td>'+esc(o.pickup)+'</td><td><input data-px="'+i+'" data-pf="product" value="'+esc(o.product)+'" list="dlProd" style="width:110px"></td><td>'+esc(o.remark)+'</td><td><input data-px="'+i+'" data-pf="trucks" type="number" min="1" max="20" value="'+o.trucks+'" style="width:56px"></td><td style="text-align:left;color:'+(o.ok?'#9a6700':'#b42318')+'">'+(bad.length?esc(bad.join(", ")):'<span style="color:#166534">OK</span>')+'</td></tr>'});
     box.innerHTML=h+'</tbody></table></div><div class="hint" style="margin-top:6px">✓ = customer found in the list (saved address is used). Red rows are skipped.</div>';
     $("pxGo").hidden=!tot;$("pxGo").textContent="Create "+tot+" order(s)"}
-  function pxDeptInit(){var auto=!S.isAdmin&&S.myDept;$("pxDeptWrap").hidden=!!auto;if(!$("pxDept").value)$("pxDept").value=auto||($("aDept").value||"")}
+  function pxDeptInit(){var auto=S.myDept;$("pxDeptWrap").hidden=!!auto;if(!$("pxDept").value)$("pxDept").value=auto||($("aDept").value||"")}
   $("pxBox").addEventListener("toggle",pxDeptInit);
   $("pxRead").addEventListener("click",function(){S.px=pxParse($("pxText").value);pxRender()});
   $("pxClear").addEventListener("click",function(){$("pxText").value="";S.px=[];$("pxPrev").innerHTML="";$("pxGo").hidden=true});
@@ -1357,7 +1359,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     if(t.dataset.pf==="trucks")o.trucks=Math.max(1,Math.min(20,parseInt(t.value,10)||1));else o.product=t.value.trim();pxRender()});
   $("pxGo").addEventListener("click",function(){
     if(!S.db){toast("Not signed in");return}
-    var dept=(!S.isAdmin&&S.myDept)?S.myDept:$("pxDept").value;if(!dept){toast("Please select the department");return}
+    var dept=S.myDept||$("pxDept").value;if(!dept){toast("Please select the department");return}
     var list=S.px.filter(function(o){return o.ok}),docs=[],used={};
     list.forEach(function(o){for(var k=0;k<o.trucks;k++){var nc;do{nc=newCode()}while(used[nc]||S.orders.some(function(x){return x.id===nc}));used[nc]=1;
       var c=o.cust;docs.push([nc,{customer:c.name,customerId:c.id||"",address:o.address,contact:c.contact||"",phone:c.phone||"",remark:o.remark||c.remark||"",
@@ -1616,8 +1618,8 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
   setInterval(function(){if(S.orders&&S.orders.length)autoDeliver()},600000);
   /* ---- department assignment (by email) ---- */
   function dmId(e){return "e_"+String(e).toLowerCase().replace(/[^a-z0-9]+/g,"_")}
-  function applyDept(){var d=$("aDept");if(!d)return;if(!S.isAdmin&&S.myDept){d.value=S.myDept;d.disabled=true;d.title="Your department is set automatically"}else{d.disabled=false;d.title="";if(S.isAdmin&&!d.value)d.value="Logistics"}
-    var lb=d.closest("label");if(lb)lb.hidden=(!S.isAdmin&&!!S.myDept)}
+  function applyDept(){var d=$("aDept");if(!d)return;if(S.myDept){d.value=S.myDept;d.disabled=true;d.title="Your department is set automatically"}else{d.disabled=false;d.title="";if(S.isAdmin&&!d.value)d.value="Logistics"}
+    var lb=d.closest("label");if(lb)lb.hidden=!!S.myDept;if($("pxDeptWrap"))pxDeptInit()}
   function computeMyDept(){
     var e=S.myEmail,hit=e?S.deptmap.filter(function(x){return String(x.email||"").toLowerCase()===e})[0]:null;
     S.myDept=(hit&&DEPTS.indexOf(hit.dept)>=0)?hit.dept:"";applyDept()}
