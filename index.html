@@ -325,6 +325,8 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
 .px summary{cursor:pointer;list-style:revert}
 .px textarea{width:100%;margin-top:8px;font-size:12px;min-height:90px}
 .px .mtbl{min-width:0!important}
+.ot td.ot-ck,.ot th.ot-ck{width:30px;text-align:center}
+.ot td.ot-ck input,.ot th.ot-ck input{width:16px;height:16px;cursor:pointer}
 .dt-retmark{font-size:18px;color:#a17c00;padding-left:6px}
 .ret-box{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end}
 .ret-lbl{width:100%;font-size:12.5px;color:#7a5d00}
@@ -934,9 +936,12 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     if(cEd)h+=sfld(id,st,k,"remark","Remark",true,{wide:true,area:true});
     else if(st.remark)h+='<div class="f wide"><span class="k">Remark</span><span class="v">'+esc(st.remark)+'</span></div>';
     return h+'</div></div>'}
+  function canDel(o){return !!o&&!isRet(o)&&(S.isAdmin||(mine(o)&&undispatched(o)))}
+  function oselIds(){S.osel=S.osel||{};return Object.keys(S.osel).filter(function(id){return S.orders.some(function(o){return o.id===id&&canDel(o)})})}
   function ordersTableHtml(list){
     list=list.slice().sort(function(a,b){var x=String(a.loadDate||"9"),y=String(b.loadDate||"9");return x<y?-1:x>y?1:dtRank(a)-dtRank(b)});
-    var h='<div class="dt-wrap ot-wrap"><table class="dt ot"><thead><tr><th>DN</th><th>Customer</th><th>Load</th><th>Product</th><th>Status</th><th>Transporter</th><th>Truck no.</th><th></th></tr></thead><tbody>';
+    S.osel=S.osel||{};var dl=list.filter(canDel);
+    var h='<div class="dt-wrap ot-wrap"><table class="dt ot"><thead><tr><th class="ot-ck">'+(dl.length?'<input type="checkbox" id="oselAll" title="Tick all orders you can delete"'+(dl.every(function(o){return S.osel[o.id]})?' checked':'')+'>':'')+'</th><th>DN</th><th>Customer</th><th>Load</th><th>Product</th><th>Status</th><th>Transporter</th><th>Truck no.</th><th></th></tr></thead><tbody>';
     list.forEach(function(o){
       var id=esc(o.id),vd=!!o.voided,st=o.status||"待派车",stops=stopsOf(o),n=stops.length;
       var open=!!S.open["o:"+o.id]||S.editId===o.id;
@@ -945,13 +950,14 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
       var barCls=vd?"bar-void":({"待派车":"bar-new","已派车":"bar-asg","已送达":"bar-done"}[st]||"");
       var tba='<span class="rv-tba">TBA</span>';
       h+='<tr class="dt-r ot-r '+barCls+(vd?' dt-void':'')+'" data-otog="'+id+'">';
+      h+='<td class="ot-ck">'+(canDel(o)?'<input type="checkbox" class="osel" data-osel="'+id+'"'+(S.osel[o.id]?' checked':'')+' aria-label="Select order">':'')+'</td>';
       h+='<td class="ot-dn">'+(dns.length?esc(dns.join(" & ")):tba)+'</td>';
       h+='<td class="dt-cust"><b>'+esc(stops.map(function(x){return x.customer}).filter(Boolean).join(" + "))+'</b>'+(n>1?' <span class="pill s-assigned">'+n+' stops</span>':'')+'<div class="hint">'+id+(o.dept?' · '+esc(o.dept):'')+'</div></td>';
       h+='<td>'+esc(rvDay(o.loadDate))+'</td><td>'+esc(o.product||"—")+'</td>';
       h+='<td><span class="pill '+stCls+'">'+esc(stTxt)+'</span></td>';
       h+='<td>'+(o.transporter?esc(o.transporter):'—')+'</td><td>'+(o.truck?esc(o.truck):(o.transporter?tba:'—'))+'</td>';
       h+='<td><button type="button" class="btn small dt-more" data-otog="'+id+'" aria-label="Show details">'+(open?'▴':'▾')+'</button></td></tr>';
-      if(open)h+='<tr class="dt-x"><td colspan="8">'+rowHtml(o,false)+'</td></tr>'});
+      if(open)h+='<tr class="dt-x"><td colspan="9">'+rowHtml(o,false)+'</td></tr>'});
     return h+'</tbody></table></div>'}
   function renderOQuick(){
     var box=$("oQuick");if(!box)return;
@@ -961,7 +967,8 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     var wait=inDay.filter(function(o){return !o.voided&&(o.status||"待派车")==="待派车"}).length,fs=$("fStatus").value;
     function ch(lbl,act,on){return '<button type="button" class="oc-chip'+(on?' on':'')+'" data-oq="'+act+'">'+lbl+'</button>'}
     box.innerHTML='<div class="oq-row">'+ch("Today ("+c.t+")","d:"+t,cur===t)+ch("Tomorrow ("+c.tm+")","d:"+tm,cur===tm)+ch("All ("+c.all+")","d:",!cur)+'</div>'
-      +'<div class="oq-row">'+ch("All status","s:active",fs==="active")+ch("Waiting for truck ("+wait+")","s:待派车",fs==="待派车")+ch("Assigned","s:已派车",fs==="已派车")+'</div>'}
+      +'<div class="oq-row">'+ch("All status","s:active",fs==="active")+ch("Waiting for truck ("+wait+")","s:待派车",fs==="待派车")+ch("Assigned","s:已派车",fs==="已派车")+'</div>'
+      +(function(){var n=oselIds().length;return n?'<div class="oq-row"><button type="button" class="btn small danger" id="oselDel">'+(S.oselArm?'Sure? Delete '+n+' order(s) – tap again':'🗑 Delete '+n+' selected')+'</button><button type="button" class="btn small" id="oselClr">Clear</button></div>':''})()}
   function rvDay(s){if(!s)return "No date";var p=String(s).split("-");if(p.length!==3)return String(s);var d=new Date(+p[0],+p[1]-1,+p[2]);return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+" "+(+p[2])+"/"+(+p[1])}
   function routeView(o,stops,n,id,vd,isAdm,mayVoid,canE,disp,st){
     var h='<div class="rv">';
@@ -1213,6 +1220,16 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     if(act!=="del")return;
     if(S.delArm!==id){S.delArm=id;renderOrders(true);return}
     var rs=retsOf(id);delDoc("orders/"+id).then(function(){rs.forEach(function(r){delDoc("orders/"+r.id).catch(function(){})});S.delArm=null;S.editId=null;toast("Deleted")}).catch(showErr)}
+  $("orderList").addEventListener("change",function(e){var t=e.target;S.osel=S.osel||{};
+    if(t.id==="oselAll"){[].forEach.call($("orderList").querySelectorAll("input.osel"),function(c){if(t.checked)S.osel[c.dataset.osel]=1;else delete S.osel[c.dataset.osel]});S.oselArm=false;renderOrders(true);return}
+    if(t.classList&&t.classList.contains("osel")){if(t.checked)S.osel[t.dataset.osel]=1;else delete S.osel[t.dataset.osel];S.oselArm=false;renderOQuick()}});
+  $("oQuick").addEventListener("click",function(e){
+    if(e.target.closest("#oselClr")){S.osel={};S.oselArm=false;renderOrders(true);return}
+    if(!e.target.closest("#oselDel"))return;
+    var ids=oselIds();if(!ids.length)return;
+    if(!S.oselArm){S.oselArm=true;renderOQuick();setTimeout(function(){if(S.oselArm){S.oselArm=false;renderOQuick()}},5000);return}
+    S.oselArm=false;var all=[];ids.forEach(function(id){all.push(id);retsOf(id).forEach(function(r){all.push(r.id)})});
+    Promise.all(all.map(function(id){return delDoc("orders/"+id).then(function(){return 1},function(){return 0})})).then(function(r){var ok=0;ids.forEach(function(id,i){});r.forEach(function(x){ok+=x});S.osel={};renderOrders(true);toast(ids.length+" order(s) deleted"+(ok<all.length?" ("+(all.length-ok)+" could not be deleted)":""))})});
   $("dInfo").addEventListener("click",function(e){if(e.target.closest("#dAllDates")){$("dDate").value="";renderOrders(true)}});
   $("dispList").addEventListener("change",function(e){var t=e.target;if(t.id==="xlAll"){[].forEach.call($("dispList").querySelectorAll("input.pick"),function(c){if(t.checked)S.sel[c.dataset.pick]=1;else delete S.sel[c.dataset.pick]});renderOrders(true);renderBulk();return}
     if(t.classList&&t.classList.contains("pick")){if(t.checked)S.sel[t.dataset.pick]=1;else delete S.sel[t.dataset.pick];renderBulk()}});
