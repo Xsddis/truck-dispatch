@@ -571,7 +571,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
         <button class="btn primary" id="wImg" type="button">Copy as image</button>
         <button class="btn" id="wXls" type="button">Download Excel</button>
       </div>
-      <p class="hint" style="margin:10px 0 0">Only our own shipments (pickup XSD KULIM; Paper roll, Pallet, or both). Same order as the Dispatch table. Priority and Remark can be typed here or in Dispatch. When you copy or download, the truck numbers are remembered; if you change a truck afterwards, the old number stays in “车号或柜号” and the new one appears in “更换车号” (yellow).</p>
+      <p class="hint" style="margin:10px 0 0">Only our own shipments (pickup XSD KULIM; roll, sheet or pallet). Same order as the Dispatch table. Priority and Remark can be typed here or in Dispatch. When you copy or download, the truck numbers are remembered; if you change a truck afterwards, the old number stays in “车号或柜号” and the new one appears in “更换车号” (yellow).</p>
     </div>
     <div class="wh-box"><div class="wh-title">LOCAL</div><div id="wTable"></div></div>
     <div id="wImgBox" hidden style="margin-top:12px"><img id="wImgEl" alt="Warehouse list image" style="max-width:100%;border:1px solid var(--line);border-radius:8px"></div>
@@ -1849,7 +1849,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
   function whMD(s){var p=String(s||"").split("-");return p.length===3?(+p[1])+"-"+(+p[2]):String(s||"")}
   function whList(){
     var d=$("wDate").value;
-    var l=S.orders.filter(function(o){return !isRet(o)&&!o.voided&&o.loadDate===d&&(o.status||"待派车")!=="已取消"&&(!o.pickup||/XSD\s*KULIM/i.test(o.pickup))&&PRODUCTS.indexOf(o.product)>=0});
+    var l=S.orders.filter(function(o){return !isRet(o)&&!o.voided&&o.loadDate===d&&(o.status||"待派车")!=="已取消"&&(!o.pickup||/XSD\s*KULIM/i.test(o.pickup))&&/roll|sheet|pallet/i.test(o.product||"")});
     var g={},keys=[];l.forEach(function(o){var k=o.transporter||"";if(!g[k]){g[k]=[];keys.push(k)}g[k].push(o)});
     keys.sort(function(a,b){if(!a)return -1;if(!b)return 1;return a.localeCompare(b)});
     var out=[];keys.forEach(function(k){g[k].sort(function(a,b){return dtRank(a)-dtRank(b)});out=out.concat(g[k])});return out}
