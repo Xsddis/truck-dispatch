@@ -220,7 +220,7 @@ table.wh td.wh-chg{background:#ffff00;font-weight:700}
 table.wh input{width:100%;border:1px solid transparent;background:transparent;text-align:center;padding:3px 4px;font-size:13px;color:#111;height:auto}
 table.wh input:hover,table.wh input:focus{border-color:#bbb;background:#fff}
 
-.dt-wrap{max-height:calc(100vh - 120px);overflow:auto}
+.dt-wrap{max-height:none;overflow:visible}
 .dt th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
 .dt td{padding:4px 5px;vertical-align:middle}
 .dt input,.dt select{height:28px;padding:2px 6px;font-size:12.5px}
@@ -271,7 +271,8 @@ table.wh input:hover,table.wh input:focus{border-color:#bbb;background:#fff}
 .xl{font-size:12px}
 body.wide .wrap{max-width:none;padding-left:14px;padding-right:14px}
 table.dt.xl{table-layout:fixed;width:100%;min-width:0!important}
-.dt-wrap:has(table.xl){overflow-x:hidden}
+.dt-wrap:has(table.xl){overflow:visible}
+@media (max-width:1100px){.dt-wrap{overflow-x:auto}}
 .xl th{white-space:normal!important;font-size:11.5px;line-height:1.2;padding:6px 2px!important;overflow-wrap:anywhere}
 .xl td{overflow:hidden}
 .xl td input,.xl td select,.xl td textarea.xl-ta{min-width:0!important;font-size:12px;padding-left:2px!important;padding-right:2px!important}
