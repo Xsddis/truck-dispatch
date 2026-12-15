@@ -321,6 +321,9 @@ table.dt.xl{table-layout:fixed;width:100%;min-width:0!important}
 .xl{font-size:9.5px!important}.xl th{font-size:9px!important}.xl td input,.xl td select,.xl td textarea.xl-ta{font-size:9.5px!important}.xl td input[type=date]{font-size:9px!important}.xl td.xl-addr{font-size:9.5px!important}.xl td.xl-cust .hint{font-size:8.5px!important}.xl td.dt-c0 .xl-acts .btn,.xl td.dt-c0 .dt-move .btn{font-size:9px!important}
 .mtbl{font-size:9.5px!important;min-width:0!important}.mtbl th{font-size:9px!important;padding:5px 3px!important;white-space:normal!important}.mtbl td{padding:3px!important}
 table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5px 3px!important}table.wh input{font-size:9.5px!important}
+.px summary{cursor:pointer;list-style:revert}
+.px textarea{width:100%;margin-top:8px;font-size:12px;min-height:90px}
+.px .mtbl{min-width:0!important}
 .dt-retmark{font-size:18px;color:#a17c00;padding-left:6px}
 .ret-box{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end}
 .ret-lbl{width:100%;font-size:12.5px;color:#7a5d00}
@@ -362,6 +365,17 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
 
   <section id="view-orders">
     <div class="donebox" id="aDone" hidden></div>
+    <details class="panel px" id="pxBox">
+      <summary><b>Paste orders from Excel</b> <span class="hint">copy the rows from your order sheet and paste them here – many orders at once</span></summary>
+      <textarea id="pxText" rows="5" placeholder="In Excel: select the order rows (you can include the header row) → Ctrl+C → click here → Ctrl+V"></textarea>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+        <label id="pxDeptWrap" style="max-width:220px">Department<select id="pxDept"><option value="">Select</option><option>Jolin (PM1+PM2)</option><option>Suting (PM2)</option><option>CM1</option><option>Logistics</option></select></label>
+        <button type="button" class="btn" id="pxRead">Check rows</button>
+        <button type="button" class="btn primary" id="pxGo" hidden>Create orders</button>
+        <button type="button" class="btn" id="pxClear">Clear</button>
+      </div>
+      <div id="pxPrev" style="margin-top:10px"></div>
+    </details>
     <form class="panel" id="addForm" autocomplete="off">
       <div class="oc-grid">
         <div class="oc-fields">
@@ -1266,6 +1280,86 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
       $("aCust").value="";$("aProduct").value="";S.unTouched=false;$("aUnload").value=addDays($("aLoad").value||today(),1);$("aPickup").value=DEF;$("aAddress").value="";$("aPreview").textContent="";$("aStops").innerHTML="";
       S.pastOk=null;showDone(id,o,ids)
     }).catch(function(err){toast("Failed to add: "+((err&&err.message)||err))}).then(function(){$("aSubmit").disabled=false})});
+
+  /* ---- paste orders from Excel ---- */
+  var PICKMAP={"IP":"XSD KULIM"};
+  function pxTSV(t){var rows=[],row=[],cell="",q=false,i=0;t=String(t||"").replace(/\r\n?/g,"\n");
+    for(;i<t.length;i++){var ch=t[i];
+      if(q){if(ch==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch;continue}
+      if(ch==='"'&&cell===""){q=true;continue}
+      if(ch==="\t"){row.push(cell);cell="";continue}
+      if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell="";continue}
+      cell+=ch}
+    if(cell!==""||row.length){row.push(cell);rows.push(row)}
+    return rows.map(function(r){return r.map(function(c){return String(c).replace(/\s+\n/g,"\n").trim()})}).filter(function(r){return r.some(function(c){return c})})}
+  function pxDate(s){s=String(s||"").trim();var m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})$/);if(m){var y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")}
+    m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");return ""}
+  function pxProduct(s){var t=String(s||"");if(!/(roll|sheet|pallet)/i.test(t)||t.length>40)return "";var r=/roll/i.test(t),sh=/sheet/i.test(t),pl=/pallet/i.test(t);
+    if(sh&&r)return "Sheet form & Roll";if(sh)return "Sheet form";if(r&&pl)return "Paper Roll & Pallet";if(r)return "Roll";if(pl)return "Pallet";return ""}
+  function pxNorm(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+  function pxCustomer(text){
+    var n=pxNorm(text),best=null;
+    S.cust.forEach(function(c){var k=pxNorm(c.name);if(k.length>=4&&n.indexOf(k)===0&&(!best||k.length>pxNorm(best.name).length))best=c});
+    if(best)return {c:best,addr:String(best.address||"").trim()||text,known:true};
+    var m=String(text).match(/^([\s\S]*?\b(SDN\.?\s*BHD\.?|BERHAD|BHD\.?))/i),name,rest;
+    if(m){name=m[1].replace(/\s+/g," ").trim();rest=String(text).slice(m[0].length).replace(/^[\s,.]+/,"")}
+    else{var lines=String(text).split("\n");name=lines[0].split(",")[0].trim();rest=String(text).slice(name.length).replace(/^[\s,.]+/,"")}
+    return {c:{name:name,id:"",address:rest,contact:"",phone:"",remark:"",mapLink:"",typed:true},addr:rest||String(text),known:false}}
+  function pxParse(text){
+    var rows=pxTSV(text),map=null,out=[];
+    rows.forEach(function(r){
+      var low=r.map(function(c){return c.toLowerCase()});
+      if(low.some(function(c){return /address|地址/.test(c)})&&low.some(function(c){return /date|日期|remark|备注/.test(c)})){
+        map={};low.forEach(function(c,i){
+          if(/address|地址/.test(c))map.addr=i;else if(/arrival|要求|unload/.test(c))map.unload=i;else if(/pick\s*up\s*date|提货日期|loading date/.test(c))map.load=i;
+          else if(/location|地点|pickup/.test(c))map.pick=i;else if(/remark|备注/.test(c))map.remark=i;else if(/^mt$|\bmt\b|吨/.test(c))map.mt=i;
+          else if(/product|cargo|type of/.test(c))map.product=i;else if(/^dn|dn no/.test(c))map.dn=i});
+        return}
+      var o={mt:0,addrText:"",unload:"",load:"",pick:"",product:"",remark:"",dn:""};
+      if(map){o.addrText=r[map.addr]||"";o.unload=pxDate(r[map.unload]);o.load=pxDate(r[map.load]);o.pick=r[map.pick]||"";o.remark=r[map.remark]||"";
+        o.mt=parseFloat(r[map.mt])||0;o.product=pxProduct(r[map.product])||"";o.dn=map.dn!=null?(r[map.dn]||""):"";
+        if(!o.mt)r.forEach(function(c){var v=parseFloat(c);if(!o.mt&&/^\d{2,3}$/.test(c)&&v>=10&&v<=600)o.mt=v})}
+      else{var dates=[];r.forEach(function(c){var d=pxDate(c);if(d){dates.push(d);return}
+          if(!o.mt&&/^\d{2,3}(\.\d+)?$/.test(c)&&+c>=10&&+c<=600){o.mt=+c;return}
+          if(!o.product&&pxProduct(c)&&c.length<=40){o.product=pxProduct(c);o.remark=c;return}
+          if(c.length>25&&c.length>o.addrText.length){o.addrText=c;return}
+          if(!o.pick&&c.length<=20&&(PICKMAP[c.toUpperCase()]||/XSD|KULIM|BENTONG/i.test(c)))o.pick=c});
+        dates.sort();o.load=dates[0]||"";o.unload=dates[dates.length-1]||""}
+      if(!o.addrText)return;
+      if(!o.product&&o.remark&&pxProduct(o.remark))o.product=pxProduct(o.remark);
+      if(o.remark&&pxProduct(o.remark)&&o.remark.length<=20)o.remark="";
+      var cu=pxCustomer(o.addrText);o.cust=cu.c;o.address=cu.addr;o.known=cu.known;
+      var pk=String(o.pick||"").trim();o.pickup=PICKMAP[pk.toUpperCase()]||pk||DEF;
+      o.trucks=Math.max(1,Math.min(20,Math.round((o.mt||30)/30)));
+      out.push(o)});
+    return out}
+  S.px=[];
+  function pxRender(){
+    var l=S.px,box=$("pxPrev");if(!l.length){box.innerHTML='<div class="hint">No order rows found. Copy the rows including the delivery address and dates.</div>';$("pxGo").hidden=true;return}
+    var t=today(),tot=0,h='<div class="mwrap"><table class="mtbl"><thead><tr><th>Customer</th><th>Delivery address</th><th>Unloading date</th><th>Loading date</th><th>Pickup</th><th>Product</th><th>Remark</th><th>Trucks</th><th>Check</th></tr></thead><tbody>';
+    l.forEach(function(o,i){var bad=[];if(!o.load)bad.push("no loading date");if(!o.product)bad.push("no product");if(o.load&&o.load<t)bad.push("loading date is past");if(!o.known)bad.push("new customer");
+      o.ok=!!o.load;if(o.ok)tot+=o.trucks;
+      h+='<tr'+(o.ok?'':' style="background:#fde2e2"')+'><td class="l"><b>'+esc(o.cust.name)+'</b>'+(o.known?' <span style="color:#166534">✓</span>':'')+'</td><td class="l">'+esc(String(o.address).replace(/\s*\n\s*/g," "))+'</td><td>'+esc(o.unload)+'</td><td>'+esc(o.load)+'</td><td>'+esc(o.pickup)+'</td><td><input data-px="'+i+'" data-pf="product" value="'+esc(o.product)+'" list="dlProd" style="width:110px"></td><td>'+esc(o.remark)+'</td><td><input data-px="'+i+'" data-pf="trucks" type="number" min="1" max="20" value="'+o.trucks+'" style="width:56px"></td><td style="text-align:left;color:'+(o.ok?'#9a6700':'#b42318')+'">'+(bad.length?esc(bad.join(", ")):'<span style="color:#166534">OK</span>')+'</td></tr>'});
+    box.innerHTML=h+'</tbody></table></div><div class="hint" style="margin-top:6px">✓ = customer found in the list (saved address is used). Red rows are skipped.</div>';
+    $("pxGo").hidden=!tot;$("pxGo").textContent="Create "+tot+" order(s)"}
+  function pxDeptInit(){var auto=!S.isAdmin&&S.myDept;$("pxDeptWrap").hidden=!!auto;if(!$("pxDept").value)$("pxDept").value=auto||($("aDept").value||"")}
+  $("pxBox").addEventListener("toggle",pxDeptInit);
+  $("pxRead").addEventListener("click",function(){S.px=pxParse($("pxText").value);pxRender()});
+  $("pxClear").addEventListener("click",function(){$("pxText").value="";S.px=[];$("pxPrev").innerHTML="";$("pxGo").hidden=true});
+  $("pxPrev").addEventListener("change",function(e){var t=e.target,i=t.dataset&&t.dataset.px;if(i==null)return;var o=S.px[+i];if(!o)return;
+    if(t.dataset.pf==="trucks")o.trucks=Math.max(1,Math.min(20,parseInt(t.value,10)||1));else o.product=t.value.trim();pxRender()});
+  $("pxGo").addEventListener("click",function(){
+    if(!S.db){toast("Not signed in");return}
+    var dept=(!S.isAdmin&&S.myDept)?S.myDept:$("pxDept").value;if(!dept){toast("Please select the department");return}
+    var list=S.px.filter(function(o){return o.ok}),docs=[],used={};
+    list.forEach(function(o){for(var k=0;k<o.trucks;k++){var nc;do{nc=newCode()}while(used[nc]||S.orders.some(function(x){return x.id===nc}));used[nc]=1;
+      var c=o.cust;docs.push([nc,{customer:c.name,customerId:c.id||"",address:o.address,contact:c.contact||"",phone:c.phone||"",remark:o.remark||c.remark||"",
+        mapLink:o.known?(c.mapLink||""):"",stops:[],dept:dept,product:o.product||"",mt:30,loadDate:o.load,unloadDate:o.unload||"",pickup:o.pickup||DEF,
+        status:"待派车",transporter:"",truck:"",driver:"",driverPhone:"",dn:"",createdBy:S.myId||"",createdAt:Date.now()+docs.length}])}});
+    if(!docs.length)return;
+    $("pxGo").disabled=true;
+    Promise.all(docs.map(function(d){return setDoc("orders/"+d[0],d[1])})).then(function(){toast(docs.length+" order(s) created");$("pxText").value="";S.px=[];$("pxPrev").innerHTML='<div class="hint" style="color:#166534">✓ '+docs.length+' order(s) created. They are in the list below.</div>';$("pxGo").hidden=true})
+      .catch(function(err){toast("Failed: "+((err&&err.message)||err))}).then(function(){$("pxGo").disabled=false})});
 
   /* ---- send tab ---- */
   var SENDABLE=["已派车","已装货","送货中"];
