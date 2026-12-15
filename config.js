@@ -1,0 +1,4 @@
+window.APP_CONFIG = {
+  SUPABASE_URL: "https://aswtpweckymixnhjpljz.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFzd3Rwd2Vja3ltaXhuaGpwbGp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NjIzNzQsImV4cCI6MjExMjMzODM3NH0.4zqyfkQ5sRdUisz7IiAROOYVvL5j1bvtsNKj5Kvjuq0"
+};

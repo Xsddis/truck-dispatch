@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>XSD Truck Orders</title>
+<style>
+:root{--bg:#eaf5ff;--surface:#fff;--line:#d5dbe3;--fg:#17202b;--muted:#5b6776;--accent:#f97316;--info:#1f5fae;--ok:#1b7a46}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.45}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 14px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 14px;cursor:pointer}
+.day{margin:18px 0 6px;font-weight:700;font-size:15px;border-bottom:2px solid var(--line);padding-bottom:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--info);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.meta b{color:var(--fg)}
+.drop{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.drop:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.cust{font-weight:700;font-size:16px}
+.addr{margin:3px 0}
+.small{font-size:13px;color:var(--muted)}
+.remark{margin-top:4px;padding:4px 8px;border-radius:5px;background:#fbeaea;font-size:13px}
+.remark.ok{background:#eef3f8}
+a.map{display:inline-block;margin-top:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;border-radius:6px;padding:9px 18px}
+a.tel{color:var(--info)}
+.empty{padding:30px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px;background:#fff}
+.err{color:#b42318}
+
+.tw{overflow:auto;background:#fff;border:1px solid #8795a5;border-radius:8px;max-height:calc(100vh - 130px)}
+table.sh{border-collapse:collapse;min-width:1350px;width:100%;font-size:13.5px}
+table.sh th{position:sticky;top:0;background:#1f3864;color:#fff;font-weight:700;padding:8px 6px;border:1px solid #8795a5;white-space:nowrap;z-index:1}
+table.sh td{border:1px solid #c3ccd6;padding:6px;text-align:center;vertical-align:middle}
+table.sh td.l{text-align:left}
+table.sh tr.ret td.note{background:#ffff00;font-weight:700}
+table.sh tr.sp td{background:#ffff99}
+table.sh tr.sp td.note{background:#ffff00;font-weight:700}
+table.sh a.mp+a.mp{margin-top:4px}
+table.sh td.pk{background:#f4a259;font-weight:700}
+table.sh td.dn{font-weight:700;white-space:nowrap}
+table.sh td.tba{color:#b45309;font-weight:700}
+table.sh a.mp{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;border-radius:6px;padding:5px 10px;white-space:nowrap}
+.hint2{font-size:12px;color:var(--muted);margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">XSD Truck Orders</h1>
+  <div class="sub" id="sub">Loading…</div>
+  <div class="bar"><span class="small" id="stamp"></span><button id="refresh" type="button">Refresh</button></div>
+  <div id="list"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var WEEK=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function addDays(iso,n){var p=String(iso).split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function fmtDate(s){if(!s)return "";var p=String(s).split("-");if(p.length!==3)return String(s);var d=new Date(+p[0],+p[1]-1,+p[2]);return WEEK[d.getDay()]+" ("+p[2]+"/"+p[1]+"/"+p[0]+")"}
+  function cleanAddr(a){
+    var t=String(a||"").split(/\n/).filter(function(l){return !/^\s*(tel|fax|h\/p|hp|phone|contact|attn|pic)\b/i.test(l)}).join(", ");
+    t=t.replace(/\b(tel|fax|h\/p|hp|phone|contact|attn|pic)\b\s*(no\.?)?\s*[:.\-]?\s*[+(]?\d[\d\s\-\/()+]*/ig,"");
+    t=t.replace(/\b(attn|pic|contact)\b[^,;.]*$/ig,"");
+    t=t.replace(/(^|[,.;]\s*)[^,;.()]*\)\s*$/,"$1");
+    t=t.replace(/\s{2,}/g," ").replace(/[\s,.;:]+$/,"").trim();
+    if(t&&!/malaysia/i.test(t))t+=", Malaysia";
+    return t}
+  var BASE="https://www.google.com/maps/search/?api=1&query=";
+  function mapOf(st){
+    var l=String(st.mapLink||"").trim();
+    if(/^https?:\/\//i.test(l))return l;
+    if(/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(l))return BASE+encodeURIComponent(l.replace(/\s+/g,""));
+    return BASE+encodeURIComponent([st.customer,cleanAddr(st.address)].filter(Boolean).join(", "))}
+  function stopsOf(o){
+    var first={customer:o.customer||"",address:o.address||"",contact:o.contact||"",phone:o.phone||"",remark:o.remark||"",unloadDate:o.unloadDate||"",dn:o.dn||"",mapLink:o.mapLink};
+    return [first].concat(Array.isArray(o.stops)?o.stops:[])}
+
+  var token=new URLSearchParams(location.search).get("t")||"";
+  var cfg=window.APP_CONFIG||{};
+  var sb=null;
+  function render(res){
+    if(!res){
+      $("title").textContent="XSD Truck Orders";
+      $("sub").textContent="";
+      $("list").innerHTML='<div class="empty"><b class="err">This link is not valid or has been replaced.</b><br>Please ask the XSD dispatcher for the latest link.</div>';
+      return}
+    $("title").textContent=res.name;
+    var orders=res.orders||[];
+    $("sub").textContent="XSD International Paper – your assigned trucks ("+orders.length+")";
+    $("stamp").textContent="Updated "+new Date().toLocaleTimeString();
+    if(!orders.length){$("list").innerHTML='<div class="empty">No assigned orders right now. This page refreshes by itself.</div>';return}
+    var par=orders.filter(function(o){return !o.isReturn}),rets=orders.filter(function(o){return o.isReturn});
+    function rk(o){return typeof o.sortOrder==="number"?o.sortOrder:(o.createdAt||0)}
+    par.sort(function(a,b){return String(a.loadDate||"").localeCompare(String(b.loadDate||""))||rk(a)-rk(b)});
+    var seen={},list=[];par.forEach(function(o){list.push(o);rets.filter(function(r){return r.parentId===o.id}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)}).forEach(function(r){list.push(r);seen[r.id]=1})});
+    rets.forEach(function(r){if(!seen[r.id])list.push(r)});
+    function tm12(x){if(!x)return "";var p=String(x).split(":");if(p.length<2)return String(x);var hh=+p[0],ap=hh>=12?"PM":"AM";hh=hh%12||12;return hh+":"+p[1]+" "+ap}
+    function dd(s){var f=fmtDate(s);return f?f.replace(" (","<br>("):""}
+    function pkCell(p){var v=String(p||"XSD KULIM");return '<td class="'+(/^XSD\s*KULIM$/i.test(v.trim())?'':'pk')+'">'+esc(v)+'</td>'}
+    function drv(o){var d=[o.driver,o.driverPhone?'<a class="tel" href="tel:'+esc(String(o.driverPhone).replace(/[^\d+]/g,""))+'">'+esc(o.driverPhone)+'</a>':''].filter(Boolean).join("<br>");return d||"-"}
+    var h='<p class="hint2">Scroll sideways to see all columns. Tap "Map" to open Google Maps.</p><div class="tw"><table class="sh"><thead><tr><th>DN</th><th>MT</th><th>Customer</th><th>Delivery address</th><th>Unloading date</th><th>Loading date</th><th>Loading time</th><th>Pickup</th><th>Truck no.</th><th>Driver</th><th>Remark</th><th>Product</th><th>Map</th></tr></thead><tbody>';
+    list.forEach(function(o){
+      if(o.isReturn&&o.special&&!o.retNote&&(o.spFrom||o.spTo)){
+        var fr=[o.spFrom,String(o.spFromAddr||"").replace(/\s*\n\s*/g," ")].filter(Boolean).join(", "),to=[o.spTo,String(o.spToAddr||"").replace(/\s*\n\s*/g," ")].filter(Boolean).join(", ");
+        h+='<tr class="sp"><td class="dn">'+esc(o.dn||"-")+'</td><td></td><td class="note">★ '+esc(String(o.spType||"SPECIAL TRIP").toUpperCase())+'</td><td class="l"><b>FROM:</b> '+esc(fr||"-")+'<br><b>TO:</b> '+esc(to||"-")+'</td><td>'+dd(o.unloadDate)+'</td><td>'+dd(o.loadDate)+'</td><td>'+esc(tm12(o.loadTime))+'</td><td>'+esc(o.spFrom||"-")+'</td><td>'+esc(o.truck||"")+'</td><td>'+drv(o)+'</td><td>'+esc(o.remark||"")+'</td><td>'+esc(o.product||"")+'</td><td><a class="mp" target="_blank" rel="noopener" href="'+esc(mapOf({customer:o.spFrom,address:o.spFromAddr,mapLink:o.spFromMap}))+'">Map: From</a><br><a class="mp" target="_blank" rel="noopener" href="'+esc(mapOf({customer:o.spTo,address:o.spToAddr,mapLink:o.spToMap}))+'">Map: To</a></td></tr>';return}
+      if(o.isReturn){
+        h+='<tr class="ret"><td colspan="4" class="note">'+esc(String(o.retNote||"RETURN TRIP").toUpperCase())+(o.retTo?'<br><span style="font-weight:400">→ '+esc(o.retTo)+'</span>':'')+'</td><td>'+dd(o.unloadDate)+'</td><td>'+dd(o.loadDate)+'</td><td>'+esc(tm12(o.loadTime))+'</td>'+pkCell(o.pickup||"-")+'<td>'+esc(o.truck||"")+'</td><td>'+drv(o)+'</td><td>'+esc(o.remark||"OTHER ARRANGEMENT")+'</td><td>'+esc(o.product||"")+'</td><td>'+'</td></tr>';return}
+      var ss=stopsOf(o),n=ss.length;
+      ss.forEach(function(x,i){
+        h+='<tr><td class="dn'+(x.dn?'':' tba')+'">'+esc(x.dn||"TBA")+'</td><td>'+(i===0?"30":"Same")+'</td><td class="l">'+(n>1?'<b>('+(i+1)+'/'+n+')</b> ':'')+esc(x.customer)+'</td><td class="l">'+esc(String(x.address||"").replace(/\s*\n\s*/g," "))+((x.contact||x.phone)?'<br><span class="small">Contact '+esc(x.contact||"")+' '+(x.phone?'<a class="tel" href="tel:'+esc(String(x.phone).replace(/[^\d+]/g,""))+'">'+esc(x.phone)+'</a>':'')+'</span>':'')+'</td>';
+        h+='<td>'+dd(x.unloadDate)+'</td><td>'+dd(o.loadDate)+'</td><td>'+esc(tm12(o.loadTime))+'</td>'+pkCell(o.pickup)+'<td>'+esc(o.truck||"")+'</td><td>'+drv(o)+'</td><td>'+esc(x.remark||"")+'</td><td>'+esc(o.product||"")+'</td><td><a class="mp" target="_blank" rel="noopener" href="'+esc(mapOf(x))+'">Map</a></td></tr>'})});
+    h+='</tbody></table></div>';
+    $("list").innerHTML=h}
+  function load(){
+    if(!token){render(null);return}
+    if(!sb){$("sub").textContent="";return}
+    sb.rpc("transporter_view",{p_token:token}).then(function(r){
+      if(r.error){$("list").innerHTML='<div class="empty"><b class="err">Could not load. Check your internet and tap Refresh.</b></div>';return}
+      render(r.data)})}
+  var ok=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&!/YOUR_/.test(cfg.SUPABASE_URL+cfg.SUPABASE_ANON_KEY)&&window.supabase;
+  if(!ok){$("sub").textContent="This page is not set up yet.";}
+  else{sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});load();setInterval(load,60000)}
+  $("refresh").addEventListener("click",load);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
+})();
+</script>
+</body>
+</html>

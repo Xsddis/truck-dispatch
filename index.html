@@ -1,0 +1,1927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Truck Dispatch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>body{margin:0}
+.oc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.oc-grid{grid-template-columns:minmax(0,1fr)}}
+.oc-step{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin:14px 0 8px}
+.oc-step:first-child{margin-top:0}
+.oc-num{width:22px;height:22px;border-radius:50%;background:var(--surface2);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.oc-big{width:100%;height:44px;font-size:15px}
+.oc-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.oc-chip{font:inherit;font-size:14px;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);cursor:pointer}
+.oc-chip:hover{border-color:var(--muted)}
+.oc-chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.oc-date{height:40px;width:auto}
+.oc-dept{width:auto;min-width:180px}
+.oc-ticket{position:sticky;top:12px;border:1.5px dashed var(--line);border-radius:12px;padding:16px;background:var(--surface)}
+.oc-tlabel{font-size:12px;color:var(--muted);text-transform:none;margin-bottom:6px}
+.oc-tcust{font-size:17px;font-weight:600;line-height:1.3}
+.oc-tcust.empty{color:var(--muted);font-weight:500}
+.oc-taddr{font-size:12.5px;color:var(--muted);margin:4px 0 10px;white-space:pre-line;max-height:4.5em;overflow:hidden}
+.oc-trows{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:5px;font-size:13.5px}
+.oc-trows div{display:flex;justify-content:space-between;gap:10px}
+.oc-trows span{color:var(--muted)}
+.oc-trows b{font-weight:600;text-align:right}
+.oc-trows b.miss{color:var(--muted);font-weight:500}
+.oc-tstops{margin-top:10px;font-size:13px;border-top:1px solid var(--line);padding-top:8px}
+.oc-tremark{margin-top:10px;font-size:12.5px;background:var(--surface2);border-radius:8px;padding:6px 8px}
+.oc-tmiss{margin-top:10px;font-size:12.5px;color:var(--muted);min-height:1em}
+.oc-go{width:100%;height:46px;font-size:15px;margin-top:10px}
+.donebox[hidden]{display:none!important}
+.oc-other{flex:1 1 220px;height:40px;min-width:180px}
+</style>
+<style>
+/* Layout: one list for everyone. A quick-add bar on top, one row per order, dispatcher fills the row in place. */
+:root{
+  --bg:#eaf5ff; --surface:#ffffff; --surface2:#e1f0fd; --line:#bcd9f2;
+  --fg:#0f2a44; --muted:#4c6884; --accent:#f97316; --accent-fg:#ffffff;
+  --ok:#15803d; --warn:#b45309; --bad:#c0262d; --info:#0b74d1;
+  --font-body:"Inter","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --font-head:"Space Grotesk","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161d; --surface:#18212b; --surface2:#212c38; --line:#2f3c4a;
+    --fg:#e8edf3; --muted:#9aa7b6; --accent:#ee7a45; --accent-fg:#1a0d05;
+    --ok:#5fcf93; --warn:#e3b341; --bad:#ff8a80; --info:#7ab4f5; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161d; --surface:#18212b; --surface2:#212c38; --line:#2f3c4a;
+  --fg:#e8edf3; --muted:#9aa7b6; --accent:#ee7a45; --accent-fg:#1a0d05;
+  --ok:#5fcf93; --warn:#e3b341; --bad:#ff8a80; --info:#7ab4f5; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.5;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:18px 0 10px}
+h1{font-family:var(--font-head);font-size:22px;margin:0}
+.role{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface)}
+.sync{margin-left:auto;font-size:12px;color:var(--muted)}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid .full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:64px}
+.btn{font:inherit;font-weight:600;border-radius:6px;border:1px solid var(--line);background:var(--surface2);color:var(--fg);padding:8px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.danger{color:var(--bad)}
+.btn.small{padding:4px 10px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{font-size:12px;color:var(--muted)}
+.addbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters label{flex:1 1 150px}
+.orders{display:grid;gap:10px}
+.order{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.order .hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px}
+.sum{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;cursor:pointer;margin-bottom:0}
+.sum .scus{flex:1 1 140px;min-width:0;font-size:14px}
+.sum .sdn{font-weight:600;font-size:13px}
+.sum .arr{margin-left:auto;color:var(--muted)}
+.order:has(.hd) .sum{margin-bottom:8px}
+.stop{border-left:3px solid var(--line);padding:6px 0 6px 10px;margin:10px 0}
+.stop .stophd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px}
+.xrow{border-left:3px solid var(--line);padding:6px 0 6px 10px;margin-top:10px;display:grid;gap:8px}
+.xrow .xhd{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.ghd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid var(--line);padding:10px 2px 3px;margin-top:6px}
+.miss{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--warn);color:var(--warn);background:transparent;border-radius:999px;padding:3px 12px;cursor:pointer}
+.chip.on{background:var(--warn);color:#fff}
+.donebox{border:1px solid var(--ok);border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.mtbl{border-collapse:collapse;font-size:13px;min-width:1350px;width:100%}
+.mtbl th{background:#4a86e8;color:#fff;padding:8px 6px;border:1px solid #8795a5;position:sticky;top:0;white-space:nowrap}
+.mtbl td{padding:6px;border:1px solid #8795a5;text-align:center;vertical-align:middle}
+.mtbl td.l{text-align:left}
+#fAllWrap[hidden],.tabs [hidden],label[hidden]{display:none!important}
+.order{border-left:4px solid var(--line)}
+.order.bar-new{border-left-color:#e08a00}.order.bar-asg{border-left-color:var(--info)}.order.bar-done{border-left-color:var(--ok)}.order.bar-void{border-left-color:#b8bec7;opacity:.75}
+.sum .qa{flex:1 1 170px;max-width:240px;padding:3px 8px;font-size:13px}
+.sum .pick{width:auto;margin:0}
+.bulk{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.bulk[hidden],#tipBox[hidden]{display:none!important}
+.bulk input{flex:1 1 180px;max-width:260px}
+details.past{margin-top:6px}details.past>summary{cursor:pointer;color:var(--muted);font-weight:600;padding:6px 2px}
+details.past .order{margin-top:10px}
+details.more>summary,details.moremenu>summary{cursor:pointer;color:var(--muted);font-weight:600;list-style:none}
+details.moremenu{display:inline-block}details.moremenu>summary{display:inline-block}
+details.more>summary::-webkit-details-marker,details.moremenu>summary::-webkit-details-marker{display:none}
+.addbar{grid-template-columns:2fr 1fr 1fr 1fr auto!important}
+.code{font-family:var(--font-head);font-weight:700;font-size:13px}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid currentColor}
+.s-new{color:var(--warn)} .s-assigned,.s-loaded,.s-way{color:var(--info)} .s-done{color:var(--ok)} .s-cancel{color:var(--muted)}
+.order .hd select{width:auto;padding:3px 8px;font-size:12px;font-weight:600}
+.maplink{display:inline-block;font-weight:600;color:var(--info);text-decoration:none;border:1px solid var(--info);border-radius:6px;padding:2px 10px;font-size:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px 12px}
+.f{display:flex;flex-direction:column;gap:2px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f .k{font-size:11px;color:var(--muted);font-weight:500}
+.f .v{overflow-wrap:anywhere}
+.f input,.f select{padding:5px 8px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.err{background:var(--surface);border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:6px;font-weight:600;z-index:20}
+.tlist{display:grid;gap:6px;margin-top:12px}
+.trow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--bg)}
+textarea.copybox{width:100%;min-height:120px;font-size:12px;margin-top:8px}
+details.panel>summary{cursor:pointer;font-family:var(--font-head);font-size:16px;font-weight:700}
+details.panel[open]>summary{margin-bottom:10px}
+@media (max-width:820px){.addbar{grid-template-columns:repeat(2,minmax(0,1fr))!important}.addbar .btn{grid-column:1/-1}}
+@media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%22140%22%20viewBox%3D%220%200%20220%20140%22%3E%3Cg%20fill%3D%22%230b74d1%22%20fill-opacity%3D%220.045%22%3E%3Crect%20x%3D%2220%22%20y%3D%2240%22%20width%3D%2270%22%20height%3D%2234%22%20rx%3D%224%22/%3E%3Cpath%20d%3D%22M92%2050h22l12%2012v12H92z%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2278%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2278%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%2278%22%20r%3D%227%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23f97316%22%20fill-opacity%3D%220.045%22%3E%3Crect%20x%3D%22130%22%20y%3D%22108%22%20width%3D%2240%22%20height%3D%2218%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M171%20113h12l7%207v6h-19z%22/%3E%3Ccircle%20cx%3D%22140%22%20cy%3D%22128%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22128%22%20r%3D%224%22/%3E%3C/g%3E%3C/svg%3E");background-attachment:fixed}
+.hero{position:relative;border-radius:16px;overflow:hidden;margin:4px 0 16px;border:1px solid var(--line);background:#cfe9ff}
+.hero svg{display:block;width:100%;height:150px}
+.hero .hero-txt{position:absolute;left:20px;top:16px;color:#0f2a44}
+.hero .hero-txt b{display:block;font-family:var(--font-head);font-size:22px;line-height:1.2}
+.hero .hero-txt span{font-size:13px;color:#2f557a}
+@media (max-width:600px){.hero svg{height:120px}.hero .hero-txt b{font-size:18px}}
+.panel,.order,.oc-ticket{box-shadow:0 2px 10px rgba(11,116,209,.06)}
+nav.tabs button[aria-selected="true"]{color:var(--accent)}
+.hero .hero-txt{background:rgba(255,255,255,.78);border-radius:10px;padding:8px 12px}
+@media (max-width:700px){.hero .hero-txt{top:10px;left:10px;right:auto;max-width:70%}.hero .hero-txt span{display:none}}
+
+.rv{padding-top:4px}
+.rv-sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.rv-alert{color:var(--bad);font-size:13px;font-weight:600;margin-bottom:8px}
+.rv-route{position:relative;display:grid;gap:14px;padding-left:2px}
+.rv-pt{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;position:relative}
+.rv-pt b{font-weight:600;font-size:14.5px}
+.rv-dot{width:14px;height:14px;border-radius:50%;margin-top:4px;background:var(--info);box-shadow:0 0 0 3px var(--surface2)}
+.rv-drop .rv-dot{background:var(--accent)}
+.rv-pt:not(:last-child)::after{content:"";position:absolute;left:6px;top:22px;bottom:-14px;width:2px;background:var(--line)}
+.rv-m{font-size:13px;color:var(--muted)}
+.rv-cust{font-weight:600;font-size:14px;margin-top:2px}
+.rv-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.rv-tag{font-size:12.5px;background:#fff4e5;color:#9a4b00;border:1px solid #fcd7a8;border-radius:999px;padding:2px 10px}
+.rv-map{font-size:13px;color:var(--info);font-weight:600;text-decoration:none}
+.rv-map:hover{text-decoration:underline}
+.rv-truck{margin-top:14px;background:var(--surface2);border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--muted)}
+.rv-truck.on{color:var(--fg);background:#e7f6ec}
+.rv-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rv-tag{background:#3a2a12;color:#f5c27a;border-color:#6b4a1c}:root:not([data-theme="light"]) .rv-truck.on{background:#163323}}
+
+.dt-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.dt{width:100%;border-collapse:collapse;font-size:13px;min-width:1080px}
+.dt th{position:sticky;top:0;background:var(--surface2);text-align:left;font-weight:600;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dt td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.dt-c0{width:28px;text-align:center}
+.dt-cust{min-width:170px;max-width:240px}
+.dt-cust b{font-weight:600}
+.dt input,.dt select{width:100%;min-width:90px;padding:4px 6px;font-size:13px;height:30px}
+.dt input[type=date]{min-width:128px}
+.dt td input+input{margin-top:4px}
+.dt-drv{min-width:150px}
+.dt input.pick{width:auto;min-width:0;height:auto}
+.dt-g td{background:var(--bg);padding:8px 10px;border-bottom:1px solid var(--line)}
+.dt-r.bar-new td:first-child{box-shadow:inset 3px 0 0 #e08a00}
+.dt-r.bar-asg td:first-child{box-shadow:inset 3px 0 0 var(--info)}
+.dt-r.bar-done td:first-child{box-shadow:inset 3px 0 0 var(--ok)}
+.dt-void td{opacity:.6}
+.dt-void .dt-cust b{text-decoration:line-through}
+.dt-r:hover td{background:color-mix(in srgb,var(--surface2) 50%,transparent)}
+.dt-x>td{background:var(--bg);padding:8px 10px}
+.dt-x .order{margin:0}
+.dt-more{padding:2px 10px}
+.dt-act{white-space:nowrap}
+.dt-act .btn{padding:2px 8px;margin-left:2px}
+.dt-move{display:flex;align-items:center;gap:3px}
+.dt-move .btn{padding:1px 6px;font-size:12px;line-height:1.4}
+.dt-handle{cursor:grab;color:var(--muted);font-size:14px;letter-spacing:-2px;padding:0 3px;user-select:none}
+.dt-handle:active{cursor:grabbing}
+.dt-c0{width:auto!important;white-space:nowrap}
+.dt-dragging td{opacity:.45}
+.dt-over-top td{box-shadow:inset 0 3px 0 var(--accent)}
+.dt-over-bot td{box-shadow:inset 0 -3px 0 var(--accent)}
+
+.wh-box{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:#111}
+.wh-title{background:#ffff00;text-align:center;font-weight:700;font-size:22px;padding:6px;border-bottom:1px solid #333;font-family:var(--font-head)}
+#wTable{overflow-x:auto}
+table.wh{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+table.wh th{font-weight:700;padding:8px 6px;border:1px solid #ccc;border-bottom:2px solid #555;background:#fff;color:#111}
+table.wh td{border:1px solid #ddd;padding:4px 6px;text-align:center;color:#111;background:#fff}
+table.wh td.wh-empty{background:#ffd966}
+table.wh td.wh-chg{background:#ffff00;font-weight:700}
+table.wh input{width:100%;border:1px solid transparent;background:transparent;text-align:center;padding:3px 4px;font-size:13px;color:#111;height:auto}
+table.wh input:hover,table.wh input:focus{border-color:#bbb;background:#fff}
+
+.dt-wrap{max-height:calc(100vh - 120px);overflow:auto}
+.dt th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
+.dt td{padding:4px 5px;vertical-align:middle}
+.dt input,.dt select{height:28px;padding:2px 6px;font-size:12.5px}
+.dt input[type=date]{min-width:122px}
+.dt td input+input{margin-top:3px}
+.dt-drv{min-width:170px}
+.dt-dn{min-width:110px}
+.dt-dn input{font-weight:700}
+.dt-drv .dt-pair{display:flex;gap:4px}
+.dt-drv .dt-pair input{margin-top:0!important}
+.dt-drv .dt-pair input:first-child{flex:1.2}
+.dt-drv .dt-pair input:last-child{flex:1}
+.dt-cust .hint{font-size:11.5px;line-height:1.3}
+.dt td:nth-child(3){white-space:nowrap}
+.dt-g td{padding:5px 10px}
+.rv-truck.on{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.rv-tl{color:var(--muted);font-size:12.5px;margin-right:2px}
+.rv-tba{color:var(--warn);font-weight:600}
+.rv-truck a{color:var(--info);font-weight:600;text-decoration:none}
+
+.oc-or{font-size:13px;color:var(--muted);margin-left:4px}
+.oc-pm{width:40px;padding:8px 0;text-align:center;font-size:18px;line-height:1}
+.oc-trucks{width:64px;height:40px;text-align:center;font-size:16px;font-weight:600}
+.oq{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 10px}
+.oq-row{display:flex;flex-wrap:wrap;gap:6px}
+.oq .oc-chip{padding:6px 12px;font-size:13px}
+.ot{min-width:760px}
+.ot-r{cursor:pointer}
+.ot-dn{font-weight:600;white-space:nowrap}
+.ot td{white-space:nowrap}
+.ot td.dt-cust{white-space:normal}
+.dt-only{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:13.5px;margin:0 0 8px;cursor:pointer;text-align:left}
+.dt-only input{width:18px!important;height:18px;margin:0;flex:none}
+.dt-g{cursor:pointer}
+.dt-arrow{display:inline-block;width:14px;color:var(--muted)}
+
+.dt-ret td{background:#fffbd1;border-bottom:1px solid #f1dc73}
+.ret-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:2px 0}
+.ret-line b{font-size:13px}
+.ret-line .btn{padding:3px 10px}
+.dt-ret-s td{padding-top:4px!important;padding-bottom:4px!important}
+.dt-sec td{font-weight:800;font-size:15px;padding:10px 12px!important;letter-spacing:.3px}
+.dt-sec-un td{background:#fff1e6;color:#b45309;border-top:3px solid #f97316}
+.dt-sec-as td{background:#e7f6ec;color:#166534;border-top:3px solid #22a55a}
+.trk-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.trk-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;padding:1px 4px 1px 8px;font-size:12px;background:#fff}
+.trk-chip button{border:0;background:none;color:#b42318;cursor:pointer;font-size:14px;padding:0 4px}
+.xl{font-size:12px}
+body.wide .wrap{max-width:none;padding-left:14px;padding-right:14px}
+table.dt.xl{table-layout:fixed;width:100%;min-width:0!important}
+.dt-wrap:has(table.xl){overflow-x:hidden}
+.xl th{white-space:normal!important;font-size:11.5px;line-height:1.2;padding:6px 2px!important;overflow-wrap:anywhere}
+.xl td{overflow:hidden}
+.xl td input,.xl td select,.xl td textarea.xl-ta{min-width:0!important;font-size:12px;padding-left:2px!important;padding-right:2px!important}
+.xl td input[type=date]::-webkit-calendar-picker-indicator{margin:0;padding:0;width:10px;height:10px}
+.xl td input[list]::-webkit-calendar-picker-indicator{display:none!important}
+.xl td input[type=date]{padding:4px 0!important;font-size:11.5px;letter-spacing:-.3px}
+.xl td.xl-cust,.xl td.xl-addr{min-width:0!important;max-width:none!important}
+.xl td.xl-addr{font-size:12px;line-height:1.3}
+.xl td.xl-cust .hint{font-size:11px}
+.xl td.dt-drv{min-width:0!important}
+.xl td.dt-c0 .dt-move{flex-direction:row;justify-content:center;align-items:center;gap:3px}
+.xl td.dt-c0 .xl-acts{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.xl td.dt-c0 .xl-acts .btn{padding:2px 2px;font-size:11.5px;white-space:nowrap;width:100%}
+.xl td.dt-c0 .dt-move .btn{padding:0 6px;line-height:1.3}
+.xl td.dt-act{white-space:normal!important}
+.xl td.dt-act .btn{display:block;width:100%;margin:2px 0;padding:3px 2px;white-space:nowrap;font-size:11.5px!important}
+.xl tr.xl-ret td.xl-note input{min-width:0!important}
+.xl td.xl-dn input{min-width:0!important}
+.xl td select{-webkit-appearance:none;appearance:none;padding:4px 12px 4px 2px!important;text-align-last:center;font-size:12px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23777'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 2px center!important}
+.xl td input.xl-dd{padding-right:12px!important;background-position:right 2px center!important}
+.xl th{background:#3c78d8!important;color:#fff!important;text-align:center!important;font-weight:700!important;border:1px solid #2f5fb0;padding:8px 6px!important}
+.xl td{border:1px solid #c9d3df!important;text-align:center;vertical-align:middle!important;padding:3px!important}
+.xl td input,.xl td select{width:100%;min-width:92px;border:1px solid transparent;background:transparent;text-align:center;padding:6px 4px;border-radius:4px;box-shadow:none}
+.xl td input:hover,.xl td input:focus,.xl td select:hover{border-color:#9db4d6;background:#fff}
+.xl td.xl-dn{background:#f6a21e}
+.xl td.xl-dn input{font-weight:700;min-width:96px}
+.xl td.xl-c{min-width:44px}
+.xl td.xl-cust{min-width:170px;max-width:220px;white-space:normal!important}
+.xl td.xl-cust b{font-weight:600}
+.xl td.xl-addr{min-width:260px;max-width:340px;text-align:left;font-size:12.5px;white-space:normal}
+.xl td.xl-miss{background:#ffd966}
+.xl td.xl-pk{background:#f4a259}
+.xl td.xl-rm{background:#eea5a5}
+.xl tr.xl-ret td{background:#fffbd1}
+.xl tr.xl-ret td.xl-note{background:#ffff00}
+.xl tr.xl-ret td.xl-note input{font-weight:700;text-transform:uppercase;min-width:420px}
+.xl tr.xl-ret td.xl-pk{background:#f4a259}
+.xl td.dt-drv{min-width:170px}
+.xl td textarea.xl-ta{width:100%;min-width:170px;min-height:0;border:1px solid transparent;background:transparent;text-align:center;padding:4px;resize:none;font:inherit;font-size:12.5px;line-height:1.3;box-shadow:none}
+.xl td input.xl-dd{padding-right:18px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23777'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center}
+.xl td textarea.xl-ta{overflow:hidden;display:block}
+.xl td textarea.xl-ta::placeholder,.xl td input::placeholder{color:#333;opacity:.85}
+.xl td textarea.xl-ta:hover,.xl td textarea.xl-ta:focus{border-color:#9db4d6;background:#fff}
+.xl td.dt-act{white-space:nowrap}
+.xl tr.dt-void td{opacity:.55}
+.xl-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 8px}
+.xl{font-size:9.5px!important}.xl th{font-size:9px!important}.xl td input,.xl td select,.xl td textarea.xl-ta{font-size:9.5px!important}.xl td input[type=date]{font-size:9px!important}.xl td.xl-addr{font-size:9.5px!important}.xl td.xl-cust .hint{font-size:8.5px!important}.xl td.dt-c0 .xl-acts .btn,.xl td.dt-c0 .dt-move .btn{font-size:9px!important}
+.mtbl{font-size:9.5px!important;min-width:0!important}.mtbl th{font-size:9px!important;padding:5px 3px!important;white-space:normal!important}.mtbl td{padding:3px!important}
+table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5px 3px!important}table.wh input{font-size:9.5px!important}
+.dt-retmark{font-size:18px;color:#a17c00;padding-left:6px}
+.ret-box{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end}
+.ret-lbl{width:100%;font-size:12.5px;color:#7a5d00}
+.ret-box label{display:flex!important;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted);margin:0}
+.ret-box input{min-width:120px;width:auto}
+.ret-box .ret-note{flex:1 1 320px;min-width:260px;font-weight:600}
+.sp-sec{background:#fffbd1;border:1px solid #f1dc73;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.sp-hd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:6px}
+.sp-t td{background:#fffbd1}
+.sp-t td.sp-note{background:#ffff00;min-width:300px}
+.sp-t td.sp-note input{font-weight:700;text-transform:uppercase;min-width:280px}
+.sp-t td.sp-pk{background:#f4a259}
+.sp-t input,.sp-t select{min-width:90px}
+.sp-item .ret-box textarea{min-height:38px;min-width:200px;flex:1 1 220px}
+.sp-item .ret-box label.wide{flex:1 1 220px}
+.sp-st{min-width:110px}
+.dt input[type=time]{min-width:110px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Truck Dispatch</h1>
+    <span class="role" id="roleChip">Loading</span>
+    <span class="sync" id="syncChip"></span>
+    <button class="btn small" id="signOut" type="button" hidden style="margin-left:auto">Sign out</button>
+  </header>
+  <div id="errBox" hidden class="err"></div>
+  <div class="donebox" id="tipBox" hidden style="border-color:var(--info)"></div>
+  <nav class="tabs" role="tablist" id="tabs" hidden>
+    <button role="tab" id="tab-orders" aria-selected="true" data-tab="orders">Orders</button>
+    <button role="tab" id="tab-disp" aria-selected="false" data-tab="disp">Dispatch</button>
+    <button role="tab" id="tab-sum" aria-selected="false" data-tab="sum">Summary</button>
+    <button role="tab" id="tab-send" aria-selected="false" data-tab="send">Send to Transporter</button>
+    <button role="tab" id="tab-wh" aria-selected="false" data-tab="wh" hidden>Warehouse</button>
+    <button role="tab" id="tab-cust" aria-selected="false" data-tab="cust">Customers</button>
+    <button role="tab" id="tab-settings" aria-selected="false" data-tab="settings">Settings</button>
+  </nav>
+
+  <section id="view-orders">
+    <div class="donebox" id="aDone" hidden></div>
+    <form class="panel" id="addForm" autocomplete="off">
+      <div class="oc-grid">
+        <div class="oc-fields">
+          <div class="oc-step"><span class="oc-num">1</span>Customer</div>
+          <input id="aCust" class="oc-big" list="dlCust" autocomplete="off" required placeholder="Pick from the list, or type a new customer name">
+          <div class="oc-step"><span class="oc-num">2</span>Loading date</div>
+          <div class="oc-chips" id="ocDateChips">
+            <button type="button" class="oc-chip" data-days="0">Today</button>
+            <button type="button" class="oc-chip" data-days="1">Tomorrow</button>
+            <button type="button" class="oc-chip" data-days="2">Day after</button>
+            <span class="oc-or">or pick:</span><input id="aLoad" type="date" required class="oc-date" title="Pick another date">
+          </div>
+          <div class="oc-step"><span class="oc-num">3</span>Product</div>
+          <div class="oc-chips" id="ocProdChips">
+            <button type="button" class="oc-chip" data-prod="Paper Roll">Paper roll</button>
+            <button type="button" class="oc-chip" data-prod="Pallet">Pallet</button>
+            <button type="button" class="oc-chip" data-prod="Paper Roll &amp; Pallet">Paper roll &amp; Pallet</button>
+            <button type="button" class="oc-chip" data-other="1">Other</button>
+            <input id="ocOtherTxt" class="oc-other" placeholder="What is it? e.g. waste paper, raw material" hidden>
+          </div>
+          <datalist id="dlProd"><option value="Paper Roll"></option><option value="Pallet"></option><option value="Paper Roll &amp; Pallet"></option></datalist><select id="aProduct" required hidden><option value="">Select</option><option>Paper Roll</option><option>Pallet</option><option>Paper Roll &amp; Pallet</option></select>
+          <div class="oc-step"><span class="oc-num">4</span>Number of trucks</div>
+          <div class="oc-chips"><button type="button" class="oc-chip oc-pm" id="ocTrM" aria-label="Fewer trucks">−</button><input id="aTrucks" type="number" min="1" max="20" value="1" class="oc-trucks" aria-label="Number of trucks"><button type="button" class="oc-chip oc-pm" id="ocTrP" aria-label="More trucks">+</button><span class="hint">Same order for each truck. Each truck gets its own order no.</span></div>
+          <div class="oc-step" id="ocDeptRow"><span class="oc-num">5</span>Department</div>
+          <select id="aDept" required class="oc-dept"><option value="">Select</option><option>Jolin (PM1+PM2)</option><option>Suting (PM2)</option><option>CM1</option><option>Logistics</option></select>
+          <details class="more" id="aMore" style="margin-top:14px">
+            <summary>More options ▾ <span class="hint">(unloading date, pickup point, delivery address, extra drop-offs)</span></summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">
+              <label>Unloading date (default: next day)<input id="aUnload" type="date"></label>
+              <label>Pickup point (default XSD KULIM)<input id="aPickup" list="dlPick" autocomplete="off"></label>
+            </div>
+            <label style="margin-top:10px">Delivery address (auto-filled when you pick a customer, editable)<textarea id="aAddress" style="min-height:56px"></textarea></label>
+            <div id="aStops"></div>
+            <button type="button" class="btn small" id="aAddStop" style="margin-top:10px">+ Add a drop-off (same truck, multiple customers)</button>
+          </details>
+          <div class="hint" id="aPreview" hidden></div>
+        </div>
+        <aside class="oc-ticket" aria-live="polite">
+          <div class="oc-tlabel">Your order</div>
+          <div class="oc-tcust" id="ocTCust">Choose a customer</div>
+          <div class="oc-taddr" id="ocTAddr"></div>
+          <div class="oc-trows">
+            <div><span>Loading</span><b id="ocTLoad">—</b></div>
+            <div><span>Unloading</span><b id="ocTUnload">—</b></div>
+            <div><span>Pickup</span><b id="ocTPick">—</b></div>
+            <div><span>Product</span><b id="ocTProd">—</b></div>
+            <div><span>Department</span><b id="ocTDept">—</b></div>
+            <div><span>Trucks</span><b id="ocTTrucks">1</b></div>
+          </div>
+          <div class="oc-tstops" id="ocTStops" hidden></div>
+          <div class="oc-tremark" id="ocTRemark" hidden></div>
+          <div class="oc-tmiss" id="ocTMiss"></div>
+          <button class="btn primary oc-go" type="submit" id="aSubmit">Place order</button>
+        </aside>
+      </div>
+    </form>
+    <div class="filters">
+      <label>Status
+        <select id="fStatus">
+          <option value="active">Active</option><option value="all">All</option>
+          <option value="待派车">Pending</option><option value="已派车">Assigned</option><option value="已送达">Delivered</option><option value="void">Void</option>
+        </select>
+      </label>
+      <label>Loading date<input type="date" id="fDate"></label>
+      <label>Search<input type="search" id="fQ" placeholder="Customer, address, truck no., transporter, DN"></label>
+      <label>Department<select id="fDept"><option value="">All departments</option><option>Jolin (PM1+PM2)</option><option>Suting (PM2)</option><option>CM1</option><option>Logistics</option></select></label>
+      <label id="fAllWrap" hidden><span class="k">View</span><span><input type="checkbox" id="fAll" style="width:auto"> Show all orders (default: only mine)</span></label>
+    </div>
+    <div class="oq" id="oQuick"></div>
+    <div class="orders" id="orderList"></div>
+  </section>
+
+  <section id="view-disp" hidden>
+    <div class="miss" id="dMiss" hidden></div>
+    <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><input id="bulkT" list="dlTrans" autocomplete="off" placeholder="Assign selected to transporter…"><button class="btn primary small" id="bulkGo" type="button">Assign</button><button class="btn small" id="bulkClear" type="button">Clear</button></div>
+    <div class="filters">
+      <label>Status
+        <select id="dStatus">
+          <option value="active">Active</option><option value="all">All</option>
+          <option value="待派车">Pending</option><option value="已派车">Assigned</option><option value="已送达">Delivered</option><option value="void">Void</option>
+        </select>
+      </label>
+      <label>Loading date<input type="date" id="dDate"></label>
+      <label>Search<input type="search" id="dQ" placeholder="Customer, address, truck no., transporter, DN"></label>
+      <label>Department<select id="dDept"><option value="">All departments</option><option>Jolin (PM1+PM2)</option><option>Suting (PM2)</option><option>CM1</option><option>Logistics</option></select></label>
+    </div>
+    <div class="hint" id="dInfo" style="margin:0 0 10px"></div>
+    <input type="checkbox" id="dOnly" hidden>
+    <div class="orders" id="dispList"></div>
+  </section>
+
+  <section id="view-sum" hidden>
+    <div class="filters">
+      <label>Loading date (blank = all)<input type="date" id="mDate"></label>
+      <label>Transporter (blank = all)<input id="mTrans" list="dlTrans" autocomplete="off" placeholder="Type transporter name"></label>
+      <label>Status
+        <select id="mStatus">
+          <option value="active">Active</option><option value="all">All</option>
+          <option value="待派车">Pending</option><option value="已派车">Assigned</option><option value="已送达">Delivered</option><option value="void">Void</option>
+        </select>
+      </label>
+      <label>Department<select id="mDept"><option value="">All departments</option><option>Jolin (PM1+PM2)</option><option>Suting (PM2)</option><option>CM1</option><option>Logistics</option></select></label>
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn primary" id="mImg">Copy as image</button>
+      <button class="btn" id="mCopy">Copy text</button>
+      <button class="btn" id="mXls">Download Excel</button>
+      <span class="hint" id="mInfo"></span>
+    </div>
+    <div class="mwrap"><table class="mtbl" id="mTbl"></table></div>
+    <div id="mImgBox" hidden style="margin-top:12px"><img id="mImgEl" alt="Dispatch summary image" style="max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff"></div>
+  </section>
+
+  <section id="view-send" hidden>
+    <div class="panel">
+      <div class="grid">
+        <label>Transporter (type the first letters, pick from suggestions)<input id="sTrans" list="dlTrans" autocomplete="off" placeholder="Type transporter name"></label>
+        <label>Loading date (blank = all active)<input type="date" id="sDate"></label>
+      </div>
+      <p class="hint" id="sInfo" style="margin:10px 0 0"></p>
+      <div class="linkbox" id="sLink" hidden>
+        <span class="k" style="font-size:12px;color:var(--muted)">Private link for this transporter (they open it without logging in and only see their own Assigned orders)</span>
+        <div class="row" style="margin-top:4px"><input id="sLinkUrl" readonly style="flex:1 1 280px"><button class="btn small primary" id="sLinkCopy" type="button">Copy link</button><button class="btn small" id="sLinkNew" type="button">Make a new link</button></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="sImage">Generate image &amp; copy</button>
+        <details class="moremenu"><summary class="btn">More ▾</summary><div class="row" style="margin-top:6px"><button class="btn" id="sCopy">Copy text (WhatsApp)</button><button class="btn" id="sDownload">Download order page</button></div></details>
+      </div>
+      <div id="sImgBox" hidden style="margin-top:12px">
+        <img id="sImg" alt="Dispatch sheet image" style="max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff">
+        <div class="row" style="margin-top:8px"><button class="btn small primary" id="sImgCopy">Copy again</button><details class="moremenu"><summary class="btn small">More ▾</summary><div class="row" style="margin-top:6px"><button class="btn small" id="sImgSave">Save image</button></div></details><span class="hint">Image copied automatically – paste it straight into WhatsApp. Addresses in the image are not clickable; for navigation use “Copy text”.</span></div>
+      </div>
+      <textarea class="copybox" id="sBox" readonly hidden></textarea>
+    </div>
+    <div class="orders" id="sPreview"></div>
+    <details class="panel" style="margin-top:16px">
+      <summary>Transporter list and trucks</summary>
+      <form class="row" id="tForm" autocomplete="off">
+        <input id="tName" placeholder="Transporter name" required style="flex:2 1 160px">
+        <input id="tPhone" placeholder="Phone (optional)" inputmode="tel" style="flex:1 1 120px">
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <div class="tlist" id="tList"></div>
+    </details>
+    <details class="panel">
+      <summary>Pickup point list</summary>
+      <form class="row" id="pForm" autocomplete="off">
+        <input id="pName" placeholder="Pickup point name" required style="flex:1 1 200px">
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <div class="tlist" id="pList"></div>
+    </details>
+  </section>
+
+  <section id="view-settings" hidden>
+    <div class="panel">
+      <h2 style="margin:0 0 6px;font-size:16px">Department assignment</h2>
+      <p class="hint">When a person with this email opens the app, their new orders are automatically put under this department and they cannot pick another one. People not listed pick a department themselves.</p>
+      <form class="row" id="dmForm" autocomplete="off">
+        <input id="dmEmail" type="email" placeholder="Email address" required style="flex:2 1 220px">
+        <select id="dmDept" required style="flex:1 1 140px"><option value="">Department</option><option>Jolin (PM1+PM2)</option><option>Suting (PM2)</option><option>CM1</option><option>Logistics</option></select>
+        <button class="btn primary" type="submit">Save</button>
+      </form>
+      <div class="hint" id="dmMe" style="margin:8px 0"></div>
+      <div class="tlist" id="dmList"></div>
+      <p class="hint" style="margin-top:12px">New login user: Supabase dashboard → Authentication → Users → Add user (tick "Auto Confirm"). A new person is a normal user (sales) until you also add their email to the table <b>dispatchers</b> in Supabase to make them a dispatcher.</p>
+    </div>
+    <div class="panel" id="bkPanel" style="margin-top:14px">
+      <h2 style="margin:0 0 6px;font-size:16px">Backup</h2>
+      <p class="hint">Every morning at 6:00 the system saves a copy of all orders by itself (kept for 30 days). Orders that someone deletes are also kept for 30 days and can be restored here.</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+        <button class="btn primary" id="bkNow" type="button">Download all orders now (Excel)</button>
+      </div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+        <label style="max-width:240px">Daily backup of<select id="bkDay"><option value="">Loading…</option></select></label>
+        <button class="btn" id="bkDl" type="button">Download this backup (Excel)</button>
+      </div>
+      <h3 style="margin:16px 0 6px;font-size:14px">Deleted orders (last 30 days)</h3>
+      <button class="btn small" id="bkDelLoad" type="button">Show deleted orders</button>
+      <div class="tlist" id="bkDelList" style="margin-top:8px"></div>
+      <p class="hint" id="bkMsg" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <section id="view-wh" hidden>
+    <div class="panel">
+      <div class="row" style="align-items:flex-end;gap:12px;flex-wrap:wrap">
+        <label style="max-width:220px">Loading date<input type="date" id="wDate"></label>
+        <button class="btn primary" id="wImg" type="button">Copy as image</button>
+        <button class="btn" id="wXls" type="button">Download Excel</button>
+      </div>
+      <p class="hint" style="margin:10px 0 0">Only our own shipments (pickup XSD KULIM; Paper roll, Pallet, or both). Same order as the Dispatch table. Priority and Remark can be typed here or in Dispatch. When you copy or download, the truck numbers are remembered; if you change a truck afterwards, the old number stays in “车号或柜号” and the new one appears in “更换车号” (yellow).</p>
+    </div>
+    <div class="wh-box"><div class="wh-title">LOCAL</div><div id="wTable"></div></div>
+    <div id="wImgBox" hidden style="margin-top:12px"><img id="wImgEl" alt="Warehouse list image" style="max-width:100%;border:1px solid var(--line);border-radius:8px"></div>
+  </section>
+  <section id="view-cust" hidden>
+    <div class="panel" id="pinPanel" style="margin-bottom:14px">
+      <h2 style="margin:0 0 6px;font-size:16px">Add exact locations (most-used customers first)</h2>
+      <p class="hint">These customers have orders but no exact location yet, so Google Maps searches by address and may show the wrong place. For each one: tap <b>Find in Google Maps</b> → find the factory gate → tap <b>Share</b> → <b>Copy link</b> → paste below → <b>Save</b>. Coordinates like 5.3561,100.4719 also work. Upcoming orders for that customer are updated too.</p>
+      <div class="tlist" id="pinList"></div>
+    </div>
+    <form class="panel" id="cForm" autocomplete="off">
+      <div class="grid">
+        <label class="full">Customer name *<input id="cName" required></label>
+        <label class="full">Delivery address *<textarea id="cAddress" required placeholder="Full address – the transporter taps it to open Google Maps"></textarea></label>
+        <label class="full">Exact location (Google Maps link or coordinates – strongly recommended)<input id="cMap" placeholder="Find the warehouse gate in Google Maps, tap “Share” → copy link, paste here; or enter coordinates like 5.3,100.4"></label>
+        <div class="full hint">Once filled, all orders for this customer and the images/messages sent to transporters use this exact location.<a id="cTest" class="maplink" href="#" target="_blank" rel="noopener">Preview where Google will search</a></div>
+        <label class="full">Remark (auto-filled into orders for this customer)<textarea id="cRemark"></textarea></label>
+        <label>Contact person<input id="cContact"></label>
+        <label>Phone<input id="cPhone" inputmode="tel"></label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" type="submit" id="cSubmit">Add customer</button>
+        <button class="btn" type="button" id="cCancel" hidden>Cancel edit</button>
+        <span class="hint" id="cHint"></span>
+      </div>
+    </form>
+    <div class="tlist" id="cList"></div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+<datalist id="dlCust"></datalist><datalist id="dlPick"></datalist><datalist id="dlTrans"></datalist>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+  var STEN={"待派车":"Pending","已派车":"Assigned","已装货":"Loaded","送货中":"In transit","已送达":"Delivered","已取消":"Cancelled"};
+  function stl(x){return STEN[x]||x}
+  var STATUSES=["待派车","已派车","已送达"];
+  var SCLASS={"待派车":"s-new","已派车":"s-assigned","已装货":"s-loaded","送货中":"s-way","已送达":"s-done","已取消":"s-cancel"};
+  var PRODUCTS=["Paper Roll","Pallet","Paper Roll & Pallet"];
+  var DEPTS=["Jolin (PM1+PM2)","Suting (PM2)","CM1","Logistics"];
+  var OLDDEPT={"Jolin":"Jolin (PM1+PM2)","Suting":"Suting (PM2)","PM2":"Logistics"};
+  function normDept(d){return OLDDEPT[d]||d}
+  var DEF="XSD KULIM";
+  var $=function(id){return document.getElementById(id)};
+  var S={tokens:{},sel:{},deptmap:[],myEmail:"",myDept:"",open:{},db:null,user:null,isAdmin:false,myId:null,names:{},orders:[],trans:[],cust:[],custRaw:{},custEdit:null,pick:[],editId:null,tab:"orders",delArm:null,loaded:false,ordersOk:false,dirty:false};
+
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var MAPBASE="https://www.google.com/maps/search/?api=1&query=";
+  function cleanAddr(a){
+    var t=String(a||"").split(/\n/).filter(function(l){return !/^\s*(tel|fax|h\/p|hp|phone|contact|attn|pic)\b/i.test(l)}).join(", ");
+    t=t.replace(/\b(tel|fax|h\/p|hp|phone|contact|attn|pic)\b\s*(no\.?)?\s*[:.\-]?\s*[+(]?\d[\d\s\-\/()+]*/ig,"");
+    t=t.replace(/\b(attn|pic|contact)\b[^,;.]*$/ig,"");
+    t=t.replace(/(^|[,.;]\s*)[^,;.()]*\)\s*$/,"$1");
+    t=t.replace(/\s{2,}/g," ").replace(/[\s,.;:]+$/,"").trim();
+    if(t&&!/malaysia/i.test(t))t+=", Malaysia";
+    return t}
+  function validMap(v){v=String(v||"").trim();return !v||/^https?:\/\//i.test(v)||/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(v)}
+  function normAddr(a){return String(a||"").replace(/\s+/g," ").trim().toLowerCase()}
+  function pinOf(st){
+    var l=st.mapLink;
+    if(l===undefined||!String(l).trim()){var c=(st.customerId&&custById(st.customerId))||custByName(st.customer);if(c&&(l===undefined||normAddr(c.address)===normAddr(st.address)))l=c.mapLink}
+    l=String(l||"").trim();return (l&&validMap(l))?l:""}
+  function mapOf(st){
+    var l=pinOf(st);
+    if(/^https?:\/\//i.test(l))return l;
+    if(l)return MAPBASE+encodeURIComponent(l.replace(/\s+/g,""));
+    return MAPBASE+encodeURIComponent([st.customer,cleanAddr(st.address)].filter(Boolean).join(", "))}
+  function toast(t){var el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(function(){el.hidden=true},2000)}
+  function showErr(e){var b=$("errBox");var m=(e&&(e.message||e.code))||String(e||"Unknown error");b.textContent="Data connection error: "+m;b.hidden=false}
+  function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function newCode(){var d=new Date();var y=String(d.getFullYear()).slice(2),m=String(d.getMonth()+1).padStart(2,"0"),dd=String(d.getDate()).padStart(2,"0");
+    return "TR"+y+m+dd+"-"+Math.random().toString(36).slice(2,5).toUpperCase()}
+
+  /* ---- data layer ---- */
+  function norm(s){var docs=[];
+    if(Array.isArray(s))docs=s;else if(s&&Array.isArray(s.docs))docs=s.docs;else if(s&&typeof s.forEach==="function")s.forEach(function(d){docs.push(d)});
+    return docs.map(function(d){var data=typeof d.data==="function"?d.data():(d.data&&typeof d.data==="object"?d.data:d);var o=Object.assign({},data);o.id=d.id||data.id;return o})}
+  function subscribe(name,cb){
+    var c=S.db.collection(name);
+    if(typeof c.onSnapshot==="function"){return c.onSnapshot(function(s){cb(norm(s))},showErr)}
+    var run=function(){var p=(c.get||c.list).call(c);Promise.resolve(p).then(function(s){cb(norm(s))},showErr)};
+    run();return setInterval(run,5000)}
+  function setDoc(path,data){return Promise.resolve(S.db.doc(path).set(data))}
+  function updDoc(path,data){return Promise.resolve(S.db.doc(path).update(data))}
+  function delDoc(path){return Promise.resolve(S.db.doc(path).delete())}
+
+  /* ---- helpers ---- */
+  function nameOf(id){return (id&&S.names[id])||"Sales"}
+  function resolveNames(){
+    if(!S.user||!S.user.profiles)return;
+    var ids=[];S.orders.forEach(function(o){if(o.createdBy&&ids.indexOf(o.createdBy)<0&&!S.names[o.createdBy])ids.push(o.createdBy)});
+    if(!ids.length)return;
+    Promise.resolve(S.user.profiles(ids)).then(function(ps){var ch=false;ids.forEach(function(id){var n=ps&&ps[id]&&ps[id].name;if(n){S.names[id]=n;ch=true}});if(ch)renderOrders()}).catch(function(){})}
+  function isRet(o){return !!(o&&o.isReturn)}
+  var SPTYPES=["Return goods to XSD","Customer → Customer","Other"];
+  function isSp(o){return !!(o&&o.isReturn&&o.special)}
+  function spLabel(o){return o.spType||"Special trip"}
+  function spMap(o,k){var a=o["sp"+k+"Addr"],n=o["sp"+k],l=o["sp"+k+"Map"];return mapOf({customer:n||"",address:a||"",mapLink:l||undefined})}
+  function spList(){
+    var dd=$("dDate").value,st=$("dStatus").value,q=$("dQ").value.trim().toLowerCase();
+    return S.orders.filter(function(o){
+      if(!isSp(o))return false;var s=o.status||"待派车",vd=!!o.voided;
+      if(st==="void"){if(!vd)return false}else if(vd){if(st!=="all")return false}
+      else{if(st==="active"&&(s==="已送达"||s==="已取消"))return false;if(st!=="active"&&st!=="all"&&s!==st)return false}
+      if(dd&&o.loadDate!==dd)return false;
+      if(q&&[o.id,o.retNote,o.pickup,o.spFrom,o.spTo,o.truck,o.transporter,o.remark].join(" ").toLowerCase().indexOf(q)<0)return false;
+      return true}).sort(function(a,b){return String(a.loadDate||"").localeCompare(String(b.loadDate||""))||(a.createdAt||0)-(b.createdAt||0)})}
+  function spSecHtml(){
+    if(!S.isAdmin)return "";
+    var l=spList();
+    var h='<div class="sp-sec"><div class="sp-hd"><b>Other trips</b><span class="hint">Return goods, customer → customer, other pickups. Only dispatchers see these; the transporter gets them in the link, image and text (yellow row).</span><button type="button" class="btn small primary" data-act="addsp">+ Other trip</button></div>';
+    if(!l.length)h+='<div class="hint">No other trips'+($("dDate").value?' on this loading date':'')+'.</div>';
+    if(l.length)h+='<div class="dt-wrap"><table class="dt sp-t"><thead><tr><th>Trip (what to do)</th><th>Unloading date</th><th>Loading date</th><th>Loading time</th><th>Pickup</th><th>Truck no.</th><th>Driver</th><th>Transporter</th><th>Remark</th><th>Product</th><th>Status</th><th></th></tr></thead><tbody>'+l.map(spRowHtml).join("")+'</tbody></table></div>';
+    return h+'</div>'}
+  function spRowHtml(o){
+    var id=esc(o.id),arm=S.delArm==="ret:"+o.id,st=o.status||"待派车",dis=o.voided?' disabled':'';
+    var pk=String(o.pickup||"").trim(),pkOr=pk&&!/^XSD\s*KULIM$/i.test(pk);
+    var h='<tr class="sp-r" data-sp="'+id+'">';
+    h+='<td class="sp-note"><input data-id="'+id+'" data-f="retNote" placeholder="e.g. PICKUP PAPER FROM BENTONG TO BUTTERWORTH" value="'+esc(o.retNote||"")+'"'+dis+'></td>';
+    h+='<td><input type="date" data-id="'+id+'" data-f="unloadDate" value="'+esc(o.unloadDate||"")+'"'+dis+'></td>';
+    h+='<td><input type="date" data-id="'+id+'" data-f="loadDate" value="'+esc(o.loadDate||"")+'"'+dis+'></td>';
+    h+='<td><input type="time" data-id="'+id+'" data-f="loadTime" value="'+esc(o.loadTime||"")+'"'+dis+'></td>';
+    h+='<td'+(pkOr?' class="sp-pk"':'')+'><input data-id="'+id+'" data-f="pickup" list="dlPick" autocomplete="off" placeholder="Pickup" value="'+esc(o.pickup||"")+'"'+dis+'></td>';
+    h+='<td><input data-id="'+id+'" data-f="truck" list="dlTk_'+id+'" autocomplete="off" placeholder="Truck no." value="'+esc(o.truck||"")+'"'+dis+'>'+truckList(o)+'</td>';
+    h+='<td class="dt-drv">'+drvBox(o,dis)+'</td>';
+    h+='<td><input data-id="'+id+'" data-f="transporter" list="dlTrans" autocomplete="off" placeholder="Type…" value="'+esc(o.transporter||"")+'"'+dis+'></td>';
+    h+='<td><input data-id="'+id+'" data-f="remark" placeholder="OTHER ARRANGEMENT" value="'+esc(o.remark||"")+'"'+dis+'></td>';
+    h+='<td><input data-id="'+id+'" data-f="product" list="dlProd" placeholder="e.g. Bales" value="'+esc(o.product||"")+'"'+dis+'></td>';
+    h+='<td><select class="sp-st" data-id="'+id+'" data-f="status"'+dis+'>'+STATUSES.map(function(x){return '<option value="'+x+'"'+(x===st?" selected":"")+'>'+stl(x)+'</option>'}).join("")+'</select></td>';
+    h+='<td><button type="button" class="btn small danger" data-act="delret" data-id="'+id+'">'+(arm?'Sure?':'Remove')+'</button></td>';
+    return h+'</tr>'}
+  function retsOf(id){return S.orders.filter(function(r){return r.isReturn&&r.parentId===id&&!r.voided}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)})}
+  function withReturns(list){var out=[],seen={};list.forEach(function(o){if(isRet(o))return;out.push(o);seen[o.id]=1;retsOf(o.id).forEach(function(r){out.push(r);seen[r.id]=1})});
+    return out}
+  function fmtTime(t){if(!t)return "";var p=String(t).split(":");if(p.length<2)return String(t);var hh=+p[0],ap=hh>=12?"PM":"AM";hh=hh%12||12;return hh+":"+p[1]+" "+ap}
+  function sorted(list){return list.slice().sort(function(a,b){return String(a.loadDate||"").localeCompare(String(b.loadDate||""))||(a.createdAt||0)-(b.createdAt||0)})}
+  function fmtLoad(o){return o.loadDate||"No date"}
+  function mine(o){return !!S.myId&&o.createdBy===S.myId}
+  function undispatched(o){return (o.status||"待派车")==="待派车"}
+  function custById(id){return S.cust.filter(function(c){return c.id===id})[0]}
+  function custByName(n){return S.cust.filter(function(c){return c.name===n})[0]}
+  function custOrTyped(n){n=String(n||"").trim();if(!n)return null;return custByName(n)||{name:n,id:"",address:"",contact:"",phone:"",remark:"",mapLink:"",typed:true}}
+  function inList(arr,v){return arr.some(function(x){return x.name===v})}
+  function noUndef(o){var r={};Object.keys(o).forEach(function(k){if(o[k]!==undefined)r[k]=o[k]});return r}
+  function stopsOf(o){
+    var first=noUndef({customer:o.customer||"",customerId:o.customerId||"",address:o.address||"",contact:o.contact||"",phone:o.phone||"",remark:o.remark||"",unloadDate:o.unloadDate||"",dn:o.dn||"",mapLink:o.mapLink});
+    return [first].concat((Array.isArray(o.stops)?o.stops:[]).map(function(x){return Object.assign({},x)}))}
+  function patchFromStops(arr){
+    var f=arr[0]||{};
+    var p={customer:f.customer||"",customerId:f.customerId||"",address:f.address||"",contact:f.contact||"",phone:f.phone||"",remark:f.remark||"",unloadDate:f.unloadDate||"",dn:f.dn||"",stops:arr.slice(1).map(noUndef)};
+    if(f.mapLink!==undefined)p.mapLink=f.mapLink;
+    return p}
+  function needResend(o){return !!o.sentAt&&(o.updatedAt||0)>o.sentAt}
+  function normTruck(t){return String(t||"").toUpperCase().replace(/\s+/g,"")}
+  function truckReg(){var m={};S.trans.forEach(function(t){(Array.isArray(t.trucks)?t.trucks:[]).forEach(function(x){var k=normTruck(x.truck);if(k)m[k]={truck:k,driver:x.driver||"",phone:x.phone||"",tn:t.name,reg:true}})});return m}
+  function learnTruck(o){
+    if(!S.isAdmin)return;var k=normTruck(o.truck);if(!k||!o.transporter)return;
+    var t=S.trans.filter(function(x){return x.name===o.transporter})[0];if(!t)return;
+    var cur=truckReg()[k]||{},drv=o.driver||(cur.tn===t.name?cur.driver:"")||"",ph=o.driverPhone||(cur.tn===t.name?cur.phone:"")||"";
+    if(cur.tn===t.name&&cur.driver===drv&&cur.phone===ph)return;
+    S.trans.forEach(function(x){if(x.id!==t.id&&Array.isArray(x.trucks)&&x.trucks.some(function(y){return normTruck(y.truck)===k}))updDoc("transporters/"+x.id,{trucks:x.trucks.filter(function(y){return normTruck(y.truck)!==k})}).catch(function(){})});
+    var arr=(Array.isArray(t.trucks)?t.trucks:[]).filter(function(y){return normTruck(y.truck)!==k});arr.push({truck:k,driver:drv,phone:ph});
+    arr.sort(function(a,b){return a.truck.localeCompare(b.truck)});
+    updDoc("transporters/"+t.id,{trucks:arr}).catch(function(){})}
+  function knownTrucks(tn){
+    var m={};S.orders.slice().sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)}).forEach(function(o){
+      if(!o.truck||(tn&&o.transporter!==tn))return;
+      var k=normTruck(o.truck);
+      if(!m[k]||o.driver||o.driverPhone)m[k]={truck:o.truck,driver:o.driver||"",phone:o.driverPhone||"",tn:o.transporter||""}});
+    var r=truckReg();Object.keys(r).forEach(function(k){if(!tn||r[k].tn===tn)m[k]=r[k];else if(m[k]&&tn)delete m[k]});
+    return m}
+  function truckList(o){
+    var m=knownTrucks(o.transporter||"");
+    return '<datalist id="dlTk_'+esc(o.id)+'">'+Object.keys(m).map(function(k){return '<option value="'+esc(m[k].truck)+'">'+esc([m[k].driver,m[k].tn].filter(Boolean).join(" · "))+'</option>'}).join("")+'</datalist>'}
+  var MISS={
+    unassigned:["not dispatched",function(o){return (o.status||"待派车")==="待派车"}],
+    nodn:["no DN",function(o){return (o.status||"待派车")!=="待派车"&&stopsOf(o).some(function(x){return !x.dn})}],
+    notruck:["no truck no.",function(o){return !!o.transporter&&!o.truck}],
+    nodriver:["no driver",function(o){return !!o.transporter&&!o.driver}]};
+  function activeOrder(o){var st=o.status||"待派车";return !isRet(o)&&!o.voided&&st!=="已送达"&&st!=="已取消"}
+  function renderMiss(){return;
+    var box=$("dMiss");if(!box)return;
+    var act=S.orders.filter(activeOrder),h="",any=false;
+    Object.keys(MISS).forEach(function(k){
+      var n=act.filter(MISS[k][1]).length;if(!n)return;any=true;
+      h+='<button type="button" class="chip'+(S.miss===k?' on':'')+'" data-miss="'+k+'">'+n+' orders: '+MISS[k][0]+'</button>'});
+    if(!any)h='<span class="hint">✓ All good: no missing DN, truck no. or driver, and no orders waiting for a truck.</span>';
+    else{h='<span class="hint">Tap one to show only those orders</span>'+h;if(S.miss)h+='<button type="button" class="chip" data-miss="">Show all</button>'}
+    box.innerHTML=h}
+  function dtRank(o){return typeof o.sortOrder==="number"?o.sortOrder:(o.createdAt||0)}
+  function dtReorder(grp){
+    var ups=[];grp.forEach(function(oid,i){var o=S.orders.filter(function(x){return x.id===oid})[0];if(o&&o.sortOrder!==(i+1)*10)ups.push(updDoc("orders/"+oid,{sortOrder:(i+1)*10}))});
+    if(!ups.length)return;Promise.all(ups).then(function(){toast("Moved")}).catch(showErr)}
+  function dtInitDrag(){
+    var list=$("dispList"),dragId=null;
+    list.addEventListener("dragstart",function(e){var hd=e.target.closest&&e.target.closest("[data-drag]");if(!hd){return}
+      if(!S.isAdmin){e.preventDefault();toast("Only the dispatcher can change the order");return}
+      dragId=hd.dataset.drag;try{e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}catch(x){}
+      var r=hd.closest("tr");if(r)r.classList.add("dt-dragging")});
+    list.addEventListener("dragover",function(e){if(!dragId)return;var r=e.target.closest&&e.target.closest("tr[data-row]");if(!r)return;e.preventDefault();
+      [].forEach.call(list.querySelectorAll(".dt-over-top,.dt-over-bot"),function(x){x.classList.remove("dt-over-top","dt-over-bot")});
+      var b=r.getBoundingClientRect();r.classList.add(e.clientY<b.top+b.height/2?"dt-over-top":"dt-over-bot")});
+    list.addEventListener("drop",function(e){if(!dragId)return;e.preventDefault();var r=e.target.closest&&e.target.closest("tr[data-row]");var src=dragId;dragId=null;
+      [].forEach.call(list.querySelectorAll(".dt-over-top,.dt-over-bot,.dt-dragging"),function(x){x.classList.remove("dt-over-top","dt-over-bot","dt-dragging")});
+      if(!r)return;var tgt=r.dataset.row;if(tgt===src)return;
+      var grp=null;Object.keys(S.dtGroups||{}).forEach(function(k){if(S.dtGroups[k].indexOf(src)>=0&&S.dtGroups[k].indexOf(tgt)>=0)grp=S.dtGroups[k].slice()});
+      if(!grp){toast("Orders can only be moved within the same transporter group");return}
+      var b=r.getBoundingClientRect(),after=e.clientY>=b.top+b.height/2;
+      grp.splice(grp.indexOf(src),1);var ti=grp.indexOf(tgt)+(after?1:0);grp.splice(ti,0,src);dtReorder(grp)});
+    list.addEventListener("dragend",function(){dragId=null;[].forEach.call(list.querySelectorAll(".dt-over-top,.dt-over-bot,.dt-dragging"),function(x){x.classList.remove("dt-over-top","dt-over-bot","dt-dragging")})})}
+  function dtMove(id,dir){
+    if(!S.isAdmin){toast("Only the dispatcher can change the order");return}
+    var grp=null;Object.keys(S.dtGroups||{}).forEach(function(k){if(S.dtGroups[k].indexOf(id)>=0)grp=S.dtGroups[k]});
+    if(!grp)return;var i=grp.indexOf(id),j=dir==="up"?i-1:i+1;
+    if(j<0||j>=grp.length){toast(dir==="up"?"Already at the top":"Already at the bottom");return}
+    var byId=function(x){return S.orders.filter(function(o){return o.id===x})[0]};
+    var a=byId(grp[i]),b=byId(grp[j]);if(!a||!b)return;
+    var ra=dtRank(a),rb=dtRank(b);if(ra===rb){rb=dir==="up"?ra-1:ra+1}
+    Promise.all([updDoc("orders/"+a.id,{sortOrder:rb}),updDoc("orders/"+b.id,{sortOrder:ra})]).then(function(){toast("Moved")}).catch(showErr)}
+  function drvBox(o,dis){return '<input data-id="'+esc(o.id)+'" data-f="driverBoth" title="Name and phone, e.g. Ali 012-3456789" value="'+esc([o.driver,o.driverPhone].filter(Boolean).join(" "))+'"'+(dis||'')+'>'}
+  function splitDriver(v){v=String(v||"").trim().replace(/\s+/g," ");var m=v.match(/^(.*?)[\s,\/:]*((?:\+?6?0)?[\d][\d\s\-]{6,}\d)$/);if(m)return {driver:m[1].replace(/[\s,\/:\-]+$/,"").trim(),driverPhone:m[2].trim()};return {driver:v,driverPhone:""}}
+  function dtDone(o){return !!o.voided||(!!o.transporter&&!!o.truck&&!!o.driver&&stopsOf(o).every(function(x){return !!x.dn}))}
+  function isKulim(p){return !String(p||"").trim()||/^XSD\s*KULIM$/i.test(String(p).trim())}
+  function okRemark(r){return !String(r||"").trim()||/^must arrive before 3\.00\s*pm$/i.test(String(r).trim())}
+  function xta(id,f,v,dis,ph){return '<textarea class="xl-ta" rows="1" data-id="'+id+'" data-f="'+f+'"'+(ph?' placeholder="'+ph+'"':'')+(dis||"")+'>'+esc(v||"")+'</textarea>'}
+  function xin(id,f,v,dis,attrs){return '<input data-id="'+id+'" data-f="'+f+'" value="'+esc(v||"")+'"'+(attrs||"")+(dis||"")+'>'}
+  function stSel(o,id,dis){var st=o.status||"待派车",vd=!!o.voided;if(vd)return '<span class="pill s-cancel">Void</span>';return '<select data-id="'+id+'" data-f="status" class="dt-st '+(SCLASS[st]||"")+'"'+dis+'>'+STATUSES.map(function(x){return '<option value="'+x+'"'+(x===st?" selected":"")+'>'+stl(x)+'</option>'}).join("")+'</select>'}
+  function moveCell(id,rs,vd,sel,extra){return '<td class="dt-c0"'+(rs>1?' rowspan="'+rs+'"':'')+'><div class="dt-move"><span class="dt-handle" draggable="true" data-drag="'+id+'" title="Drag to move up or down">⋮⋮</span><button type="button" class="btn small dt-mv" data-mv="up" data-id="'+id+'" aria-label="Move up">↑</button><button type="button" class="btn small dt-mv" data-mv="down" data-id="'+id+'" aria-label="Move down">↓</button>'+(vd?'':'<input type="checkbox" class="pick" data-pick="'+id+'"'+(sel?' checked':'')+' aria-label="Select">')+'</div>'+(extra?'<div class="xl-acts">'+extra+'</div>':'')+'</td>'}
+  var XLCOLS=15;
+  function dispTableHtml(list){
+    var all=list.concat(S.isAdmin?spList():[]),g={},keys=[];
+    all.forEach(function(o){var k=o.transporter||"";if(!g[k]){g[k]=[];keys.push(k)}g[k].push(o)});
+    keys.sort(function(a,b){if(!a)return -1;if(!b)return 1;return a.localeCompare(b)});
+    S.dtGroups={};
+    keys.forEach(function(k){g[k].sort(function(a,b){return dtRank(a)-dtRank(b)});S.dtGroups[k]=g[k].map(function(o){return o.id})});
+    var W=[6,5.3,2.4,9,10.9,7.1,7.1,7.2,6.2,8,6.2,8.3,5.4,4.4,6.4];
+    var h='<div class="dt-wrap"><table class="dt xl"><colgroup>'+W.map(function(w){return '<col style="width:'+w+'%">'}).join("")+'</colgroup><thead><tr><th class="dt-c0"></th>'+["DN","MT","Customer","Delivery address","Unloading date","Loading date","Pickup","Truck no.","Driver","Transporter","Remark","Product","Priority / trip","Status"].map(function(c){return '<th>'+c+'</th>'}).join("")+'</tr></thead><tbody>';
+    if(!all.length)h+='<tr><td colspan="'+XLCOLS+'" class="hint" style="padding:12px">No orders on this date.</td></tr>';
+    keys.forEach(function(k){g[k].forEach(function(o){h+=isRet(o)?retRowHtml(o,true):dispRowHtml(o)})});
+    return h+'</tbody></table></div>'}
+  function dispRowHtml(o){
+    var id=esc(o.id),vd=!!o.voided,stops=stopsOf(o),n=stops.length,dis=vd?' disabled':'';
+    var tkey="d:"+o.id,open=!!S.open[tkey],h="";
+    stops.forEach(function(x,k){
+      h+='<tr class="dt-r'+(vd?' dt-void':'')+(k>0?' xl-sub':'')+'" data-row="'+id+'">';
+      if(k===0)h+=moveCell(id,n,vd,S.sel[o.id],(vd?'':'<button type="button" class="btn small" data-act="addret" data-id="'+id+'" title="Add a return trip for the same truck">+ Return</button>')+'<button type="button" class="btn small dt-more" data-dt="'+esc(tkey)+'" title="Edit customer, address, drop-offs">'+(open?'▴ Close':'▾ Edit')+'</button>');
+      if(k===0){var rs0=n>1?' rowspan="'+n+'"':'';h+='<td class="xl-dn"'+rs0+'>'+xin(id,n>1?"dnAll":"stop.0.dn",x.dn,dis,' placeholder="TBA"')+'</td><td class="xl-c"'+rs0+'>30</td>'}
+      h+='<td class="xl-cust"><b>'+(n>1?'('+(k+1)+'/'+n+') ':'')+esc(x.customer||"—")+'</b>'+(k===0?'<div class="hint">'+id+(o.dept?' · '+esc(o.dept):'')+(needResend(o)?' · <span style="color:var(--bad)">changed – resend</span>':'')+'</div>':'')+'</td>';
+      h+='<td class="xl-addr">'+esc(String(x.address||"").replace(/\s*\n\s*/g," "))+'</td>';
+      h+='<td>'+xin(id,"stop."+k+".unloadDate",x.unloadDate,dis,' type="date"')+'</td>';
+      if(k===0){var rs=n>1?' rowspan="'+n+'"':'';
+        h+='<td'+rs+'>'+xin(id,"loadDate",o.loadDate,dis,' type="date"')+'</td>';
+        h+='<td'+rs+(isKulim(o.pickup)?'':' class="xl-pk"')+'>'+xin(id,"pickup",o.pickup||DEF,dis,' list="dlPick" autocomplete="off" class="xl-dd"')+'</td>';
+        h+='<td'+rs+(o.truck?'':' class="xl-miss"')+'>'+xin(id,"truck",o.truck,dis,' list="dlTk_'+id+'" autocomplete="off"')+truckList(o)+'</td>';
+        h+='<td'+rs+' class="dt-drv'+(o.driver||o.driverPhone?'':' xl-miss')+'">'+drvBox(o,dis)+'</td>';
+        h+='<td'+rs+'>'+xin(id,"transporter",o.transporter,dis,' list="dlTrans" autocomplete="off" class="xl-dd"')+'</td>'}
+      h+='<td'+(okRemark(x.remark)?'':' class="xl-rm"')+'>'+xta(id,"stop."+k+".remark",x.remark,dis)+'</td>';
+      if(k===0){
+        h+='<td'+rs+'>'+xin(id,"product",o.product,dis,' list="dlProd" class="xl-dd"')+'</td>';
+        h+='<td'+rs+'>'+xin(id,"priority",o.priority,dis)+'</td>';
+        h+='<td'+rs+'>'+stSel(o,id,dis)+'</td>';
+        }
+      h+='</tr>'});
+    if(open)h+='<tr class="dt-x"><td colspan="'+XLCOLS+'">'+rowHtml(o,true)+'</td></tr>';
+    retsOf(o.id).forEach(function(r){h+=retRowHtml(r,false)});
+    return h}
+  function retRowHtml(r,own){
+    var id=esc(r.id),arm=S.delArm==="ret:"+r.id,vd=!!r.voided,dis=vd?' disabled':'';
+    var h='<tr class="dt-r xl-ret"'+(own?' data-row="'+id+'"':'')+'>';
+    var rmb='<button type="button" class="btn small danger" data-act="delret" data-id="'+id+'">'+(arm?'Sure?':'Remove')+'</button>';
+    h+=own?moveCell(id,1,vd,S.sel[r.id],rmb):'<td class="dt-c0"><span class="dt-retmark">↩</span><div class="xl-acts">'+rmb+'</div></td>';
+    h+='<td colspan="4" class="xl-note">'+xin(id,"retNote",r.retNote,dis,' placeholder="'+(r.special?'e.g. RETURN GOODS FROM ABC TO XSD KULIM':'e.g. PICKUP PAPER FROM BENTONG TO BUTTERWORTH')+'"')+'</td>';
+    h+='<td>'+xin(id,"unloadDate",r.unloadDate,dis,' type="date"')+'</td>';
+    h+='<td>'+xin(id,"loadDate",r.loadDate,dis,' type="date"')+'</td>';
+    h+='<td'+(isKulim(r.pickup)?'':' class="xl-pk"')+'>'+xin(id,"pickup",r.pickup,dis,' list="dlPick" autocomplete="off" class="xl-dd"')+'</td>';
+    h+='<td>'+xin(id,"truck",r.truck,dis,' list="dlTk_'+id+'" autocomplete="off"')+truckList(r)+'</td>';
+    h+='<td class="dt-drv">'+drvBox(r,dis)+'</td>';
+    h+='<td>'+xin(id,"transporter",r.transporter,dis,' list="dlTrans" autocomplete="off" class="xl-dd"')+'</td>';
+    h+='<td>'+xta(id,"remark",r.remark,dis,"OTHER ARRANGEMENT")+'</td>';
+    h+='<td>'+xin(id,"product",r.product,dis,' list="dlProd" class="xl-dd"')+'</td>';
+    h+='<td>'+xin(id,"priority",r.priority,dis)+'</td>';
+    h+='<td>'+stSel(r,id,dis)+'</td>';
+    h+='</tr>';
+    return h}
+  function groupHtml(list){
+    var g={},keys=[];
+    list.forEach(function(o){var k=o.transporter||"";if(!g[k]){g[k]=[];keys.push(k)}g[k].push(o)});
+    keys.sort(function(a,b){if(!a)return -1;if(!b)return 1;return a.localeCompare(b)});
+    return keys.map(function(k){var l=g[k];
+      return '<div class="ghd"><b>'+esc(k||"No transporter yet")+'</b><span class="hint">'+l.filter(function(o){return !o.voided}).length+' trucks · '+l.filter(function(o){return !o.voided}).length*30+' MT</span></div>'+l.map(function(o){return rowHtml(o,true)}).join("")}).join("")}
+  function addDays(iso,n){var p=String(iso).split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function dayLabel(k,t,tm){var base=fmtDay(k).replace(/\n/g," ");return k===t?"Today · "+base:(k===tm?"Tomorrow · "+base:base)}
+  function dateGroupHtml(list){
+    var t=today(),tm=addDays(t,1),past=[],g={},keys=[];
+    list.forEach(function(o){var d=o.loadDate||"";if(d&&d<t){past.push(o);return}var k=d||"No date";if(!g[k]){g[k]=[];keys.push(k)}g[k].push(o)});
+    keys.sort();
+    var h=keys.map(function(k){return '<div class="ghd"><b>'+esc(k==="No date"?"No loading date":dayLabel(k,t,tm))+'</b><span class="hint">'+g[k].length+' order(s)</span></div>'+g[k].map(function(o){return rowHtml(o,false)}).join("")}).join("");
+    if(past.length)h+='<details class="past"'+(S.openPast?' open':'')+'><summary>Earlier dates ('+past.length+')</summary>'+past.map(function(o){return rowHtml(o,false)}).join("")+'</details>';
+    return h}
+  function l1ToggleInit(){$("orderList").addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("past"))S.openPast=e.target.open},true)}
+  function renderBulk(){
+    var ids=Object.keys(S.sel).filter(function(id){return S.orders.some(function(o){return o.id===id&&!o.voided})});
+    $("bulkBar").hidden=!S.isAdmin||!ids.length;$("bulkN").textContent=ids.length+" selected"}
+  function stopFromCust(c){return {customer:c.name,customerId:c.id,address:c.address||"",contact:c.contact||"",phone:c.phone||"",remark:c.remark||"",unloadDate:"",dn:"",mapLink:c.mapLink||""}}
+
+  /* ---- orders list ---- */
+  function filtered(ids){
+    ids=ids||["fStatus","fDate","fQ","fDept"];
+    var st=$(ids[0]).value,dt=$(ids[1]).value,q=$(ids[2]).value.trim().toLowerCase(),dp=$(ids[3]).value;
+    var onlyMine=ids[0]==="fStatus"&&!S.isAdmin&&!!S.myId&&!$("fAll").checked;
+    return sorted(S.orders.filter(function(o){
+      if(isRet(o))return false;
+      if(onlyMine&&!mine(o))return false;
+      if(dp&&o.dept!==dp)return false;
+      var s=o.status||"待派车",vd=!!o.voided;
+      if(st==="void"){if(!vd)return false}
+      else if(vd){if(st!=="all")return false}
+      else{
+        if(st==="active"&&(s==="已送达"||s==="已取消"))return false;
+        if(st!=="active"&&st!=="all"&&s!==st)return false}
+      if(dt&&o.loadDate!==dt)return false;
+      if(q&&[o.id,o.truck,o.transporter].concat(stopsOf(o).map(function(x){return [x.customer,x.address,x.dn].join(" ")})).join(" ").toLowerCase().indexOf(q)<0)return false;
+      return true}))}
+  function fld(o,key,label,ed,cfg){
+    cfg=cfg||{};var v=o[key]==null?"":o[key];
+    var h='<div class="f"><span class="k">'+label+'</span>';
+    if(!ed){return h+'<span class="v">'+((cfg.tel&&v)?'<a href="tel:'+esc(String(v).replace(/[^\d+]/g,""))+'">'+esc(v)+'</a>':esc(v===""?(cfg.empty||"—"):v))+'</span></div>'}
+    var at=' data-id="'+esc(o.id)+'" data-f="'+key+'"';
+    if(cfg.select){
+      var opts=cfg.select.slice();if(v&&opts.indexOf(v)<0)opts.unshift(v);if(!v)opts.unshift("");
+      h+='<select'+at+'>'+opts.map(function(s){return '<option'+(s===v?" selected":"")+'>'+esc(s)+'</option>'}).join("")+'</select>'}
+    else h+='<input'+at+(cfg.type?' type="'+cfg.type+'"':'')+(cfg.list?' list="'+cfg.list+'" autocomplete="off"':'')+(cfg.ph?' placeholder="'+cfg.ph+'"':'')+' value="'+esc(v)+'">';
+    return h+'</div>'}
+  function sfld(id,st,k,key,label,ed,cfg){
+    cfg=cfg||{};var v=st[key]==null?"":st[key];
+    var h='<div class="f'+(cfg.wide?' wide':'')+'"><span class="k">'+label+'</span>';
+    if(!ed)return h+'<span class="v">'+esc(v===""?(cfg.empty||"—"):v)+'</span></div>';
+    var at=' data-id="'+id+'" data-f="stop.'+k+'.'+key+'"';
+    if(cfg.area)return h+'<textarea'+at+' style="min-height:'+(cfg.h||44)+'px"'+(cfg.ph?' placeholder="'+esc(cfg.ph)+'"':'')+'>'+esc(v)+'</textarea></div>';
+    return h+'<input'+at+(cfg.type?' type="'+cfg.type+'"':'')+(cfg.list?' list="'+cfg.list+'" autocomplete="off"':'')+(cfg.ph?' placeholder="'+esc(cfg.ph)+'"':'')+' value="'+esc(v)+'"></div>'}
+  function stopBlock(o,st,k,n,cEd,dEd,id){
+    var pinned=!!pinOf(st);
+    var h='<div class="stop"><div class="stophd"><b>'+(n>1?'Drop-off '+(k+1)+' / '+n:'Drop-off point')+'</b>';
+    h+='<a class="maplink" href="'+esc(mapOf(st))+'" target="_blank" rel="noopener">'+(pinned?'Map ✓ exact location':'Map (searched by address, may be inaccurate)')+'</a>';
+    if(cEd&&n>1)h+='<button class="btn small danger" data-act="rmstop" data-id="'+id+'" data-k="'+k+'">'+(S.delArm==="stop:"+o.id+":"+k?"Sure? Tap again to delete":"Remove this drop-off")+'</button>';
+    h+='</div><div class="cols">';
+    if(cEd)h+='<div class="f wide"><span class="k">Customer</span><input data-id="'+id+'" data-f="stop.'+k+'.customerName" list="dlCust" autocomplete="off" value="'+esc(st.customer)+'"></div>';
+    else h+='<div class="f wide"><span class="k">Customer</span><span class="v"><b>'+esc(st.customer)+'</b></span></div>';
+    if(cEd)h+=sfld(id,st,k,"address","Delivery address",true,{wide:true,area:true,h:52});
+    else h+='<div class="f wide"><span class="k">Delivery address</span><span class="v">'+esc(st.address)+((st.contact||st.phone)?'<br><span class="hint">Contact '+esc(st.contact||"")+' '+esc(st.phone||"")+'</span>':'')+'</span></div>';
+    if(cEd)h+=sfld(id,st,k,"mapLink","Exact location (Google Maps link or coordinates, optional)",true,{wide:true,ph:"In Google Maps tap “Share” → copy link, paste here; or enter coordinates like 5.3,100.4"});
+    h+=sfld(id,st,k,"unloadDate","Unloading date",cEd,{type:"date"});
+    h+=sfld(id,st,k,"dn","DN",dEd,{empty:"TBA",ph:"TBA"});
+    if(cEd)h+=sfld(id,st,k,"remark","Remark",true,{wide:true,area:true});
+    else if(st.remark)h+='<div class="f wide"><span class="k">Remark</span><span class="v">'+esc(st.remark)+'</span></div>';
+    return h+'</div></div>'}
+  function ordersTableHtml(list){
+    list=list.slice().sort(function(a,b){var x=String(a.loadDate||"9"),y=String(b.loadDate||"9");return x<y?-1:x>y?1:dtRank(a)-dtRank(b)});
+    var h='<div class="dt-wrap ot-wrap"><table class="dt ot"><thead><tr><th>DN</th><th>Customer</th><th>Load</th><th>Product</th><th>Status</th><th>Transporter</th><th>Truck no.</th><th></th></tr></thead><tbody>';
+    list.forEach(function(o){
+      var id=esc(o.id),vd=!!o.voided,st=o.status||"待派车",stops=stopsOf(o),n=stops.length;
+      var open=!!S.open["o:"+o.id]||S.editId===o.id;
+      var dns=stops.map(function(x){return x.dn||""}).filter(Boolean);
+      var stTxt=vd?"Void":stl(st),stCls=vd?"s-cancel":(SCLASS[st]||"");
+      var barCls=vd?"bar-void":({"待派车":"bar-new","已派车":"bar-asg","已送达":"bar-done"}[st]||"");
+      var tba='<span class="rv-tba">TBA</span>';
+      h+='<tr class="dt-r ot-r '+barCls+(vd?' dt-void':'')+'" data-otog="'+id+'">';
+      h+='<td class="ot-dn">'+(dns.length?esc(dns.join(" & ")):tba)+'</td>';
+      h+='<td class="dt-cust"><b>'+esc(stops.map(function(x){return x.customer}).filter(Boolean).join(" + "))+'</b>'+(n>1?' <span class="pill s-assigned">'+n+' stops</span>':'')+'<div class="hint">'+id+(o.dept?' · '+esc(o.dept):'')+'</div></td>';
+      h+='<td>'+esc(rvDay(o.loadDate))+'</td><td>'+esc(o.product||"—")+'</td>';
+      h+='<td><span class="pill '+stCls+'">'+esc(stTxt)+'</span></td>';
+      h+='<td>'+(o.transporter?esc(o.transporter):'—')+'</td><td>'+(o.truck?esc(o.truck):(o.transporter?tba:'—'))+'</td>';
+      h+='<td><button type="button" class="btn small dt-more" data-otog="'+id+'" aria-label="Show details">'+(open?'▴':'▾')+'</button></td></tr>';
+      if(open)h+='<tr class="dt-x"><td colspan="8">'+rowHtml(o,false)+'</td></tr>'});
+    return h+'</tbody></table></div>'}
+  function renderOQuick(){
+    var box=$("oQuick");if(!box)return;
+    var t=today(),tm=addDays(t,1),cur=$("fDate").value,sv=$("fDate").value;$("fDate").value="";var base=filtered();$("fDate").value=sv;
+    var c={t:0,tm:0,all:base.length};base.forEach(function(o){if(o.loadDate===t)c.t++;if(o.loadDate===tm)c.tm++});
+    var inDay=base.filter(function(o){return !cur||o.loadDate===cur});
+    var wait=inDay.filter(function(o){return !o.voided&&(o.status||"待派车")==="待派车"}).length,fs=$("fStatus").value;
+    function ch(lbl,act,on){return '<button type="button" class="oc-chip'+(on?' on':'')+'" data-oq="'+act+'">'+lbl+'</button>'}
+    box.innerHTML='<div class="oq-row">'+ch("Today ("+c.t+")","d:"+t,cur===t)+ch("Tomorrow ("+c.tm+")","d:"+tm,cur===tm)+ch("All ("+c.all+")","d:",!cur)+'</div>'
+      +'<div class="oq-row">'+ch("All status","s:active",fs==="active")+ch("Waiting for truck ("+wait+")","s:待派车",fs==="待派车")+ch("Assigned","s:已派车",fs==="已派车")+'</div>'}
+  function rvDay(s){if(!s)return "No date";var p=String(s).split("-");if(p.length!==3)return String(s);var d=new Date(+p[0],+p[1]-1,+p[2]);return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+" "+(+p[2])+"/"+(+p[1])}
+  function routeView(o,stops,n,id,vd,isAdm,mayVoid,canE,disp,st){
+    var h='<div class="rv">';
+    h+='<div class="rv-sub">'+esc(o.product||"No product")+' · submitted by '+esc(nameOf(o.createdBy))+'</div>';
+    if(isAdm&&needResend(o))h+='<div class="rv-alert">Changed after sending to transporter – please resend</div>';
+    if(isAdm&&vd&&o.sentTo)h+='<div class="rv-alert">This order was sent to '+esc(o.sentTo)+' – tell them it is void.</div>';
+    h+='<div class="rv-route">';
+    h+='<div class="rv-pt rv-load"><span class="rv-dot"></span><div><b>Load · '+esc(rvDay(o.loadDate))+'</b><div class="rv-m">'+esc(o.pickup||DEF)+'</div></div></div>';
+    stops.forEach(function(x,k){
+      var pinned=!!pinOf(x);
+      h+='<div class="rv-pt rv-drop"><span class="rv-dot"></span><div>';
+      h+='<b>'+(n>1?'Drop-off '+(k+1)+' · ':'Unload · ')+esc(rvDay(x.unloadDate))+'</b><span class="rv-m"> · DN '+esc(x.dn||"TBA")+'</span>';
+      if(n>1)h+='<div class="rv-cust">'+esc(x.customer)+'</div>';
+      h+='<div class="rv-m">'+esc(x.address||"No address")+((x.contact||x.phone)?' · '+esc((x.contact||"")+" "+(x.phone||"")):'')+'</div>';
+      h+='<div class="rv-tags">'+(x.remark?'<span class="rv-tag">'+esc(x.remark)+'</span>':'')+'<a class="rv-map" href="'+esc(mapOf(x))+'" target="_blank" rel="noopener">'+(pinned?'Map ✓ exact location':'Map')+'</a></div>';
+      h+='</div></div>'});
+    h+='</div>';
+    if(o.transporter||o.truck||o.driver){
+      var tbaS='<span class="rv-tba">TBA</span>';
+      h+='<div class="rv-truck on"><span class="rv-ti">🚚 <b>'+esc(o.transporter||"Transporter TBA")+'</b></span>'
+        +'<span class="rv-ti"><span class="rv-tl">Truck no.</span> '+(o.truck?'<b>'+esc(o.truck)+'</b>':tbaS)+'</span>'
+        +'<span class="rv-ti"><span class="rv-tl">Driver</span> '+(o.driver?'<b>'+esc(o.driver)+'</b>':tbaS)+(o.driverPhone?' · <a href="tel:'+esc(String(o.driverPhone).replace(/[^\d+]/g,""))+'">'+esc(o.driverPhone)+'</a>':'')+'</span></div>';
+    }else h+='<div class="rv-truck">🚚 No truck yet — '+(vd?'order is void':'waiting for dispatcher')+'</div>';
+    if(!disp&&!isAdm&&mine(o)&&!canE&&!vd)h+='<div class="hint" style="margin-top:8px">Already dispatched – to change or cancel, contact the dispatcher.</div>';
+    h+='<div class="rv-btns">';
+    if(isAdm||mine(o))h+='<button class="btn small" data-act="copy" data-id="'+id+'">Copy</button>';
+    if(vd){if(mayVoid)h+='<button class="btn small" data-act="unvoid" data-id="'+id+'">Restore</button>'}
+    else if(mayVoid)h+='<button class="btn small danger" data-act="void" data-id="'+id+'">'+(S.delArm==="void:"+o.id?"Sure? Tap again to void":"Void")+'</button>';
+    if(!disp&&canE)h+='<button class="btn small primary" data-act="edit" data-id="'+id+'">Edit</button>';
+    h+='</div></div>';
+    return h}
+  function rowHtml(o,disp){
+    var vd=!!o.voided,isAdm=S.isAdmin,canE=!vd&&(isAdm||(mine(o)&&undispatched(o))),st=o.status||"待派车";
+    var stTxt=vd?"Void":stl(st),stCls=vd?"s-cancel":(SCLASS[st]||"");
+    var barCls=vd?"bar-void":({"待派车":"bar-new","已派车":"bar-asg","已送达":"bar-done"}[st]||"");
+    var mayVoid=isAdm||(mine(o)&&undispatched(o));
+    var editing=disp?(isAdm&&!vd):(S.editId===o.id&&canE),dEd=disp&&isAdm&&!vd,cEd=editing,id=esc(o.id);
+    var stops=stopsOf(o),n=stops.length;
+    var tkey=(disp?"d:":"o:")+o.id;
+    var open=(!disp&&editing)||!!S.open[tkey];
+    var dns=stops.map(function(x){return x.dn||"TBA"});
+    var dnTxt=dns.every(function(x){return x==="TBA"})?"TBA":dns.join(" / ");
+    var names=stops.map(function(x){return x.customer}).filter(Boolean).join(" + ");
+    var h='<article class="order '+barCls+'"><div class="sum" data-tog="'+esc(tkey)+'">'+((disp&&isAdm&&!vd)?'<input type="checkbox" class="pick" data-pick="'+id+'"'+(S.sel[o.id]?' checked':'')+'>':'')+'<span class="code">'+id+'</span><span class="pill '+stCls+'">'+esc(stTxt)+'</span>'+(o.dept?'<span class="pill" style="color:var(--info)">'+esc(o.dept)+'</span>':'')+'<span class="sdn">DN '+esc(dnTxt)+'</span><b class="scus"'+(vd?' style="text-decoration:line-through;color:var(--muted)"':'')+'>'+esc(names)+(n>1?' <span class="pill s-assigned">'+n+' drop-offs</span>':'')+'</b><span class="hint">Loading '+esc(fmtLoad(o))+'</span>'+((disp&&isAdm&&!vd)?'<input class="qa" data-id="'+id+'" data-f="transporter" list="dlTrans" autocomplete="off" placeholder="Assign transporter…" value="'+esc(o.transporter||"")+'">':(o.transporter?'<span class="hint">'+esc(o.transporter)+(o.truck?' · '+esc(o.truck):'')+'</span>':(st==="待派车"?'<span class="hint">Waiting for dispatcher</span>':'')))+(isAdm&&needResend(o)?'<span class="pill s-cancel" style="color:#c00">Changed after sending</span>':'')+'<span class="arr">'+(open?"▴":"▾")+'</span></div>';
+    if(!open)return h+'</article>';
+    if(!cEd&&!dEd)return h+routeView(o,stops,n,id,vd,isAdm,mayVoid,canE,disp,st)+'</article>';
+    h+='<div class="hd">';
+    if(dEd){h+='<select data-id="'+id+'" data-f="status">'+STATUSES.map(function(x){return '<option value="'+x+'"'+(x===st?" selected":"")+'>'+stl(x)+'</option>'}).join("")+'</select>'}
+    else h+='<span class="pill '+stCls+'">'+esc(stTxt)+'</span>';
+    h+='<span class="hint">Submitted by '+esc(nameOf(o.createdBy))+'</span>';
+    if(isAdm&&needResend(o))h+='<span class="pill s-cancel" style="color:#c00">Changed after sending to transporter – please resend</span>';
+    if(isAdm||mine(o))h+='<button class="btn small" data-act="copy" data-id="'+id+'">Copy order</button>';
+    if(vd){if(mayVoid)h+='<button class="btn small" data-act="unvoid" data-id="'+id+'">Restore order</button>'}
+    else if(mayVoid)h+='<button class="btn small danger" data-act="void" data-id="'+id+'">'+(S.delArm==="void:"+o.id?"Sure? Tap again to void":"Void order")+'</button>';
+    if(!disp&&canE)h+=editing?'<button class="btn small primary" data-act="done" data-id="'+id+'">Done</button>':'<button class="btn small primary" data-act="edit" data-id="'+id+'">Edit</button>';
+    if(!disp&&!isAdm&&!undispatched(o))h+='<span class="pill" style="background:#eee;color:#888">Dispatched – cannot edit</span>';
+    if(editing)h+='<button class="btn small danger" data-act="del" data-id="'+id+'">'+(S.delArm===o.id?"Sure? Tap again to delete":"Delete order")+'</button>';
+    h+='</div>';
+    if(isAdm&&vd&&o.sentTo)h+='<div class="hint" style="color:#c00;margin-bottom:6px">This order was sent to '+esc(o.sentTo)+' – tell them it is void.</div>';
+    stops.forEach(function(x,k){h+=stopBlock(o,x,k,n,cEd,dEd,id)});
+    if(cEd)h+='<div class="f wide" style="margin:4px 0 10px"><span class="k">+ Add another drop-off (same truck, multiple customers)</span><input data-id="'+id+'" data-f="addstop" list="dlCust" autocomplete="off" placeholder="Type customer name, pick from suggestions to add"></div>';
+    h+='<div class="cols">';
+    h+=fld(o,"loadDate","Loading date",cEd,{type:"date"});
+    h+=fld(o,"product","Product",cEd,{list:"dlProd",ph:"Paper Roll, Pallet or type"});
+    h+=fld(o,"dept","Department",cEd&&(S.isAdmin||!S.myDept),{select:DEPTS});
+    h+=fld(o,"pickup","Pickup",cEd,{list:"dlPick",empty:DEF,ph:DEF});
+    h+=fld(o,"transporter","Transporter",dEd,{list:"dlTrans"});
+    h+=fld(o,"truck","Truck no.",dEd,{list:"dlTk_"+o.id,ph:"Type truck no. (used ones are suggested)"});
+    if(dEd)h+=truckList(o);
+    h+=fld(o,"driver","Driver",dEd);
+    h+=fld(o,"driverPhone","Driver phone",dEd,{tel:true});
+    h+='</div>';
+    if(!disp&&!isAdm&&mine(o)&&!canE&&!vd)h+='<div class="hint" style="margin-top:8px">Already dispatched – cannot be edited. To change or cancel, contact the dispatcher.</div>';
+    if(!disp&&!isAdm&&mine(o)&&canE&&!editing)h+='<div class="hint" style="margin-top:8px">You submitted this order: tap “Edit” to change it, or delete it if it is wrong.</div>';
+    if(dEd&&st!=="待派车")h+='<div class="hint" style="margin-top:8px">For sales to edit this order: clear the transporter (it goes back to “Pending”), then sales can edit or delete it.</div>';
+    return h+'</article>'}
+  function renderOrders(force){
+    var l1=$("orderList"),l2=$("dispList"),ae=document.activeElement;
+    if(!force&&ae&&(l1.contains(ae)||l2.contains(ae))&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){S.dirty=true;return}
+    S.dirty=false;
+    if(!S.ordersOk&&!S.orders.length){l1.innerHTML=l2.innerHTML='<div class="empty">Loading orders…</div>';return}
+    var f1=filtered(),f2=filtered(["dStatus","dDate","dQ","dDept"]);
+    renderMiss();
+    var np=S.orders.filter(function(o){return !o.voided&&(o.status||"待派车")==="待派车"}).length;
+    $("tab-disp").textContent="Dispatch"+(np?" ("+np+")":"");
+    var dd=$("dDate").value,pOther=dd?S.orders.filter(function(o){return !o.voided&&(o.status||"待派车")==="待派车"&&o.loadDate!==dd}).length:0,cnt={};
+    f2.filter(function(o){return !o.voided}).forEach(function(o){var k=o.transporter||"Not assigned";cnt[k]=(cnt[k]||0)+1});
+    $("dInfo").innerHTML=(dd?'Showing loading date <b>'+esc(dd)+'</b>. ':'Showing all dates. ')+(pOther?'<b style="color:#9a6700">'+pOther+' pending order(s) on other dates</b> <button type="button" class="chip" id="dAllDates">Show all dates</button> ':'')+(Object.keys(cnt).length?'<br>'+Object.keys(cnt).map(function(k){return esc(k)+' <b>'+cnt[k]+'</b>'}).join(' · '):'');
+    renderBulk();
+    renderOQuick();
+    l1.innerHTML=f1.length?ordersTableHtml(f1):'<div class="empty">'+(S.orders.length?"No matching orders.":"No orders yet. Pick a customer and date above, then tap “Add order”.")+'</div>';
+    setTimeout(function(){[].forEach.call(l2.querySelectorAll("textarea.xl-ta"),function(t){if(!t.value&&t.placeholder)t.rows=2;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"})},0);
+    var pv={};PRODUCTS.concat(S.orders.map(function(o){return o.product})).forEach(function(x){x=String(x||"").trim();if(x)pv[x]=1});var dp=$("dlProd");if(dp)dp.innerHTML=Object.keys(pv).sort().map(function(x){return '<option value="'+esc(x)+'"></option>'}).join("");
+    l2.innerHTML=(S.isAdmin?'<div class="xl-bar"><button type="button" class="btn small primary" data-act="addsp">+ Other trip</button><span class="hint">Return goods, customer → customer, other pickups. Only dispatchers see these.</span></div>':'')+dispTableHtml(f2)}
+  $("oQuick").addEventListener("click",function(e){var b=e.target.closest("[data-oq]");if(!b)return;var a=b.dataset.oq;if(a.charAt(0)==="d")$("fDate").value=a.slice(2);else $("fStatus").value=a.slice(2);renderOrders(true)});
+  ["fStatus","fDate","fQ","fDept","fAll","dStatus","dDate","dQ","dDept"].forEach(function(id){$(id).addEventListener("input",function(){renderOrders(true)})});
+  function onFocusOut(){setTimeout(function(){var a=document.activeElement;if(S.dirty&&!($("orderList").contains(a)||$("dispList").contains(a)))renderOrders(true)},200)}
+  $("orderList").addEventListener("focusout",onFocusOut);$("dispList").addEventListener("focusout",onFocusOut);
+
+  function onOrderChange(e){
+    var t=e.target,id=t.dataset&&t.dataset.id,f=t.dataset&&t.dataset.f;if(!id||!f)return;
+    var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
+    var sEd=!S.isAdmin&&mine(o)&&undispatched(o),aEd=S.isAdmin,v=String(t.value).trim(),patch={};
+    function bad(m){toast(m);renderOrders(true)}
+    var msg="Saved",m=f.match(/^stop\.(\d+)\.(\w+)$/);
+    if(m||f==="addstop"){
+      var arr=stopsOf(o),k=m?+m[1]:-1,key=m?m[2]:"";
+      if(key==="dn"){if(!aEd)return bad("Only the dispatcher can enter DN")}
+      else if(!(sEd||aEd))return bad("This order cannot be edited");
+      if(f==="addstop"){
+        if(!v)return;
+        var c0=custOrTyped(v);if(!c0)return;
+        arr.push(stopFromCust(c0))}
+      else{
+        if(!arr[k])return;
+        if(key==="customerName"){if(!v)return bad("Customer name cannot be empty");var c1=custOrTyped(v);var u=arr[k].unloadDate,d=arr[k].dn,oa=arr[k].address;arr[k]=stopFromCust(c1);arr[k].unloadDate=u;arr[k].dn=d;if(c1.typed){arr[k].address=oa||"";msg="Saved. New customer – check the delivery address"}}
+        else if(key==="address"){if(!v)return bad("Delivery address cannot be empty");if(v!==arr[k].address){arr[k].address=v;arr[k].mapLink=""}}
+        else if(key==="mapLink"){if(!validMap(v))return bad("Exact location must be a Google Maps link (starting with http) or coordinates like 5.3,100.4");arr[k].mapLink=v}
+        else if(key==="unloadDate"||key==="remark"||key==="dn"){arr[k][key]=v;if(key==="unloadDate"&&v&&o.loadDate&&v<o.loadDate)msg="Saved. Note: unloading date is before loading date"}
+        else return}
+      patch=patchFromStops(arr)}
+    else if(f==="customerName"){
+      if(!(sEd||aEd))return bad("This order cannot be edited");
+      if(!v)return bad("Customer name cannot be empty");var c=custOrTyped(v);
+      patch=c.typed?{customer:c.name,customerId:""}:{customer:c.name,customerId:c.id,address:c.address||"",contact:c.contact||"",phone:c.phone||"",remark:c.remark||""};if(c.typed)msg="Saved. New customer – check the delivery address"}
+    else if(/^sp(Type|From|FromAddr|To|ToAddr)$/.test(f)){
+      if(!aEd)return bad("Only the dispatcher can edit this");
+      patch[f]=v;
+      if(f==="spFrom"||f==="spTo"){var sc=custByName(v);patch[f+"Map"]=(sc&&sc.mapLink)||"";if(sc&&sc.address&&!String(o[f+"Addr"]||"").trim()){patch[f+"Addr"]=sc.address;msg="Saved. Address filled in automatically"}}
+      if(f==="spFromAddr")patch.spFromMap="";if(f==="spToAddr")patch.spToMap="";
+      var nx=Object.assign({},o,patch);patch.pickup=nx.spFrom||"";patch.customer=nx.spTo||"";patch.address=nx.spToAddr||"";patch.retNote=nx.spType||"";patch.retTo=nx.spTo||""}
+    else if(f==="retNote"||f==="retTo"){
+      if(!aEd)return bad("Only the dispatcher can edit this");
+      patch[f]=v;if(f==="retNote")patch.customer=v;else patch.address=v}
+    else if(f==="loadTime"){
+      if(!(sEd||aEd))return bad("This order cannot be edited");patch.loadTime=v}
+    else if(isRet(o)&&(f==="product"||f==="pickup")){
+      if(!aEd)return bad("Only the dispatcher can edit this");patch[f]=v}
+    else if(f==="loadDate"||f==="unloadDate"||f==="product"){
+      if(!(sEd||aEd))return bad("This order cannot be edited");
+      if((f==="loadDate"||f==="product")&&!v)return bad("This field cannot be empty");
+      if(f==="loadDate"&&v&&v<today())msg="Saved. Note: loading date is in the past";
+      patch[f]=v}
+    else if(f==="address"){
+      if(!(sEd||aEd))return bad("This order cannot be edited");
+      if(!v)return bad("Delivery address cannot be empty");
+      patch.address=v}
+    else if(f==="remark"){
+      if(!(sEd||aEd))return bad("This order cannot be edited");
+      patch.remark=v}
+    else if(f==="dept"){
+      if(!(sEd||aEd))return bad("This order cannot be edited");
+      if(v&&DEPTS.indexOf(v)<0)return bad("Invalid department");
+      if(!S.isAdmin&&S.myDept)return bad("Your department is set automatically");
+      patch.dept=v}
+    else if(f==="pickup"){
+      if(!(sEd||aEd))return bad("This order cannot be edited");
+      if(v&&v!==DEF&&v!==o.pickup&&!inList(S.pick,v))return bad("Pick the pickup point from the suggestions, or clear it");
+      patch.pickup=v}
+    else if(f==="transporter"){
+      if(!aEd)return bad("Only the dispatcher can dispatch");
+      if(v&&v!==o.transporter&&!inList(S.trans,v))return bad("Pick the transporter from the suggestions");
+      patch.transporter=v;
+      if(v&&undispatched(o))patch.status="已派车";
+      if(!v&&o.status==="已派车")patch.status="待派车"}
+    else if(f==="truck"){
+      if(!aEd)return bad("Only the dispatcher can edit this");
+      patch.truck=normTruck(v);
+      var hit=v?knownTrucks("")[normTruck(v)]:null;
+      if(hit){
+        patch.driver=hit.driver||"";patch.driverPhone=hit.phone||"";
+        if(hit.tn&&inList(S.trans,hit.tn)){patch.transporter=hit.tn;if(undispatched(o))patch.status="已派车"}
+        msg="Saved. "+(hit.tn||"")+" "+[hit.driver,hit.phone].filter(Boolean).join(" ")+" filled in from the truck list"}
+      else if(v)msg="New truck – fill in transporter and driver once, it will be remembered"}
+    else if(f==="dnAll"){
+      if(!aEd)return bad("Only the dispatcher can enter DN");
+      var da=stopsOf(o);da.forEach(function(s){s.dn=v});patch=patchFromStops(da)}
+    else if(f==="driverBoth"){
+      if(!aEd)return bad("Only the dispatcher can edit this");
+      var sd=splitDriver(v);patch.driver=sd.driver;patch.driverPhone=sd.driverPhone}
+    else if(f==="status"&&v==="待派车"&&o.transporter){
+      return bad("This order has transporter "+o.transporter+". Clear the transporter to make it Pending")}
+    else if(["truck","driver","driverPhone","dn","status","priority","whNote"].indexOf(f)>=0){
+      if(!aEd)return bad("Only the dispatcher can edit this");
+      patch[f]=v}
+    else return;
+    patch.updatedAt=Date.now();
+    updDoc("orders/"+id,patch).then(function(){toast(msg);syncRets(o,patch);if(["truck","transporter","driverBoth","driver","driverPhone"].indexOf(f)>=0)learnTruck(Object.assign({},o,patch))}).catch(showErr)}
+  function syncRets(o,patch){
+    if(isRet(o))return;var sp={},any=false;["transporter","truck","driver","driverPhone"].forEach(function(k){if(k in patch){sp[k]=patch[k];any=true}});
+    if("transporter" in patch){sp.status=patch.transporter?"已派车":"待派车";any=true}
+    if(!any)return;retsOf(o.id).forEach(function(r){updDoc("orders/"+r.id,sp).catch(function(){})})}
+  $("orderList").addEventListener("change",onOrderChange);$("dispList").addEventListener("change",onOrderChange);dtInitDrag();
+  $("dOnly").addEventListener("change",function(){renderOrders(true)});
+  $("dispList").addEventListener("keydown",function(e){
+    if(e.key!=="Enter")return;var t=e.target;if(!t.dataset||!t.dataset.f||t.tagName!=="INPUT")return;e.preventDefault();
+    var f=t.dataset.f,rows=[].slice.call($("dispList").querySelectorAll("tr.dt-r")),r=t.closest("tr"),i=rows.indexOf(r);
+    for(var j=i+1;j<rows.length;j++){var nx=rows[j].querySelector('input[data-f="'+f+'"]');if(nx&&!nx.disabled){t.blur();setTimeout(function(){var again=[].slice.call($("dispList").querySelectorAll('input[data-f="'+f+'"]'));var tgt=again.filter(function(x){return x.dataset.id===nx.dataset.id})[0]||nx;tgt.focus();tgt.select&&tgt.select()},60);return}}
+    t.blur()});
+  function onOrderClick(e){
+    var ot=e.target.closest&&e.target.closest('[data-otog]');if(ot&&!e.target.closest('input,select,textarea,a')&&(ot.tagName==="BUTTON"||!e.target.closest('button'))){var oid=ot.dataset.otog;S.open["o:"+oid]=!S.open["o:"+oid];if(!S.open["o:"+oid]&&S.editId===oid)S.editId=null;renderOrders(true);return}
+    var mvb=e.target.closest&&e.target.closest('[data-mv]');if(mvb){dtMove(mvb.dataset.id,mvb.dataset.mv);return}
+    var fdb=e.target.closest&&e.target.closest('[data-fold]');if(fdb&&!e.target.closest('button,input')){var fk=fdb.dataset.fold;S.dtFold=S.dtFold||{};S.dtFold[fk]=!S.dtFold[fk];renderOrders(true);return}
+    var dtb=e.target.closest&&e.target.closest('[data-dt]');if(dtb){var dk=dtb.dataset.dt;S.open[dk]=!S.open[dk];renderOrders(true);return}
+    var tg=e.target.closest('[data-tog]');
+    if(tg&&!e.target.closest('button,a,input,select,textarea')){var tid=tg.dataset.tog;if(tid.charAt(0)==="o"&&S.editId===tid.slice(2))return;S.open[tid]=!S.open[tid];renderOrders(true);return}
+    var b=e.target.closest('button[data-act]');if(!b)return;
+    var id=b.dataset.id,act=b.dataset.act;
+    if(act==="addret"){
+      if(!S.isAdmin){toast("Only the dispatcher can add a return trip");return}
+      var po=S.orders.filter(function(x){return x.id===id})[0];if(!po)return;
+      var rid=newCode(),ld=po.unloadDate||po.loadDate||today();
+      var ro={isReturn:true,parentId:po.id,retNote:"",customer:"",retTo:"",address:"",pickup:"",loadDate:ld,loadTime:"",unloadDate:addDays(ld,1),product:"",remark:"",
+        transporter:po.transporter||"",truck:po.truck||"",driver:po.driver||"",driverPhone:po.driverPhone||"",status:po.transporter?"已派车":"待派车",dept:"Logistics",mt:"",dn:"",stops:[],createdBy:S.myId||"",createdAt:Date.now()};
+      S.open["r:"+rid]=true;setDoc("orders/"+rid,ro).then(function(){toast("Return trip added – fill in where it goes")}).catch(showErr);return}
+    if(act==="addsp"){
+      if(!S.isAdmin){toast("Only the dispatcher can add a trip");return}
+      var sid=newCode(),sld=$("dDate").value||today();
+      var so={isReturn:true,special:true,retNote:"",retTo:"",customer:"",address:"",pickup:"",loadDate:sld,loadTime:"",unloadDate:sld,product:"",remark:"",
+        transporter:"",truck:"",driver:"",driverPhone:"",status:"待派车",dept:"Logistics",mt:"",dn:"",stops:[],createdBy:S.myId||"",createdAt:Date.now()};
+      setDoc("orders/"+sid,so).then(function(){toast("Other trip added – fill in the row")}).catch(showErr);return}
+    if(act==="delret"){
+      if(S.delArm!=="ret:"+id){S.delArm="ret:"+id;renderOrders(true);setTimeout(function(){if(S.delArm==="ret:"+id){S.delArm=null;renderOrders(true)}},4000);return}
+      S.delArm=null;delDoc("orders/"+id).then(function(){toast("Return trip removed")}).catch(showErr);return}
+    if(act==="edit"){S.editId=id;S.delArm=null;renderOrders(true);return}
+    if(act==="done"){S.editId=null;S.delArm=null;renderOrders(true);return}
+    if(act==="copy"){
+      var oc=S.orders.filter(function(x){return x.id===id})[0];if(!oc)return;
+      var nid=newCode(),ca=stopsOf(oc).map(function(x){var y=Object.assign({},x);y.dn="";y.unloadDate=addDays(today(),1);return y});
+      var no=Object.assign({},patchFromStops(ca),{dept:oc.dept||"",product:oc.product||"",mt:30,loadDate:today(),pickup:oc.pickup||DEF,status:"待派车",transporter:"",truck:"",driver:"",driverPhone:"",createdBy:S.myId||"",createdAt:Date.now()});
+      setDoc("orders/"+nid,no).then(function(){toast("Copied as new order "+nid+" (loading "+no.loadDate+")");renderOrders(true)}).catch(showErr);return}
+    if(act==="void"||act==="unvoid"){
+      var ov=S.orders.filter(function(x){return x.id===id})[0];if(!ov)return;
+      if(!(S.isAdmin||(mine(ov)&&undispatched(ov)))){toast("This order cannot be edited");return}
+      if(act==="void"){
+        var vk="void:"+id;
+        if(S.delArm!==vk){S.delArm=vk;renderOrders(true);return}
+        S.delArm=null;S.editId=null;
+        updDoc("orders/"+id,{voided:true,voidedAt:Date.now(),voidedBy:S.myId||"",updatedAt:Date.now()}).then(function(){toast("Order voided (kept in history – filter Status = Void)")}).catch(showErr)}
+      else updDoc("orders/"+id,{voided:false,updatedAt:Date.now()}).then(function(){toast("Order restored")}).catch(showErr);
+      return}
+    if(act==="rmstop"){
+      var o2=S.orders.filter(function(x){return x.id===id})[0];if(!o2)return;
+      if(!(S.isAdmin||(mine(o2)&&undispatched(o2)))){toast("This order cannot be edited");return}
+      var sk="stop:"+id+":"+b.dataset.k;
+      if(S.delArm!==sk){S.delArm=sk;renderOrders(true);return}
+      var arr2=stopsOf(o2);if(arr2.length<2)return;arr2.splice(+b.dataset.k,1);S.delArm=null;
+      updDoc("orders/"+id,Object.assign(patchFromStops(arr2),{updatedAt:Date.now()})).then(function(){toast("Drop-off removed")}).catch(showErr);return}
+    if(act!=="del")return;
+    if(S.delArm!==id){S.delArm=id;renderOrders(true);return}
+    var rs=retsOf(id);delDoc("orders/"+id).then(function(){rs.forEach(function(r){delDoc("orders/"+r.id).catch(function(){})});S.delArm=null;S.editId=null;toast("Deleted")}).catch(showErr)}
+  $("dInfo").addEventListener("click",function(e){if(e.target.closest("#dAllDates")){$("dDate").value="";renderOrders(true)}});
+  $("dispList").addEventListener("change",function(e){var t=e.target;if(t.classList&&t.classList.contains("pick")){if(t.checked)S.sel[t.dataset.pick]=1;else delete S.sel[t.dataset.pick];renderBulk()}});
+  $("bulkClear").addEventListener("click",function(){S.sel={};renderOrders(true)});
+  $("bulkGo").addEventListener("click",function(){
+    var tn=$("bulkT").value.trim();
+    if(!inList(S.trans,tn)){toast("Pick the transporter from the suggestions");return}
+    var ids=Object.keys(S.sel).filter(function(id){return S.orders.some(function(o){return o.id===id&&!o.voided})});
+    if(!ids.length)return;
+    Promise.all(ids.map(function(id){var o=S.orders.filter(function(x){return x.id===id})[0],p={transporter:tn,updatedAt:Date.now()};if(undispatched(o))p.status="已派车";return updDoc("orders/"+id,p).then(function(){syncRets(o,p)})})).then(function(){S.sel={};$("bulkT").value="";toast("Assigned "+ids.length+" order(s) to "+tn);renderOrders(true)}).catch(showErr)});
+  l1ToggleInit();
+  $("dMiss").addEventListener("click",function(e){var b=e.target.closest("[data-miss]");if(!b)return;S.miss=b.dataset.miss&&S.miss!==b.dataset.miss?b.dataset.miss:null;renderOrders(true)});
+  $("orderList").addEventListener("click",onOrderClick);$("dispList").addEventListener("click",onOrderClick);
+
+  /* ---- add order ---- */
+  $("aLoad").value=today();$("aPickup").value=DEF;$("aUnload").value=addDays(today(),1);$("dDate").value=addDays(today(),1);$("fDate").value=addDays(today(),1);
+  $("aUnload").addEventListener("input",function(){S.unTouched=true});
+  try{var dd=normDept(localStorage.getItem("truckDept")||"");if(dd&&DEPTS.indexOf(dd)>=0)$("aDept").value=dd}catch(e){}
+  $("aDept").addEventListener("change",function(){try{localStorage.setItem("truckDept",$("aDept").value)}catch(e){}});
+  $("aCust").addEventListener("change",function(){var v=$("aCust").value.trim();if(v&&!custByName(v)){$("aMore").open=true;if(!$("aAddress").value.trim())toast("New customer – please type the delivery address in More options")}});
+  $("aCust").addEventListener("input",function(){
+    var c=custByName($("aCust").value.trim());
+    if(c){$("aAddress").value=c.address||"";S.autoAddr=$("aAddress").value}
+    else if(S.autoAddr!=null&&$("aAddress").value===S.autoAddr){$("aAddress").value="";S.autoAddr=null}
+    $("aPreview").textContent=(c&&c.remark)?("Remark (auto-filled into order): "+c.remark):""});
+  function showDone(id,o,ids){
+    var n=1+(o.stops||[]).length,b=$("aDone");if(ids&&ids.length>1)id=ids.join(", ");
+    b.innerHTML='<span><b style="color:var(--ok)">✓ Submitted</b>　Order no. <b>'+esc(id)+'</b>　'+esc(o.customer)+(n>1?' · '+n+' drop-offs':'')+'　Loading '+esc(o.loadDate)+'<br><span class="hint">Waiting for the dispatcher. Once a truck is assigned, you will see the transporter, truck no. and driver in the order below.</span></span><button type="button" class="btn small" id="aDoneX">Got it</button>';
+    b.hidden=false;S.open["o:"+id]=false;$("aDoneX").onclick=function(){b.hidden=true}}
+  $("aLoad").addEventListener("change",function(){var v=$("aLoad").value;if(v&&v<today())toast("Note: this loading date is in the past");if(v&&!S.unTouched)$("aUnload").value=addDays(v,1)});
+  function renumStops(){Array.prototype.forEach.call($("aStops").querySelectorAll(".xrow"),function(r,i){r.querySelector(".xt").textContent="Drop-off "+(i+2)})}
+  $("aAddStop").addEventListener("click",function(){
+    var d=document.createElement("div");d.className="xrow";
+    d.innerHTML='<div class="xhd"><b class="xt"></b><button type="button" class="btn small danger xdel">Remove this drop-off</button></div><label>Customer (type any letters, pick from suggestions)<input class="xc" list="dlCust" autocomplete="off"></label><label>Delivery address (auto-filled when you pick a customer, editable)<textarea class="xa" style="min-height:52px"></textarea></label><label>Unloading date (optional)<input class="xu" type="date"></label>';
+    $("aStops").appendChild(d);d.querySelector(".xu").value=$("aUnload").value;renumStops();d.querySelector(".xc").focus()});
+  $("aStops").addEventListener("input",function(e){var t=e.target;if(t.classList.contains("xc")){var c=custByName(t.value.trim());if(c)t.closest(".xrow").querySelector(".xa").value=c.address||""}});
+  $("aStops").addEventListener("click",function(e){var b=e.target.closest(".xdel");if(b){b.closest(".xrow").remove();renumStops()}});
+  $("addForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!S.db){toast("Not signed in – cannot add");return}
+    var c=custOrTyped($("aCust").value);
+    if(!c){toast("Please enter the customer");return}
+    var pk=$("aPickup").value.trim();
+    if(pk&&pk!==DEF&&!inList(S.pick,pk)){toast("Pick the pickup point from the suggestions, or leave it blank");return}
+    if(!$("aDept").value){toast("Please select your department");return}
+    if(!$("aProduct").value||!$("aLoad").value){toast("Please select product and loading date");return}
+    var lt=$("aLoad").value,ul=$("aUnload").value,pk2=lt+"|"+ul;
+    if(S.pastOk!==pk2){
+      if(lt<today()){S.pastOk=pk2;toast("Loading date "+lt+" is in the past. If it is correct, tap “Add order” again");return}
+      if(ul&&ul<lt){S.pastOk=pk2;toast("Unloading date is before loading date. If it is correct, tap “Add order” again");return}}
+    var addr=$("aAddress").value.trim();
+    if(!addr){$("aMore").open=true;toast("Please enter the delivery address (open More options)");return}
+    var extras=[],bad2=null;
+    Array.prototype.forEach.call($("aStops").querySelectorAll(".xrow"),function(r,i){
+      if(bad2)return;
+      var cx=custOrTyped(r.querySelector(".xc").value),ad=r.querySelector(".xa").value.trim();
+      if(!cx){bad2="Drop-off #"+(i+2)+": please enter the customer";return}
+      if(!ad){bad2="Drop-off #"+(i+2)+": please enter the delivery address";return}
+      var sx=stopFromCust(cx);sx.address=ad;sx.unloadDate=r.querySelector(".xu").value||"";
+      if(ad!==String(cx.address||"").trim())sx.mapLink="";
+      extras.push(sx)});
+    if(bad2){toast(bad2);return}
+    var nTr=Math.max(1,Math.min(20,parseInt($("aTrucks").value,10)||1)),ids=[];
+    while(ids.length<nTr){var nc=newCode();if(ids.indexOf(nc)<0&&!S.orders.some(function(x){return x.id===nc}))ids.push(nc)}
+    var id=ids[0];
+    var o={customer:c.name,customerId:c.id,address:addr,contact:c.contact||"",phone:c.phone||"",remark:c.remark||"",
+      mapLink:(addr===String(c.address||"").trim())?(c.mapLink||""):"",stops:extras,
+      dept:(!S.isAdmin&&S.myDept)?S.myDept:$("aDept").value,product:$("aProduct").value,mt:30,loadDate:$("aLoad").value,unloadDate:$("aUnload").value,pickup:pk||DEF,
+      status:"待派车",transporter:"",truck:"",driver:"",driverPhone:"",dn:"",createdBy:S.myId||"",createdAt:Date.now()};
+    $("aSubmit").disabled=true;
+    Promise.all(ids.map(function(x){return setDoc("orders/"+x,JSON.parse(JSON.stringify(o)))})).then(function(){
+      $("aTrucks").value=1;
+      $("aCust").value="";$("aProduct").value="";S.unTouched=false;$("aUnload").value=addDays($("aLoad").value||today(),1);$("aPickup").value=DEF;$("aAddress").value="";$("aPreview").textContent="";$("aStops").innerHTML="";
+      S.pastOk=null;showDone(id,o,ids)
+    }).catch(function(err){toast("Failed to add: "+((err&&err.message)||err))}).then(function(){$("aSubmit").disabled=false})});
+
+  /* ---- send tab ---- */
+  var SENDABLE=["已派车","已装货","送货中"];
+  function sendName(){return $("sTrans").value.trim()}
+  function sendList(){
+    var tn=sendName(),dt=$("sDate").value;
+    var par=S.orders.filter(function(o){return !isRet(o)&&!o.voided&&o.transporter===tn&&SENDABLE.indexOf(o.status)>=0&&(!dt||o.loadDate===dt)});
+    par.sort(function(a,b){return String(a.loadDate||"").localeCompare(String(b.loadDate||""))||dtRank(a)-dtRank(b)});
+    var sp=S.orders.filter(function(o){return isSp(o)&&!o.voided&&o.transporter===tn&&SENDABLE.indexOf(o.status)>=0&&(!dt||o.loadDate===dt)});
+    sp.sort(function(a,b){return String(a.loadDate||"").localeCompare(String(b.loadDate||""))||(a.createdAt||0)-(b.createdAt||0)});
+    return withReturns(par).filter(function(o){return !isRet(o)||o.transporter===tn}).concat(sp)}
+  function buildText(tn,list){
+    var L=["[Dispatch] "+tn,"Prepared: "+new Date().toLocaleString(),""];
+    var num=0;
+    list.forEach(function(o,i){
+      if(isRet(o)){L.push((o.special?"★ OTHER TRIP: ":"↩ RETURN TRIP (same truck): ")+(o.retNote||"").toUpperCase());L.push("Pickup: "+(o.pickup||"-")+(o.retTo?"  →  To: "+o.retTo:""));if(o.dn)L.push("DN: "+o.dn);L.push("Loading: "+(o.loadDate||"")+(o.loadTime?" "+fmtTime(o.loadTime):"")+(o.unloadDate?"   Unloading: "+o.unloadDate:""));if(o.product)L.push("Cargo: "+o.product);if(o.remark)L.push("Remark: "+o.remark);if(o.special&&o.truck)L.push("Truck no.: "+o.truck);if(o.special&&(o.driver||o.driverPhone))L.push("Driver: "+(o.driver||"")+" "+(o.driverPhone||""));L.push("");return}
+      i=num++;
+      var ss=stopsOf(o),n=ss.length;
+      L.push((i+1)+") "+o.id+(n>1?"　(same truck, "+n+" drop-offs)":"　DN "+(ss[0].dn||"TBA")));
+      L.push("Loading: "+fmtLoad(o)+(o.loadTime?" "+fmtTime(o.loadTime):""));
+      L.push("Cargo: "+[o.product,"30 MT"].filter(Boolean).join(" "));
+      L.push("Pickup: "+(o.pickup||DEF));
+      ss.forEach(function(x,k){
+        if(n>1)L.push("—— Drop-off "+(k+1)+"/"+n+" ——");
+        L.push("Customer: "+x.customer+(n>1?"　DN "+(x.dn||"TBA"):""));
+        if(x.unloadDate)L.push("Unloading: "+x.unloadDate);
+        L.push("Delivery address: "+String(x.address||"").replace(/\s*\n\s*/g," "));
+        if(x.contact||x.phone)L.push("Contact: "+(x.contact||"")+" "+(x.phone||""));
+        if(x.remark)L.push("Remark: "+x.remark);
+        L.push("Map: "+mapOf(x))});
+      if(n>1)L.push("——————");
+      if(o.truck)L.push("Truck no.: "+o.truck);
+      if(o.driver||o.driverPhone)L.push("Driver: "+(o.driver||"")+" "+(o.driverPhone||""));
+      L.push("")});
+    return L.join("\n").trim()}
+  function buildPage(tn,list){
+    var css="body{font-family:system-ui,'PingFang SC','Microsoft YaHei',sans-serif;background:#f3f5f8;color:#17202b;margin:0;padding:16px;line-height:1.5}h1{font-size:20px;margin:0 0 4px}.n{color:#5b6776;font-size:12px;margin-bottom:14px}.o{background:#fff;border:1px solid #d5dbe3;border-radius:8px;padding:14px;margin-bottom:10px}.c{font-weight:700;font-size:16px}.a{margin:4px 0}.m{color:#5b6776;font-size:13px}a.g{display:inline-block;margin-top:6px;background:#c8460f;color:#fff;text-decoration:none;font-weight:700;border-radius:6px;padding:8px 16px}";
+    var h='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(tn)+' Dispatch sheet</title><style>'+css+'</style></head><body><h1>'+esc(tn)+' Dispatch sheet</h1><div class="n">Generated '+esc(new Date().toLocaleString())+'. This is the content at the time of sending; later changes will be sent separately.</div>';
+    list.forEach(function(o){
+      if(isRet(o)){h+='<div class="o" style="background:#ffff99"><b>'+(o.special?'★ OTHER TRIP: ':'↩ RETURN TRIP (same truck): ')+esc(String(o.retNote||"").toUpperCase())+'</b><div class="m">Pickup '+esc(o.pickup||"-")+(o.retTo?' → To '+esc(o.retTo):'')+' · Loading '+esc(o.loadDate||"")+' '+esc(fmtTime(o.loadTime))+(o.unloadDate?' · Unloading '+esc(o.unloadDate):'')+'</div>'+(o.remark?'<div class="m">Remark: '+esc(o.remark)+'</div>':'')+'</div>';return}
+      var ss=stopsOf(o),n=ss.length;
+      h+='<div class="o"><div class="m">'+esc(o.id)+(n===1?' · DN '+esc(ss[0].dn||"TBA"):' · Same truck: '+n+' drop-offs')+' · Loading '+esc(fmtLoad(o))+'</div>';
+      h+='<div class="m">'+esc([o.product,"30 MT"].filter(Boolean).join(" "))+' · Pickup '+esc(o.pickup||DEF)+'</div>';
+      ss.forEach(function(x,k){
+        h+='<div style="'+(n>1?'border-top:1px dashed #d5dbe3;margin-top:10px;padding-top:8px':'')+'">';
+        if(n>1)h+='<div class="m">Drop-off '+(k+1)+' / '+n+' · DN '+esc(x.dn||"TBA")+'</div>';
+        h+='<div class="c">'+esc(x.customer)+'</div><div class="a">'+esc(x.address)+'</div>';
+        if(x.unloadDate)h+='<div class="m">Unloading '+esc(x.unloadDate)+'</div>';
+        if(x.contact||x.phone)h+='<div class="m">Contact '+esc(x.contact||"")+' '+esc(x.phone||"")+'</div>';
+        if(x.remark)h+='<div class="m">Remark: '+esc(x.remark)+'</div>';
+        h+='<a class="g" href="'+esc(mapOf(x))+'" target="_blank" rel="noopener">'+(n>1?'Navigate to drop-off '+(k+1):'Open in Google Maps')+'</a></div>'});
+      if(o.truck)h+='<div class="m" style="margin-top:8px">Truck no. '+esc(o.truck)+'</div>';
+      if(o.driver||o.driverPhone)h+='<div class="m">Driver '+esc(o.driver||"")+' '+esc(o.driverPhone||"")+'</div>';
+      h+='</div>'});
+    if(!list.length)h+='<div class="o">No orders.</div>';
+    return h+'</body></html>'}
+  function miniCard(o){
+    if(isRet(o))return '<article class="order" style="background:#fffbd1;border-left:4px solid #e6c300"><b>'+(o.special?'★ Other trip:':'↩ Return trip (same truck):')+'</b> '+esc(o.retNote||"")+'<div class="hint">Pickup '+esc(o.pickup||"-")+(o.retTo?' → '+esc(o.retTo):'')+(o.truck?' · Truck '+esc(o.truck):'')+' · Loading '+esc(rvDay(o.loadDate))+(o.loadTime?' '+esc(fmtTime(o.loadTime)):'')+'</div></article>';
+    var ss=stopsOf(o),n=ss.length;
+    var h='<article class="order"><div class="hd"><span class="code">'+esc(o.id)+'</span><span class="hint">Loading '+esc(fmtLoad(o))+'</span>'+(needResend(o)?'<span class="pill s-cancel" style="color:#c00">Changed after sending – please resend</span>':(o.sentAt?'<span class="hint">Sent '+esc(new Date(o.sentAt).toLocaleString())+'</span>':'<span class="hint" style="color:#b45309">Not sent yet</span>'))+'</div>';
+    ss.forEach(function(x,k){
+      h+='<div'+(n>1?' class="stop"':'')+'><div><b>'+(n>1?(k+1)+'/'+n+' ':'')+esc(x.customer)+'</b> <span class="hint">DN '+esc(x.dn||"TBA")+(x.unloadDate?' · Unloading '+esc(x.unloadDate):'')+'</span></div><div class="hint">'+esc(x.address)+'</div>'+(x.remark?'<div class="hint">Remark: '+esc(x.remark)+'</div>':'')+'</div>'});
+    return h+((o.truck||o.driver)?'<div class="hint">Truck no. '+esc(o.truck||"")+' · Driver '+esc(o.driver||"")+' '+esc(o.driverPhone||"")+'</div>':'')+'</article>'}
+  function renderSend(){
+    var tn=sendName(),ok=inList(S.trans,tn),list=ok?sendList():[];
+    $("sInfo").textContent=ok?("Total "+list.length+" orders (status Assigned)"+(list.filter(needResend).length?". "+list.filter(needResend).length+" changed after sending – please resend":"")):(tn?"Pick a transporter from the suggestions.":"Type the transporter name and pick from the suggestions.");
+    $("sPreview").innerHTML=list.length?'<div class="mwrap"><table class="mtbl">'+sheetHtml(list)+'</table></div>':'<div class="empty">'+(ok?"This transporter has no active orders.":"Please select a transporter.")+'</div>';
+    $("sCopy").disabled=$("sDownload").disabled=$("sImage").disabled=!list.length;
+    renderLink(ok,tn)}
+  function randHex(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return b.toString(16).padStart(2,"0")}).join("")}
+  function linkFor(tok){return new URL("transporter.html",location.href).href.split("#")[0]+"?t="+tok}
+  function curTrans(){var tn=sendName();return S.trans.filter(function(t){return t.name===tn})[0]}
+  function renderLink(ok,tn){
+    var box=$("sLink");
+    if(!ok||!S.isAdmin){box.hidden=true;return}
+    var t=curTrans();if(!t){box.hidden=true;return}
+    box.hidden=false;
+    var tok=S.tokens[t.id];
+    $("sLinkUrl").value=tok?linkFor(tok):"";
+    $("sLinkUrl").placeholder=tok?"":"No link yet – tap Make a new link";
+    $("sLinkCopy").disabled=!tok;
+    $("sLinkNew").textContent=tok?"Make a new link":"Create link"}
+  $("sLinkCopy").addEventListener("click",function(){
+    var v=$("sLinkUrl").value;if(!v)return;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(function(){toast("Link copied – send it to the transporter")},function(){$("sLinkUrl").select();toast("Press Ctrl+C to copy")});
+    else{$("sLinkUrl").select();toast("Press Ctrl+C to copy")}});
+  $("sLinkNew").addEventListener("click",function(){
+    var t=curTrans();if(!t)return;
+    var b=$("sLinkNew");
+    if(S.tokens[t.id]&&b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Sure? The old link stops working";setTimeout(function(){b.dataset.arm="";renderLink(true,"")},4000);return}
+    b.dataset.arm="";
+    setDoc("transporter_tokens/"+t.id,{token:randHex(16)}).then(function(){toast("New link created")}).catch(showErr)});
+  $("sTrans").addEventListener("input",function(){$("sImgBox").hidden=true;renderSend()});
+  $("sDate").addEventListener("input",function(){$("sImgBox").hidden=true;renderSend()});
+  function fallbackCopy(text){var box=$("sBox");box.hidden=false;box.value=text;box.focus();box.select();toast("Long-press or press Ctrl+C to copy")}
+  $("sCopy").addEventListener("click",function(){
+    var tn=sendName(),text=buildText(tn,sendList());markSent(tn,sendList());
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){$("sBox").hidden=false;$("sBox").value=text;toast("Copied – paste straight into WhatsApp")},function(){fallbackCopy(text)})}
+    else fallbackCopy(text)});
+  $("sDownload").addEventListener("click",function(){
+    var tn=sendName();markSent(tn,sendList());var html=buildPage(tn,sendList()),fn=tn.replace(/[^\w一-龥-]+/g,"_")+"-Dispatch-"+today()+".html";
+    window.claude.use("downloads").then(function(dl){
+      if(!dl){fallbackCopy(buildText(tn,sendList()));toast("Download not available here – showing text instead");return}
+      return Promise.resolve(dl.save({filename:fn,data:new Blob([html],{type:"text/html"})})).catch(function(){return dl.save({filename:fn,data:html})}).then(function(){toast("Saved")},function(err){if(!err||err.code!=="cancelled")toast("Not saved")})
+    }).catch(function(){toast("Download not available")})});
+
+  /* ---- order image (table) ---- */
+  var FONT='"PingFang SC","Microsoft YaHei","Noto Sans SC","Inter",Arial,sans-serif';
+  function wrapLines(ctx,text,font,maxW){
+    ctx.font=font;
+    var toks=String(text==null?"":text).match(/[一-鿿]|[^\s一-鿿]+|\s+/g)||[],lines=[],cur="";
+    toks.forEach(function(t){
+      if(/^\s+$/.test(t)){if(cur&&cur.slice(-1)!==" ")cur+=" ";return}
+      if(ctx.measureText(cur+t).width<=maxW){cur+=t;return}
+      if(cur){lines.push(cur.replace(/\s+$/,""));cur=""}
+      if(ctx.measureText(t).width<=maxW){cur=t;return}
+      t.split("").forEach(function(ch){if(ctx.measureText(cur+ch).width>maxW){lines.push(cur);cur=ch}else cur+=ch})});
+    if(cur)lines.push(cur.replace(/\s+$/,""));
+    return lines.length?lines:[""]}
+  var TCOLS=[["DN",100],["MT",54],["Customer",190],["Delivery address",310],["Unloading date",135],["Loading date",135],["Loading time",95],["Pickup",105],["Truck no.",100],["Driver",150],["Transporter",96],["Remark",180],["Product",92]];
+  var WEEK=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  function fmtDay(s){if(!s)return "";var p=String(s).split("-");if(p.length!==3)return String(s);var d=new Date(+p[0],+p[1]-1,+p[2]);return WEEK[d.getDay()]+"\n("+p[2]+"/"+p[1]+"/"+p[0]+")"}
+  function cellLines(ctx,text,font,maxW){var out=[];String(text==null?"":text).split("\n").forEach(function(par){wrapLines(ctx,par,font,maxW).forEach(function(l){out.push(l)})});return out}
+  function tableWidth(){return TCOLS.reduce(function(a,c){return a+c[1]},0)}
+  function paintTable(ctx,W,tn,list,draw){
+    var pad=24,lh=21,cx=8,cy=9,F="15px "+FONT,FB="bold 15px "+FONT,DARK="#17202b",MUTED="#5b6776",LINE="#8795a5",y=pad;
+    ctx.textBaseline="top";
+    if(draw){ctx.textAlign="left";ctx.font="bold 28px "+FONT;ctx.fillStyle=DARK;ctx.fillText(tn+" Dispatch sheet",pad,y)}y+=40;
+    if(draw){ctx.textAlign="left";ctx.font="16px "+FONT;ctx.fillStyle=MUTED;ctx.fillText("Generated "+new Date().toLocaleString()+"　Total "+list.length+" orders",pad,y)}y+=32;
+    var hh=36;
+    if(draw){var x0=pad;TCOLS.forEach(function(c){ctx.fillStyle="#1f3864";ctx.fillRect(x0,y,c[1],hh);ctx.strokeStyle=LINE;ctx.lineWidth=1;ctx.strokeRect(x0+.5,y+.5,c[1]-1,hh-1);ctx.fillStyle="#ffffff";ctx.font=FB;ctx.textAlign="center";ctx.fillText(c[0],x0+c[1]/2,y+(hh-18)/2+1);x0+=c[1]})}
+    y+=hh;
+    var rows=[];list.forEach(function(o){if(isRet(o)){rows.push({o:o,x:{remark:o.remark||"OTHER ARRANGEMENT",unloadDate:o.unloadDate},ret:true});return}var ss=stopsOf(o);ss.forEach(function(x,k){rows.push({o:o,x:x,k:k,n:ss.length})})});
+    rows.forEach(function(r){
+      var o=r.o,x=r.x,RW=TCOLS[0][1]+TCOLS[1][1]+TCOLS[2][1]+TCOLS[3][1];
+      var drv=[o.driver,o.driverPhone].filter(Boolean).join("\n")||"-";
+      var vals=r.sp?[o.dn||"-","","★ "+spLabel(o).toUpperCase(),"FROM: "+[o.spFrom,String(o.spFromAddr||"").replace(/\s*\n\s*/g," ")].filter(Boolean).join(", ")+"\nTO: "+[o.spTo,String(o.spToAddr||"").replace(/\s*\n\s*/g," ")].filter(Boolean).join(", "),fmtDay(o.unloadDate),fmtDay(o.loadDate),fmtTime(o.loadTime),o.spFrom||"",o.truck||"",drv,o.transporter||"",x.remark,o.product||""]
+        :r.ret?[String(o.retNote||"RETURN TRIP").toUpperCase()+(o.retTo?"\n→ "+o.retTo:""),"","","",fmtDay(o.unloadDate),fmtDay(o.loadDate),fmtTime(o.loadTime),o.pickup||"",o.truck||"",drv,o.transporter||"",x.remark,o.product||""]
+        :[x.dn||"TBA",r.k===0?"30":"Same",(r.n>1?"("+(r.k+1)+"/"+r.n+") ":"")+(x.customer||""),String(x.address||"").replace(/\s*\n\s*/g," "),fmtDay(x.unloadDate),fmtDay(o.loadDate),fmtTime(o.loadTime),o.pickup||DEF,o.truck||"",drv,o.transporter||"",x.remark||"",o.product||""];
+      var cells=vals.map(function(v,i){return cellLines(ctx,v,F,(r.ret&&i===0?RW:TCOLS[i][1])-2*cx)});
+      var rh=Math.max(42,Math.max.apply(null,cells.map(function(l){return l.length}))*lh+2*cy);
+      if(draw){
+        var x=pad;
+        if(r.ret){ctx.fillStyle="#ffff00";ctx.fillRect(x,y,RW,rh);ctx.strokeStyle=LINE;ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,RW-1,rh-1);ctx.fillStyle=DARK;ctx.font=FB;ctx.textAlign="center";var ty0=y+(rh-cells[0].length*lh)/2+1;cells[0].forEach(function(l){ctx.fillText(l,x+RW/2,ty0);ty0+=lh})}
+        TCOLS.forEach(function(c,i){
+          if(r.ret&&i<4){if(i===3)x+=0;x+=c[1];return}
+          var pk=(i===7&&String(vals[7]||"").trim()&&!/^XSD\s*KULIM$/i.test(String(vals[7]).trim()));
+          ctx.fillStyle=r.sp?"#ffff00":pk?"#f4a259":((i===11&&r.x.remark&&!r.ret&&!/^must arrive before 3\.00pm$/i.test(String(r.x.remark).trim()))?"#eea5a5":"#ffffff");ctx.fillRect(x,y,c[1],rh);
+          ctx.strokeStyle=LINE;ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,c[1]-1,rh-1);
+          ctx.fillStyle=DARK;ctx.font=F;ctx.textAlign="center";
+          var ty=y+(rh-cells[i].length*lh)/2+1;
+          cells[i].forEach(function(l){ctx.fillText(l,x+c[1]/2,ty);ty+=lh});
+          x+=c[1]})}
+      y+=rh});
+    if(!list.length){if(draw){ctx.textAlign="left";ctx.font="20px "+FONT;ctx.fillStyle=MUTED;ctx.fillText("No orders",pad,y+10)}y+=44}
+    return y+pad}
+  function makeTableCanvas(tn,list){
+    var sc=2,pad=24,W=tableWidth()+2*pad,tmp=document.createElement("canvas").getContext("2d");
+    var H=paintTable(tmp,W,tn,list,false);
+    var cv=document.createElement("canvas");cv.width=W*sc;cv.height=H*sc;
+    var ctx=cv.getContext("2d");ctx.scale(sc,sc);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+    paintTable(ctx,W,tn,list,true);return cv}
+  var lastImg=null;
+  function copyImg(){if(lastImg)copyCv(lastImg.cv)}
+  function copyCv(cv){
+    if(navigator.clipboard&&window.ClipboardItem){
+      var pr=new Promise(function(res,rej){cv.toBlob(function(bl){bl?res(bl):rej(new Error("no blob"))},"image/png")});
+      navigator.clipboard.write([new ClipboardItem({"image/png":pr})]).then(function(){toast("Image copied – paste it into WhatsApp")},function(){toast("Auto-copy failed: long-press the image and choose “Copy”, or tap “Save image”")})}
+    else toast("Auto-copy not available here: long-press the image and choose “Copy”, or take a screenshot")}
+  function markSent(tn,list){var t=Date.now();list.forEach(function(o){updDoc("orders/"+o.id,{sentAt:t,sentTo:tn}).catch(function(){})})}
+  $("sImage").addEventListener("click",function(){
+    var tn=sendName(),list=sendList();
+    if(!list.length){toast("No orders to generate");return}
+    try{
+      var cv=makeTableCanvas(tn,list);
+      lastImg={cv:cv,name:tn.replace(/[^\w一-龥-]+/g,"_")+"-Dispatch-"+today()+".png"};
+      $("sImg").src=cv.toDataURL("image/png");$("sImgBox").hidden=false;
+      $("sImgBox").scrollIntoView({block:"nearest"});
+      copyImg();markSent(tn,list);
+    }catch(err){toast("Image generation failed: "+((err&&err.message)||err))}});
+  $("sImgCopy").addEventListener("click",copyImg);
+  $("sImgSave").addEventListener("click",function(){
+    if(!lastImg)return;
+    lastImg.cv.toBlob(function(blob){
+      if(!blob){toast("Long-press the image to save");return}
+      window.claude.use("downloads").then(function(dl){
+        if(!dl){toast("Cannot save directly here – long-press the image or take a screenshot");return}
+        return Promise.resolve(dl.save({filename:lastImg.name,data:blob})).then(function(){toast("Saved")},function(err){if(!err||err.code!=="cancelled")toast("Not saved – long-press the image to save, or take a screenshot")})
+      }).catch(function(){toast("Long-press the image to save, or take a screenshot")})},"image/png")});
+
+  /* ---- auto Delivered: loading date has passed and a transporter is assigned ---- */
+  S.autoDone={};S.autoAsg={};
+  function autoDeliver(){
+    if(!S.realAdmin)return;
+    var t=today(),n=0;
+    S.orders.forEach(function(o){
+      if(o.status==="已装货"||o.status==="送货中")updDoc("orders/"+o.id,{status:"已派车"}).catch(function(){});
+      if(!o.voided&&o.transporter&&(o.status||"待派车")==="待派车"&&!S.autoAsg[o.id]){S.autoAsg[o.id]=1;updDoc("orders/"+o.id,{status:"已派车"}).catch(function(){delete S.autoAsg[o.id]})}
+      var st=o.status||"待派车";
+      if(o.voided||st==="已送达"||st==="已取消"||!o.transporter||!o.loadDate||o.loadDate>=t||S.autoDone[o.id])return;
+      S.autoDone[o.id]=1;n++;
+      updDoc("orders/"+o.id,{status:"已送达"}).catch(function(){delete S.autoDone[o.id]})});
+    if(n)toast(n+" order(s) auto-marked Delivered (loading date passed, transporter assigned)")}
+  setInterval(function(){if(S.orders&&S.orders.length)autoDeliver()},600000);
+  /* ---- department assignment (by email) ---- */
+  function dmId(e){return "e_"+String(e).toLowerCase().replace(/[^a-z0-9]+/g,"_")}
+  function applyDept(){var d=$("aDept");if(!d)return;if(!S.isAdmin&&S.myDept){d.value=S.myDept;d.disabled=true;d.title="Your department is set automatically"}else{d.disabled=false;d.title="";if(S.isAdmin&&!d.value)d.value="Logistics"}
+    var lb=d.closest("label");if(lb)lb.hidden=(!S.isAdmin&&!!S.myDept)}
+  function computeMyDept(){
+    var e=S.myEmail,hit=e?S.deptmap.filter(function(x){return String(x.email||"").toLowerCase()===e})[0]:null;
+    S.myDept=(hit&&DEPTS.indexOf(hit.dept)>=0)?hit.dept:"";applyDept()}
+  function getEmail(){
+    function pick(m){if(!m)return "";var e=m.email||m.emailAddress||m.primaryEmail||(m.emails&&m.emails[0]);if(e&&typeof e==="object")e=e.address||e.email||e.value;return e?String(e).trim().toLowerCase():""}
+    return Promise.resolve().then(function(){return S.user&&S.user.me?S.user.me():null}).then(function(m){
+      var e=pick(m);if(e)return e;
+      return (S.user&&S.user.profiles&&S.myId)?Promise.resolve(S.user.profiles([S.myId])).then(function(ps){return pick(ps&&ps[S.myId])}):""}).catch(function(){return ""})}
+  function showTip(){
+    var role=S.realAdmin?"dispatcher":"sales",key="truckTip_"+role,seen=false;
+    try{seen=!!localStorage.getItem(key)}catch(e){}
+    if(seen||S.tipShown)return;S.tipShown=true;
+    var L=role==="dispatcher"?["New orders appear in Dispatch. Type a transporter on the row to assign, or tick several rows and assign them together.","Open an order for truck no., driver and DN. Tomorrow's loading is shown by default; use \"Show all dates\" to see the rest.","Send to Transporter → Generate image & copy → paste into WhatsApp."]:["Pick customer, loading date and product, then Add order. Use More options for pickup, unloading date or extra drop-offs.","Tap an order to see details. You can Edit or Void your own orders while they are Pending.","Summary shows every order and which transporter has it."];
+    var b=$("tipBox");
+    b.innerHTML='<span><b>Quick guide</b><br>'+L.map(function(x,i){return (i+1)+'. '+esc(x)}).join('<br>')+'</span><button type="button" class="btn small" id="tipX">Got it</button>';
+    b.hidden=false;$("tipX").onclick=function(){b.hidden=true;try{localStorage.setItem(key,"1")}catch(e){}}}
+  function renderSettings(){
+    $("dmMe").textContent=S.myEmail?("This account's email: "+S.myEmail+(S.myDept?" → "+S.myDept:" (no department assigned)")):"This account's email could not be read – automatic department assignment will not work until the email permission is granted.";
+    var l=S.deptmap.slice().sort(function(a,b){return String(a.email).localeCompare(String(b.email))});
+    $("dmList").innerHTML=l.length?l.map(function(x){return '<div class="trow"><span><b>'+esc(x.email)+'</b> <span class="hint">→ '+esc(x.dept)+'</span></span><button class="btn small danger" data-act="dmdel" data-id="'+esc(x.id)+'">Delete</button></div>'}).join(""):'<div class="empty">No assignments yet.</div>'}
+  $("dmForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var em=$("dmEmail").value.trim().toLowerCase(),dp=$("dmDept").value;
+    if(!em||DEPTS.indexOf(dp)<0){toast("Enter an email and pick a department");return}
+    setDoc("deptmap/"+dmId(em),{email:em,dept:dp,updatedAt:Date.now()}).then(function(){$("dmForm").reset();toast("Saved")}).catch(showErr)});
+  $("dmList").addEventListener("click",function(e){
+    var b=e.target.closest('button[data-act="dmdel"]');if(!b)return;
+    if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to confirm";return}
+    delDoc("deptmap/"+b.dataset.id).then(function(){toast("Deleted")}).catch(showErr)});
+
+  /* ---- summary tab ---- */
+  function sumList(){
+    var st=$("mStatus").value,dt=$("mDate").value,tn=$("mTrans").value.trim(),dp=$("mDept").value;
+    function ok(o,useDept){
+      var x=o.status||"待派车",vd=!!o.voided;
+      if(st==="void"){if(!vd)return false}
+      else if(vd){if(st!=="all")return false}
+      else{
+        if(st==="active"&&(x==="已送达"||x==="已取消"))return false;
+        if(st!=="active"&&st!=="all"&&x!==st)return false}
+      if(dt&&o.loadDate!==dt)return false;
+      if(tn&&o.transporter!==tn)return false;
+      if(useDept&&dp&&o.dept!==dp)return false;
+      return true}
+    function key(o){return [String(o.loadDate||""),String(o.transporter||"~"),String(1e15+(o.createdAt||0))].join("|")}
+    var par=sumParents(),seen={},groups=[];
+    par.forEach(function(o){var g=[o];seen[o.id]=1;if(S.isAdmin)retsOf(o.id).forEach(function(r){if(ok(r,false)){g.push(r);seen[r.id]=1}});groups.push({k:key(o),l:g})});
+    if(S.isAdmin)S.orders.forEach(function(r){if(isRet(r)&&!seen[r.id]&&ok(r,true))groups.push({k:key(r),l:[r]})});
+    groups.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:0});
+    var out=[];groups.forEach(function(g){g.l.forEach(function(o){out.push(o)})});return out}
+  function sumParents(){
+    var st=$("mStatus").value,dt=$("mDate").value,tn=$("mTrans").value.trim(),dp=$("mDept").value;
+    return S.orders.filter(function(o){
+      if(isRet(o))return false;
+      var x=o.status||"待派车",vd=!!o.voided;
+      if(st==="void"){if(!vd)return false}
+      else if(vd){if(st!=="all")return false}
+      else{
+        if(st==="active"&&(x==="已送达"||x==="已取消"))return false;
+        if(st!=="active"&&st!=="all"&&x!==st)return false}
+      if(dt&&o.loadDate!==dt)return false;
+      if(tn&&o.transporter!==tn)return false;
+      if(dp&&o.dept!==dp)return false;
+      return true}).sort(function(a,b){return String(a.loadDate||"").localeCompare(String(b.loadDate||""))||String(a.transporter||"~").localeCompare(String(b.transporter||"~"))||(a.createdAt||0)-(b.createdAt||0)})}
+  function sentCell(o){
+    if(needResend(o))return '<td style="background:#f4b6b6;color:#9b1c1c;font-weight:600">Changed after sending</td>';
+    if(o.sentAt)return '<td style="background:#c9ecd3">Sent<br>'+esc(new Date(o.sentAt).toLocaleString())+'</td>';
+    if(!o.transporter)return '<td>—</td>';
+    return '<td style="background:#ffe7a8">Not sent yet</td>'}
+  function renderSum(){
+    var list=sumList(),tr={};
+    list.forEach(function(o){if(o.transporter)tr[o.transporter]=1});
+    var ns=list.filter(function(o){return o.transporter&&(!o.sentAt||needResend(o))}).length;
+    var live=list.filter(function(o){return !o.voided&&!isRet(o)}),nr=list.filter(function(o){return !o.voided&&isRet(o)}).length;$("mInfo").textContent=live.length+" trucks · "+live.length*30+" MT · "+Object.keys(tr).length+" transporters"+(nr?" · "+nr+" return / other trip(s)":"")+(ns?" · "+ns+" not sent or changed after sending":"");
+    $("mTbl").innerHTML=sheetHtml(list)}
+  function sheetHtml(list){
+    var h='<thead><tr>'+["DN","MT","Customer","Delivery address","Unloading date","Loading date","Pickup","Truck no.","Driver","Transporter","Remark","Product","Department","Sent"].map(function(c){return '<th>'+c+'</th>'}).join("")+'</tr></thead><tbody>';
+    if(!list.length)h+='<tr><td colspan="14">No orders.</td></tr>';
+    list.forEach(function(o){
+      if(isRet(o)){
+        var pk=String(o.pickup||"").trim(),Y=' style="background:#fffbd1"';
+        h+='<tr class="sum-ret"><td colspan="4" style="background:#ffff00;font-weight:700">'+(o.special?'★ ':'↩ ')+esc(String(o.retNote||(o.special?"OTHER TRIP":"RETURN TRIP")).toUpperCase())+(o.retTo?' → '+esc(o.retTo):'')+'</td>';
+        h+='<td'+Y+'>'+esc(fmtDay(o.unloadDate)).replace(/\n/g,"<br>")+'</td><td'+Y+'>'+esc(fmtDay(o.loadDate)).replace(/\n/g,"<br>")+(o.loadTime?'<br>'+esc(fmtTime(o.loadTime)):'')+'</td><td style="background:'+(pk&&!/^XSD\s*KULIM$/i.test(pk)?'#f4a259':'#fffbd1')+'">'+esc(pk||"-")+'</td>';
+        h+='<td'+Y+'>'+esc(o.truck||"")+'</td><td'+Y+'>'+esc([o.driver,o.driverPhone].filter(Boolean).join(" ")||"-")+'</td><td'+Y+'>'+esc(o.transporter||"")+'</td><td'+Y+'>'+esc(o.remark||"OTHER ARRANGEMENT")+'</td><td'+Y+'>'+esc(o.product||"")+'</td><td'+Y+'>'+esc(o.dept||"")+'</td>'+sentCell(o)+'</tr>';return}
+      var ss=stopsOf(o),n=ss.length;
+      ss.forEach(function(x,k){
+        var pink=x.remark&&!/^must arrive before 3\.00pm$/i.test(String(x.remark).trim());
+        h+='<tr><td style="background:#f6a21e;font-weight:600">'+esc(x.dn||"TBA")+'</td><td>'+(k===0?"30":"Same")+'</td>';
+        h+='<td>'+(n>1?'('+(k+1)+'/'+n+') ':'')+esc(x.customer)+'</td><td class="l">'+esc(String(x.address||"").replace(/\s*\n\s*/g," "))+'</td>';
+        h+='<td>'+esc(fmtDay(x.unloadDate)).replace(/\n/g,"<br>")+'</td><td>'+esc(fmtDay(o.loadDate)).replace(/\n/g,"<br>")+'</td><td>'+esc(o.pickup||DEF)+'</td>';
+        h+='<td'+(o.truck?'':' style="background:#ffd966"')+'>'+esc(o.truck||"")+'</td><td'+(o.driver?'':' style="background:#ffd966"')+'>'+esc([o.driver,o.driverPhone].filter(Boolean).join(" "))+'</td>';
+        h+='<td>'+esc(o.transporter||"")+'</td><td'+(pink?' style="background:#eea5a5"':'')+'>'+esc(x.remark||"")+'</td><td>'+esc(o.product||"")+'</td><td>'+esc(o.dept||"")+'</td>';
+        h+=(k===0?sentCell(o):'<td></td>')+'</tr>'})});
+    return h+'</tbody>'}
+  function sumText(list){
+    var g={},keys=[];
+    list.forEach(function(o){var k=o.transporter||"(No transporter yet)";if(!g[k]){g[k]=[];keys.push(k)}g[k].push(o)});
+    var L=["[Dispatch summary] "+($("mDate").value||"All dates"),"Prepared: "+new Date().toLocaleString(),""];
+    keys.forEach(function(k){
+      L.push(k+" – "+g[k].filter(function(o){return !isRet(o)}).length+" truck(s)");var num=0;
+      g[k].forEach(function(o){
+        if(isRet(o)){L.push("     "+(o.special?"★ ":"↩ ")+String(o.retNote||(o.special?"Other trip":"Return trip")).toUpperCase()+" | Pickup "+(o.pickup||"-")+" | Loading "+fmtLoad(o)+(o.truck?" | "+o.truck:""));return}
+        var i=num++;
+        var ss=stopsOf(o);
+        L.push("  "+(i+1)+") "+ss.map(function(x){return x.customer+" (DN "+(x.dn||"TBA")+")"}).join(" + ")+" | Loading "+fmtLoad(o)+(o.truck?" | "+o.truck:"")+(o.driver?" | "+o.driver:"")+(needResend(o)?" | CHANGED AFTER SENDING":""))});
+      L.push("")});
+    return L.join("\n").trim()}
+  ["mDate","mTrans","mStatus","mDept"].forEach(function(i){$(i).addEventListener("input",renderSum)});
+  $("mImg").addEventListener("click",function(){
+    var list=sumList();if(!list.length){toast("No orders to generate");return}
+    try{var cv=makeTableCanvas("All transporters"+($("mDate").value?" – "+$("mDate").value:""),list);
+      $("mImgEl").src=cv.toDataURL("image/png");$("mImgBox").hidden=false;copyCv(cv)}
+    catch(err){toast("Image generation failed: "+((err&&err.message)||err))}});
+  function sentText(o){return needResend(o)?"Changed after sending":(o.sentAt?"Sent "+new Date(o.sentAt).toLocaleString():(o.transporter?"Not sent yet":""))}
+  $("mXls").addEventListener("click",function(){
+    var list=sumList();if(!list.length){toast("No orders to download");return}
+    var head=["DN","MT","Customer","Delivery address","Unloading date","Loading date","Pickup","Truck no.","Driver","Driver phone","Transporter","Remark","Product","Department","Status","Sent"];
+    var rows=[head];
+    list.forEach(function(o){
+      if(isRet(o)){rows.push([o.dn||"",""," "+(o.special?"OTHER TRIP: ":"RETURN TRIP: ")+String(o.retNote||"").toUpperCase(),o.retTo||"",fmtDay(o.unloadDate).replace(/\n/g," "),fmtDay(o.loadDate).replace(/\n/g," ")+(o.loadTime?" "+fmtTime(o.loadTime):""),o.pickup||"",o.truck||"",o.driver||"",o.driverPhone||"",o.transporter||"",o.remark||"OTHER ARRANGEMENT",o.product||"",o.dept||"",o.voided?"Void":stl(o.status||"待派车"),sentText(o)]);return}
+      var ss=stopsOf(o),n=ss.length;
+      ss.forEach(function(x,k){
+        rows.push([x.dn||"TBA",k===0?30:"Same",(n>1?"("+(k+1)+"/"+n+") ":"")+(x.customer||""),String(x.address||"").replace(/\s*\n\s*/g," "),fmtDay(x.unloadDate).replace(/\n/g," "),fmtDay(o.loadDate).replace(/\n/g," "),o.pickup||DEF,o.truck||"",o.driver||"",o.driverPhone||"",o.transporter||"",x.remark||"",o.product||"",o.dept||"",o.voided?"Void":stl(o.status||"待派车"),k===0?sentText(o):""])})});
+    var fn="Dispatch-summary-"+($("mDate").value||today());
+    var blob,name;
+    if(window.XLSX){
+      var ws=XLSX.utils.aoa_to_sheet(rows);
+      ws["!cols"]=[8,6,30,50,22,22,14,12,16,16,16,30,12,12,26].map(function(w){return {wch:w}});
+      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Summary");
+      blob=new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});name=fn+".xlsx"}
+    else{
+      var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
+      blob=new Blob([csv],{type:"text/csv"});name=fn+".csv"}
+    window.claude.use("downloads").then(function(dl){
+      if(!dl){toast("Download not available here");return}
+      return Promise.resolve(dl.save({filename:name,data:blob})).then(function(){toast("Saved "+name)},function(err){if(!err||err.code!=="cancelled")toast("Not saved")})
+    }).catch(function(){toast("Download not available")})});
+  $("mCopy").addEventListener("click",function(){
+    var t=sumText(sumList());
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast("Copied")},function(){toast("Copy failed")});
+    else toast("Copy not available here")});
+
+  /* ---- lists: transporters, pickups ---- */
+  function renderLists(){
+    $("dlTrans").innerHTML=S.trans.map(function(t){return '<option value="'+esc(t.name)+'"></option>'}).join("");
+    $("dlPick").innerHTML=S.pick.map(function(p){return '<option value="'+esc(p.name)+'"></option>'}).join("");
+    $("dlCust").innerHTML=S.cust.map(function(c){return '<option value="'+esc(c.name)+'"></option>'}).join("");
+    $("tList").innerHTML=S.trans.length?S.trans.map(function(t){var tk=Array.isArray(t.trucks)?t.trucks:[];return '<div class="trow"><span style="min-width:0;flex:1"><b>'+esc(t.name)+'</b> <span class="hint">'+esc(t.phone||"")+(tk.length?' · '+tk.length+' truck(s)':'')+'</span>'+(tk.length?'<span class="trk-chips">'+tk.map(function(x){return '<span class="trk-chip" title="'+esc([x.driver,x.phone].filter(Boolean).join(" "))+'">'+esc(x.truck)+(x.driver?' <span class="hint">'+esc(x.driver)+'</span>':'')+'<button type="button" data-trkdel="'+esc(t.id)+'|'+esc(x.truck)+'" aria-label="Remove truck">×</button></span>'}).join("")+'</span>':'')+'</span><button class="btn small danger" data-act="tdel" data-id="'+esc(t.id)+'">Delete</button></div>'}).join(""):'<div class="empty">No transporters yet.</div>';
+    $("pList").innerHTML=S.pick.length?S.pick.map(function(p){return '<div class="trow"><span><b>'+esc(p.name)+'</b></span><button class="btn small danger" data-act="pdel" data-id="'+esc(p.id)+'">Delete</button></div>'}).join(""):'<div class="empty">No pickup points yet.</div>'}
+  $("tForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var n=$("tName").value.trim();if(!n)return;
+    if(inList(S.trans,n)){toast("This transporter is already in the list");return}
+    setDoc("transporters/t"+Date.now().toString(36),{name:n,phone:$("tPhone").value.trim(),createdAt:Date.now()}).then(function(){$("tForm").reset();toast("Added")}).catch(showErr)});
+  $("tList").addEventListener("click",function(e){
+    var tb=e.target.closest('[data-trkdel]');if(tb){var pr=tb.dataset.trkdel.split("|"),tt=S.trans.filter(function(x){return x.id===pr[0]})[0];if(!tt)return;updDoc("transporters/"+tt.id,{trucks:(tt.trucks||[]).filter(function(y){return normTruck(y.truck)!==pr[1]})}).then(function(){toast("Truck "+pr[1]+" removed from "+tt.name)}).catch(showErr);return}
+    var b=e.target.closest('button[data-act="tdel"]');if(!b)return;
+    if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to confirm";return}
+    delDoc("transporters/"+b.dataset.id).then(function(){toast("Deleted")}).catch(showErr)});
+  $("pForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var n=$("pName").value.trim();if(!n)return;
+    if(S.pick.some(function(p){return p.name.toLowerCase()===n.toLowerCase()})){toast("This pickup point is already in the list");return}
+    setDoc("pickups/p"+Date.now().toString(36),{name:n,createdAt:Date.now()}).then(function(){$("pForm").reset();toast("Added")}).catch(showErr)});
+  $("pList").addEventListener("click",function(e){
+    var b=e.target.closest('button[data-act="pdel"]');if(!b)return;
+    if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to confirm";return}
+    delDoc("pickups/"+b.dataset.id).then(function(){toast("Deleted (existing orders are not affected)")}).catch(showErr)});
+
+  /* ---- exact-location helper ---- */
+  function pinTodo(){
+    var cnt={};S.orders.forEach(function(o){if(o.voided||isRet(o))return;stopsOf(o).forEach(function(x){if(x.customer)cnt[x.customer]=(cnt[x.customer]||0)+1})});
+    return S.cust.filter(function(c){return cnt[c.name]&&!String(c.mapLink||"").trim()}).map(function(c){return {c:c,n:cnt[c.name]}})
+      .sort(function(a,b){return b.n-a.n||String(a.c.name).localeCompare(String(b.c.name))}).slice(0,20)}
+  function renderPins(){
+    var l=pinTodo(),box=$("pinList");if(!box)return;
+    var ae=document.activeElement;if(ae&&box.contains(ae)&&ae.tagName==="INPUT")return;
+    box.innerHTML=l.length?l.map(function(r){var c=r.c;
+      return '<div class="trow" style="flex-wrap:wrap;gap:6px"><span style="min-width:0;flex:1 1 260px;overflow-wrap:anywhere"><b>'+esc(c.name)+'</b> <span class="hint">'+r.n+' order(s)</span><br><span class="hint">'+esc(String(c.address||"").replace(/\s*\n\s*/g," "))+'</span><br><a class="maplink" target="_blank" rel="noopener" href="'+esc(mapOf({customer:c.name,address:c.address,mapLink:""}))+'">Find in Google Maps</a></span>'
+        +'<span style="display:flex;gap:6px;flex:1 1 300px"><input data-pin="'+esc(c.id)+'" placeholder="Paste Google Maps link or coordinates" style="flex:1"><button class="btn small primary" type="button" data-pinsave="'+esc(c.id)+'">Save</button></span></div>'}).join("")
+      :'<div class="empty">✓ All customers that have orders already have an exact location.</div>'}
+  function savePin(c,link){
+    var data={mapLink:link,updatedAt:Date.now()},p;
+    if(c._doc){var its=S.custRaw[c._doc].items.slice();its[c._idx]=Object.assign({},its[c._idx],data);p=updDoc("customers/"+c._doc,{items:its})}
+    else p=updDoc("customers/"+c.id,data);
+    return p.then(function(){
+      var t=today(),n=0,ups=[];
+      if(S.isAdmin)S.orders.forEach(function(o){
+        if(o.voided||isRet(o)||(o.loadDate&&o.loadDate<t))return;
+        var arr=stopsOf(o),ch=false;
+        arr.forEach(function(x){if(x.customer===c.name&&!String(x.mapLink||"").trim()&&normAddr(x.address)===normAddr(c.address)){x.mapLink=link;ch=true}});
+        if(ch){n++;ups.push(updDoc("orders/"+o.id,patchFromStops(arr)).catch(function(){}))}});
+      return Promise.all(ups).then(function(){return n})})}
+  $("pinList").addEventListener("click",function(e){
+    var b=e.target.closest("[data-pinsave]");if(!b)return;
+    var id=b.dataset.pinsave,c=custById(id),inp=$("pinList").querySelector('input[data-pin="'+id.replace(/"/g,'\\"')+'"]'),v=inp?inp.value.trim():"";
+    if(!c)return;if(!v){toast("Paste the Google Maps link first");return}
+    if(!validMap(v)){toast("Must be a Google Maps link (starting with http) or coordinates like 5.3,100.4");return}
+    b.disabled=true;inp.blur();
+    savePin(c,v).then(function(n){toast("Saved"+(n?" – "+n+" upcoming order(s) updated":""));setTimeout(renderPins,500)}).catch(function(err){b.disabled=false;showErr(err)})});
+
+  /* ---- customers tab ---- */
+  function renderCust(){
+    renderPins();
+    $("cList").innerHTML=S.cust.length?S.cust.map(function(c){
+      return '<div class="trow"><span style="min-width:0;overflow-wrap:anywhere"><b>'+esc(c.name)+'</b><br><span class="hint">'+esc(c.address||"")+'</span><br><span class="hint">'+esc(c.contact||"")+' '+esc(c.phone||"")+'</span><br><span class="hint">Remark: '+esc(c.remark||"")+'</span><br><a class="maplink" href="'+esc(mapOf({customer:c.name,address:c.address,mapLink:c.mapLink||""}))+'" target="_blank" rel="noopener">'+(pinOf({mapLink:c.mapLink||""})?'Map ✓ exact location':'Map (searched by address, may be inaccurate)')+'</a></span><span class="row"><button class="btn small" data-act="cedit" data-id="'+esc(c.id)+'">Edit</button><button class="btn small danger" data-act="cdel" data-id="'+esc(c.id)+'">Delete</button></span></div>'}).join(""):'<div class="empty">No customers yet. Add the first one above.</div>'}
+  function updTest(){$("cTest").href=mapOf({customer:$("cName").value.trim(),address:$("cAddress").value,mapLink:$("cMap").value.trim()||""})}
+  ["cName","cAddress","cMap"].forEach(function(i){$(i).addEventListener("input",updTest)});
+  function resetCForm(){S.custEdit=null;$("cForm").reset();setTimeout(updTest,0);$("cSubmit").textContent="Add customer";$("cCancel").hidden=true;$("cHint").textContent=""}
+  $("cForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var n=$("cName").value.trim(),a=$("cAddress").value.trim();if(!n||!a){$("cHint").textContent="Customer name and address are required.";return}
+    var id=S.custEdit||("c"+Date.now().toString(36));
+    var data={name:n,address:a,contact:$("cContact").value.trim(),phone:$("cPhone").value.trim(),remark:$("cRemark").value.trim(),mapLink:$("cMap").value.trim(),updatedAt:Date.now()};
+    if(!validMap(data.mapLink)){$("cHint").textContent="Exact location must be a Google Maps link (starting with http) or coordinates like 5.3,100.4";return}
+    var ec=S.custEdit?custById(S.custEdit):null,p;
+    if(ec&&ec._doc){var its=S.custRaw[ec._doc].items.slice();its[ec._idx]=Object.assign({},its[ec._idx],data);p=updDoc("customers/"+ec._doc,{items:its})}
+    else p=S.custEdit?updDoc("customers/"+id,data):setDoc("customers/"+id,Object.assign({createdAt:Date.now()},data));
+    p.then(function(){toast(S.custEdit?"Updated":"Added");resetCForm()}).catch(function(err){$("cHint").textContent="Save failed: "+((err&&err.message)||err)})});
+  $("cCancel").addEventListener("click",resetCForm);
+  $("cList").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-act]");if(!b)return;var id=b.dataset.id,c=custById(id);
+    if(b.dataset.act==="cedit"&&c){S.custEdit=id;$("cName").value=c.name||"";$("cAddress").value=c.address||"";$("cContact").value=c.contact||"";$("cRemark").value=c.remark||"";$("cMap").value=c.mapLink||"";updTest();$("cPhone").value=c.phone||"";$("cSubmit").textContent="Save changes";$("cCancel").hidden=false;$("cForm").scrollIntoView({block:"start"});return}
+    if(b.dataset.act==="cdel"){
+      if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to confirm";return}
+      var pd=(c&&c._doc)?updDoc("customers/"+c._doc,{items:S.custRaw[c._doc].items.filter(function(_,i){return i!==c._idx})}):delDoc("customers/"+id);
+      pd.then(function(){toast("Deleted (existing orders are not affected)")}).catch(showErr)}});
+
+
+  /* ---- warehouse list ---- */
+  function whMD(s){var p=String(s||"").split("-");return p.length===3?(+p[1])+"-"+(+p[2]):String(s||"")}
+  function whList(){
+    var d=$("wDate").value;
+    var l=S.orders.filter(function(o){return !isRet(o)&&!o.voided&&o.loadDate===d&&(o.status||"待派车")!=="已取消"&&(!o.pickup||/XSD\s*KULIM/i.test(o.pickup))&&PRODUCTS.indexOf(o.product)>=0});
+    var g={},keys=[];l.forEach(function(o){var k=o.transporter||"";if(!g[k]){g[k]=[];keys.push(k)}g[k].push(o)});
+    keys.sort(function(a,b){if(!a)return -1;if(!b)return 1;return a.localeCompare(b)});
+    var out=[];keys.forEach(function(k){g[k].sort(function(a,b){return dtRank(a)-dtRank(b)});out=out.concat(g[k])});return out}
+  function whRow(o){
+    var dns=stopsOf(o).map(function(x){return x.dn}).filter(Boolean);
+    var orig=(o.whSentAt&&o.whTruck)?o.whTruck:(o.truck||"");
+    var changed=!!(o.whSentAt&&o.whTruck&&o.whTruck!==(o.truck||""));
+    return {o:o,date:whMD(o.loadDate),dn:dns.length?dns.join(" & "):"TBA",truck:orig,pri:o.priority||"",chg:changed?(o.truck||"(removed)"):"",note:o.whNote||"",changed:changed,noTruck:!orig}}
+  var WHH=["项目 日期","DN单号","车号或柜号","优先到或第一趟","更换车号","备注"];
+  function renderWh(force){
+    var box=$("wTable");if(!box)return;var ae=document.activeElement;
+    if(!force&&ae&&box.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
+    if(!$("wDate").value)$("wDate").value=addDays(today(),1);
+    var rows=whList().map(whRow);
+    if(!rows.length){box.innerHTML='<div class="empty">No orders loading on this date.</div>';return}
+    var h='<table class="wh"><thead><tr>'+WHH.map(function(x){return '<th>'+x+'</th>'}).join("")+'</tr></thead><tbody>';
+    rows.forEach(function(r){var id=esc(r.o.id);
+      h+='<tr><td>'+esc(r.date)+'</td><td>'+esc(r.dn)+'</td><td class="'+(r.noTruck?'wh-empty':'')+'">'+esc(r.truck)+'</td>';
+      h+='<td><input data-id="'+id+'" data-f="priority" value="'+esc(r.pri)+'" placeholder="—"></td>';
+      h+='<td class="'+(r.changed?'wh-chg':'')+'">'+esc(r.chg)+'</td>';
+      h+='<td><input data-id="'+id+'" data-f="whNote" value="'+esc(r.note)+'" placeholder="—"></td></tr>'});
+    box.innerHTML=h+'</tbody></table>'}
+  function whMarkSent(rows){var t=Date.now();rows.forEach(function(r){var o=r.o;
+    if(!o.whSentAt||(!o.whTruck&&o.truck))updDoc("orders/"+o.id,{whSentAt:o.whSentAt||t,whTruck:o.whTruck||o.truck||""}).catch(function(){})})}
+  function whCanvas(rows){
+    var cols=[[WHH[0],90],[WHH[1],250],[WHH[2],150],[WHH[3],170],[WHH[4],150],[WHH[5],180]],W=cols.reduce(function(a,c){return a+c[1]},0),pad=16,th=46,hh=40,rh=30;
+    var H=pad*2+th+hh+rows.length*rh,sc=2,cv=document.createElement("canvas");cv.width=(W+2*pad)*sc;cv.height=H*sc;
+    var c=cv.getContext("2d");c.scale(sc,sc);c.fillStyle="#fff";c.fillRect(0,0,W+2*pad,H);c.textBaseline="middle";c.textAlign="center";
+    c.fillStyle="#ffff00";c.fillRect(pad,pad,W,th);c.strokeStyle="#333";c.strokeRect(pad+.5,pad+.5,W-1,th-1);c.fillStyle="#000";c.font="bold 26px "+FONT;c.fillText("LOCAL",pad+W/2,pad+th/2);
+    var y=pad+th,x=pad;c.font="bold 15px "+FONT;
+    cols.forEach(function(col){c.fillStyle="#ffffff";c.fillRect(x,y,col[1],hh);c.strokeStyle="#333";c.strokeRect(x+.5,y+.5,col[1]-1,hh-1);c.fillStyle="#000";c.fillText(col[0],x+col[1]/2,y+hh/2);x+=col[1]});
+    y+=hh;c.font="14px "+FONT;
+    rows.forEach(function(r){var vals=[r.date,r.dn,r.truck,r.pri,r.chg,r.note];x=pad;
+      cols.forEach(function(col,i){c.fillStyle=(i===4&&r.changed)?"#ffff00":((i===2&&r.noTruck)?"#ffd966":"#ffffff");c.fillRect(x,y,col[1],rh);c.strokeStyle="#bbb";c.strokeRect(x+.5,y+.5,col[1]-1,rh-1);
+        c.fillStyle="#000";var t=String(vals[i]||"");while(t.length>1&&c.measureText(t).width>col[1]-10)t=t.slice(0,-1);c.fillText(t,x+col[1]/2,y+rh/2);x+=col[1]});y+=rh});
+    return cv}
+  $("wDate").addEventListener("input",function(){renderWh(true)});
+  $("wTable").addEventListener("change",onOrderChange);
+  $("wTable").addEventListener("focusout",function(){setTimeout(function(){if(!$("wTable").contains(document.activeElement))renderWh(true)},300)});
+  $("wImg").addEventListener("click",function(){
+    var rows=whList().map(whRow);if(!rows.length){toast("No orders on this date");return}
+    try{var cv=whCanvas(rows);$("wImgEl").src=cv.toDataURL("image/png");$("wImgBox").hidden=false;copyCv(cv);whMarkSent(rows)}catch(err){toast("Image failed: "+((err&&err.message)||err))}});
+  function loadExcelJS(){return new Promise(function(res,rej){if(window.ExcelJS)return res(window.ExcelJS);var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";s.onload=function(){window.ExcelJS?res(window.ExcelJS):rej(new Error("ExcelJS missing"))};s.onerror=function(){rej(new Error("load failed"))};document.head.appendChild(s)})}
+  function whSave(blob,name){return window.claude.use("downloads").then(function(dl){if(!dl){toast("Download not available here");return}
+    return Promise.resolve(dl.save({filename:name,data:blob})).then(function(){toast("Saved "+name)},function(err){if(!err||err.code!=="cancelled")toast("Not saved")})})}
+  $("wXls").addEventListener("click",function(){
+    var rows=whList().map(whRow);if(!rows.length){toast("No orders on this date");return}
+    var name="Warehouse-LOCAL-"+$("wDate").value+".xlsx";
+    loadExcelJS().then(function(EJ){
+      var wb=new EJ.Workbook(),ws=wb.addWorksheet("LOCAL");
+      ws.columns=[{width:12},{width:32},{width:18},{width:22},{width:16},{width:24}];
+      ws.mergeCells("A1:F1");var t=ws.getCell("A1");t.value="LOCAL";t.font={bold:true,size:20};t.alignment={horizontal:"center",vertical:"middle"};t.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFFF00"}};ws.getRow(1).height=30;
+      var hr=ws.addRow(WHH);hr.height=26;hr.eachCell(function(cl){cl.font={bold:true,size:12};cl.alignment={horizontal:"center",vertical:"middle"};cl.border={top:{style:"thin"},bottom:{style:"medium"},left:{style:"thin"},right:{style:"thin"}}});
+      rows.forEach(function(r){var row=ws.addRow([r.date,r.dn,r.truck,r.pri,r.chg,r.note]);
+        row.eachCell({includeEmpty:true},function(cl,ci){cl.alignment={horizontal:"center",vertical:"middle"};cl.border={top:{style:"thin",color:{argb:"FFBBBBBB"}},bottom:{style:"thin",color:{argb:"FFBBBBBB"}},left:{style:"thin",color:{argb:"FFBBBBBB"}},right:{style:"thin",color:{argb:"FFBBBBBB"}}};
+          if(ci===5&&r.changed)cl.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFFF00"}};
+          if(ci===3&&r.noTruck)cl.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFD966"}}})});
+      return wb.xlsx.writeBuffer()}).then(function(buf){whMarkSent(rows);return whSave(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name)})
+    .catch(function(){
+      if(!window.XLSX){toast("Excel download failed – check your internet connection");return}
+      var aoa=[["LOCAL"],WHH].concat(rows.map(function(r){return [r.date,r.dn,r.truck,r.pri,r.chg,r.note]}));
+      var ws=XLSX.utils.aoa_to_sheet(aoa),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"LOCAL");
+      whMarkSent(rows);whSave(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})]),name);toast("Saved without colours (could not load the colour library)")})});
+
+  /* ---- backup ---- */
+  var XHEAD=["Order no.","Type","Loading date","Loading time","Unloading date","Customer","Delivery address","DN","Product","MT","Pickup / From","Transporter","Truck no.","Driver","Driver phone","Status","Department","Remark","Void"];
+  function xRows(list){
+    var out=[];
+    list.slice().sort(function(a,b){return String(a.loadDate||"").localeCompare(String(b.loadDate||""))||(a.createdAt||0)-(b.createdAt||0)}).forEach(function(o){
+      var vd=o.voided?"Yes":"",st=stl(o.status||"待派车");
+      if(isSp(o)&&!o.retNote&&(o.spFrom||o.spTo)){out.push([o.id,"Other trip",o.loadDate||"",o.loadTime||"",o.unloadDate||"",o.spTo||"",[o.spToAddr?"TO: "+o.spToAddr:"",o.spFromAddr?"FROM: "+o.spFromAddr:""].filter(Boolean).join(" | "),o.dn||"",o.product||"","",o.spFrom||"",o.transporter||"",o.truck||"",o.driver||"",o.driverPhone||"",st,o.dept||"",o.remark||"",vd]);return}
+      if(isRet(o)){out.push([o.id,o.special?"Other trip":"Return trip (of "+(o.parentId||"")+")",o.loadDate||"",o.loadTime||"",o.unloadDate||"",o.retNote||"",o.retTo||"","",o.product||"","",o.pickup||"",o.transporter||"",o.truck||"",o.driver||"",o.driverPhone||"",st,o.dept||"",o.remark||"",vd]);return}
+      var ss=stopsOf(o),n=ss.length;
+      ss.forEach(function(x,k){out.push([o.id,n>1?"Drop-off "+(k+1)+"/"+n:"Order",o.loadDate||"",o.loadTime||"",x.unloadDate||"",x.customer||"",String(x.address||"").replace(/\s*\n\s*/g," "),x.dn||"",o.product||"",k===0?(o.mt||30):"Same",o.pickup||DEF,o.transporter||"",o.truck||"",o.driver||"",o.driverPhone||"",st,o.dept||"",x.remark||"",vd])})});
+    return out}
+  function xlsxDownload(rows,name,sheet){
+    if(!rows.length){toast("No orders");return}
+    loadExcelJS().then(function(EJ){
+      var wb=new EJ.Workbook(),ws=wb.addWorksheet(sheet);
+      ws.columns=XHEAD.map(function(hd){return {width:Math.max(12,{"Customer":30,"Delivery address":45,"Remark":28,"Type":20}[hd]||14)}});
+      var hr=ws.addRow(XHEAD);hr.eachCell(function(cl){cl.font={bold:true,color:{argb:"FFFFFFFF"}};cl.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1F3864"}};cl.alignment={vertical:"middle",wrapText:true}});
+      ws.views=[{state:"frozen",ySplit:1}];
+      rows.forEach(function(r){var row=ws.addRow(r);if(/^(Special|Return)/.test(String(r[1])))row.eachCell({includeEmpty:true},function(cl){cl.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFFF99"}}})});
+      ws.autoFilter={from:{row:1,column:1},to:{row:1,column:XHEAD.length}};
+      return wb.xlsx.writeBuffer()}).then(function(buf){return whSave(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name)})
+    .catch(function(){
+      if(!window.XLSX||!XLSX.utils){toast("Excel download failed – check your internet connection");return}
+      var ws=XLSX.utils.aoa_to_sheet([XHEAD].concat(rows)),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);
+      whSave(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})]),name)})}
+  function bkRpc(n,a){if(!S.db||typeof S.db.rpc!=="function")return Promise.reject(new Error("Backups work on the live website only"));return Promise.resolve(S.db.rpc(n,a))}
+  function bkMsg(t){$("bkMsg").textContent=t||""}
+  function loadBackupDays(){
+    bkRpc("backup_days").then(function(days){
+      days=days||[];$("bkDay").innerHTML=days.length?days.map(function(d){return '<option value="'+esc(d)+'">'+esc(fmtDay(d).replace(/\n/g," "))+'</option>'}).join(""):'<option value="">No backup yet (first one tomorrow 6:00 am)</option>';bkMsg("")
+    }).catch(function(e){$("bkDay").innerHTML='<option value="">Not available</option>';bkMsg((e&&e.message)||String(e))})}
+  $("bkNow").addEventListener("click",function(){xlsxDownload(xRows(S.orders),"Orders-all-"+today()+".xlsx","Orders")});
+  $("bkDl").addEventListener("click",function(){
+    var d=$("bkDay").value;if(!d){toast("Pick a backup date");return}
+    bkRpc("backup_get",{p_day:d}).then(function(list){xlsxDownload(xRows(list||[]),"Orders-backup-"+d+".xlsx","Backup "+d)}).catch(function(e){toast((e&&e.message)||"Could not load the backup")})});
+  S.bkDel=[];
+  function renderDeleted(){
+    var l=S.bkDel;
+    $("bkDelList").innerHTML=l.length?l.map(function(x,i){var o=x.order||{},back=S.orders.some(function(y){return y.id===x.id});
+      var what=isRet(o)?(o.special?"Other trip: ":"Return trip: ")+(o.retNote||""):stopsOf(o).map(function(s){return s.customer}).filter(Boolean).join(" + ");
+      return '<div class="trow"><span style="min-width:0;overflow-wrap:anywhere"><b>'+esc(x.id)+'</b> '+esc(what)+'<br><span class="hint">Loading '+esc(o.loadDate||"-")+' · deleted '+esc(new Date(x.deletedAt).toLocaleString())+(x.deletedBy?' by '+esc(x.deletedBy):'')+'</span></span>'+(back?'<span class="hint">Already back</span>':'<button class="btn small" type="button" data-restore="'+i+'">Restore</button>')+'</div>'}).join(""):'<div class="empty">No deleted orders in the last 30 days.</div>'}
+  $("bkDelLoad").addEventListener("click",function(){
+    bkRpc("deleted_orders").then(function(l){S.bkDel=l||[];renderDeleted()}).catch(function(e){bkMsg((e&&e.message)||String(e))})});
+  $("bkDelList").addEventListener("click",function(e){
+    var b=e.target.closest("[data-restore]");if(!b)return;var x=S.bkDel[+b.dataset.restore];if(!x)return;
+    if(S.orders.some(function(y){return y.id===x.id})){toast("This order already exists");renderDeleted();return}
+    if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to restore";return}
+    setDoc("orders/"+x.id,x.order).then(function(){toast("Order "+x.id+" restored");setTimeout(renderDeleted,600)}).catch(showErr)});
+
+  /* ---- tabs ---- */
+  function setTab(t){
+    if(!S.isAdmin&&["disp","send","wh","cust","settings"].indexOf(t)>=0)return;
+    S.tab=t;document.body.classList.toggle("wide",["disp","sum","send"].indexOf(t)>=0);
+    ["orders","disp","sum","send","wh","cust","settings"].forEach(function(k){$("view-"+k).hidden=(k!==t);$("tab-"+k).setAttribute("aria-selected",k===t?"true":"false")});
+    if(t==="send")renderSend();
+    if(t==="wh")renderWh(true);
+    if(t==="sum")renderSum();
+    if(t==="settings")loadBackupDays();
+    if(t==="settings")renderSettings();
+    if(t==="cust")renderCust();
+    if(t==="disp")renderOrders(true)}
+  document.querySelectorAll("nav.tabs button").forEach(function(b){b.addEventListener("click",function(){setTab(b.dataset.tab)})});
+
+  /* ---- boot ---- */
+  function boot(){
+    var timer=setTimeout(function(){if(!S.loaded)showErr("Database connection took over 10 seconds – check your internet connection and refresh the page")},10000);
+    Promise.all([window.claude.use("db"),window.claude.use("user")]).then(function(r){
+      S.db=r[0];S.user=r[1];
+      if(!S.db){clearTimeout(timer);$("roleChip").textContent="Not signed in";showErr("Please sign in again.");$("orderList").innerHTML='<div class="empty">Sign in to see orders.</div>';return}
+      var p=[];
+      p.push(Promise.resolve(S.user&&S.user.canEdit?S.user.canEdit():false).then(function(v){S.isAdmin=!!v}).catch(function(){}));
+      p.push(Promise.resolve(S.user&&S.user.id?S.user.id():null).then(function(v){S.myId=v||null}).catch(function(){}));
+      return Promise.all(p).then(function(){
+        S.realAdmin=S.isAdmin;
+        function paintRole(){
+          $("roleChip").textContent=S.realAdmin?(S.isAdmin?"Dispatcher (tap to switch to Sales view)":"Sales view (tap to switch back to Dispatcher)"):(S.isAdmin?"Dispatcher":"Sales");
+          $("tabs").hidden=false;
+          ["disp","send","wh","cust","settings"].forEach(function(k){$("tab-"+k).hidden=!S.isAdmin});
+          $("fAllWrap").hidden=S.isAdmin;
+          applyDept();
+        }
+        paintRole();
+        showTip();
+        if(S.realAdmin){var rc=$("roleChip");rc.style.cursor="pointer";rc.onclick=function(){
+          S.isAdmin=!S.isAdmin;S.editId=null;S.delArm=null;paintRole();
+          if(!S.isAdmin){var b=document.querySelector('[data-tab="orders"]');if(b)b.click()}
+          renderOrders()}}
+        subscribe("orders",function(list){list.forEach(function(o){if(o&&o.dept&&OLDDEPT[o.dept])o.dept=normDept(o.dept)});S.orders=list;setTimeout(function(){if(S.tab==="wh")renderWh()},0);autoDeliver();S.ordersOk=true;S.loaded=true;clearTimeout(timer);$("syncChip").textContent="Synced "+new Date().toLocaleTimeString();resolveNames();renderOrders();if(S.tab==="send")renderSend();if(S.tab==="sum")renderSum()});
+        subscribe("customers",function(list){
+          S.custRaw={};var flat=[];
+          list.forEach(function(d){
+            if(Array.isArray(d.items)){S.custRaw[d.id]=d;d.items.forEach(function(it,i){flat.push(Object.assign({},it,{id:d.id+"#"+i,_doc:d.id,_idx:i}))})}else flat.push(Object.assign({},d))});
+          S.cust=flat.sort(function(a,b){return String(a.name).localeCompare(String(b.name))});
+          renderLists();if(S.tab==="cust")renderCust()});
+        subscribe("transporters",function(list){S.trans=list.sort(function(a,b){return String(a.name).localeCompare(String(b.name))});renderLists();renderOrders();if(S.tab==="send")renderSend()});
+        getEmail().then(function(e){S.myEmail=e;computeMyDept();if(S.tab==="settings")renderSettings()});
+        subscribe("deptmap",function(list){list.forEach(function(x){if(x&&x.dept&&OLDDEPT[x.dept])x.dept=normDept(x.dept)});S.deptmap=list;computeMyDept();if(S.tab==="settings")renderSettings()});
+        subscribe("transporter_tokens",function(list){S.tokens={};list.forEach(function(d){if(d.token)S.tokens[d.id]=d.token});if(S.tab==="send")renderSend()});
+        subscribe("pickups",function(list){S.pick=list.sort(function(a,b){return String(a.name).localeCompare(String(b.name))});renderLists();renderOrders()});
+      })
+    }).catch(function(err){clearTimeout(timer);showErr(err)})}
+  window.__bootApp=boot;
+})();
+</script>
+<script>
+(function(){
+  function $(i){return document.getElementById(i)}
+  var WK=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function plus(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+  function nice(s){if(!s)return "";var p=s.split("-");if(p.length!==3)return s;var d=new Date(+p[0],+p[1]-1,+p[2]);return WK[d.getDay()]+" "+(+p[2])+"/"+(+p[1])}
+  function set(id,v,missTxt){var e=$(id);e.textContent=v||missTxt||"—";e.className=v?"":"miss"}
+  function render(){
+    if(!$("aCust"))return;
+    var c=$("aCust").value.trim(),load=$("aLoad").value,un=$("aUnload").value,pk=$("aPickup").value.trim(),pr=$("aProduct").value,dp=$("aDept").value,ad=$("aAddress").value.trim();
+    var tc=$("ocTCust");tc.textContent=c||"Choose a customer";tc.className="oc-tcust"+(c?"":" empty");
+    $("ocTAddr").textContent=ad;
+    set("ocTLoad",nice(load),"Pick a date");set("ocTUnload",nice(un));set("ocTPick",pk||"XSD KULIM");set("ocTProd",pr,"Pick a product");set("ocTDept",dp,"Pick a department");
+    var st=[].slice.call(document.querySelectorAll("#aStops .xc")).map(function(x){return x.value.trim()}).filter(Boolean);
+    var ts=$("ocTStops");if(st.length){ts.hidden=false;ts.textContent="Also drop off at: "+st.join(", ")}else ts.hidden=true;
+    var rm=$("aPreview").textContent.replace(/^Remark \(auto-filled into order\): /,"");var tr=$("ocTRemark");if(rm){tr.hidden=false;tr.textContent="Note: "+rm}else tr.hidden=true;
+    var miss=[];if(!c)miss.push("customer");if(c&&!ad)miss.push("delivery address");if(!load)miss.push("loading date");if(!pr)miss.push("product");if(!dp)miss.push("department");
+    $("ocTMiss").textContent=miss.length?("Still needed: "+miss.join(", ")):"Ready to send";
+    var tn=Math.max(1,Math.min(20,parseInt($("aTrucks").value,10)||1));$("ocTTrucks").textContent=tn+(tn>1?" (creates "+tn+" orders)":"");
+    if(!$("aSubmit").disabled)$("aSubmit").textContent=tn>1?("Place "+tn+" orders"):"Place order";
+    [].forEach.call(document.querySelectorAll("#ocDateChips .oc-chip"),function(b){b.classList.toggle("on",load===plus(+b.dataset.days))});
+    var isStd=(pr==="Paper Roll"||pr==="Pallet"||pr==="Paper Roll & Pallet"),ot=$("ocOtherTxt");
+    if(!pr&&ot&&!ot.hidden&&document.activeElement!==ot&&!ot.value){}
+    if(!pr&&ot&&ot.value&&document.activeElement!==ot){ot.value="";ot.hidden=true}
+    [].forEach.call(document.querySelectorAll("#ocProdChips .oc-chip"),function(b){b.classList.toggle("on",b.dataset.other?(!!ot&&!ot.hidden&&!isStd):pr===b.dataset.prod)});
+    var dEl=$("aDept"),row=$("ocDeptRow");if(dEl.disabled&&dp){dEl.hidden=true;row.hidden=true}else{dEl.hidden=false;row.hidden=false}
+  }
+  function fire(el,t){el.dispatchEvent(new Event(t,{bubbles:true}))}
+  function trSet(v){var i=$("aTrucks");i.value=Math.max(1,Math.min(20,v));render()}
+  document.addEventListener("click",function(e){if(!e.target.closest)return;if(e.target.closest("#ocTrM"))trSet((parseInt($("aTrucks").value,10)||1)-1);if(e.target.closest("#ocTrP"))trSet((parseInt($("aTrucks").value,10)||1)+1)});
+  function setOther(txt){var p=$("aProduct"),o=p.querySelector("option[data-other]");txt=String(txt||"").trim();
+    if(!o){o=document.createElement("option");o.setAttribute("data-other","1");p.appendChild(o)}
+    o.value=o.textContent=txt;p.value=txt}
+  document.addEventListener("input",function(e){if(e.target&&e.target.id==="ocOtherTxt")setOther(e.target.value)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".oc-chip");if(!b)return;
+    if(b.dataset.days!=null){var el=$("aLoad");el.value=plus(+b.dataset.days);fire(el,"change")}
+    if(b.dataset.prod){var p=$("aProduct");p.value=b.dataset.prod;fire(p,"change");$("ocOtherTxt").hidden=true}
+    if(b.dataset.other){var ot=$("ocOtherTxt");ot.hidden=false;ot.focus();setOther(ot.value)}
+    render()});
+  document.addEventListener("input",render);document.addEventListener("change",render);
+  setInterval(render,800);
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render();
+})();
+</script>
+<script src="supabase-adapter.js"></script>
+</body>
+</html>
