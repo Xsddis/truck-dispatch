@@ -897,7 +897,8 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
   function renderBulk(){
     var ids=Object.keys(S.sel).filter(function(id){return S.orders.some(function(o){return o.id===id&&!o.voided})});
     $("bulkBar").hidden=!S.isAdmin||!ids.length;$("bulkN").textContent=ids.length+" selected"}
-  function stopFromCust(c){return {customer:c.name,customerId:c.id,address:c.address||"",contact:c.contact||"",phone:c.phone||"",remark:c.remark||"",unloadDate:"",dn:"",mapLink:c.mapLink||""}}
+  var DEFREMARK="Must arrive before 3.00pm";
+  function stopFromCust(c){return {customer:c.name,customerId:c.id,address:c.address||"",contact:c.contact||"",phone:c.phone||"",remark:c.remark||DEFREMARK,unloadDate:"",dn:"",mapLink:c.mapLink||""}}
 
   /* ---- orders list ---- */
   function filtered(ids){
@@ -1309,7 +1310,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     var nTr=Math.max(1,Math.min(20,parseInt($("aTrucks").value,10)||1)),ids=[];
     while(ids.length<nTr){var nc=newCode();if(ids.indexOf(nc)<0&&!S.orders.some(function(x){return x.id===nc}))ids.push(nc)}
     var id=ids[0];
-    var o={customer:c.name,customerId:c.id,address:addr,contact:c.contact||"",phone:c.phone||"",remark:c.remark||"",
+    var o={customer:c.name,customerId:c.id,address:addr,contact:c.contact||"",phone:c.phone||"",remark:c.remark||DEFREMARK,
       mapLink:(addr===String(c.address||"").trim())?(c.mapLink||""):"",stops:extras,
       dept:S.myDept||$("aDept").value,product:$("aProduct").value,mt:30,loadDate:$("aLoad").value,unloadDate:$("aUnload").value,pickup:pk||DEF,
       status:"待派车",transporter:"",truck:"",driver:"",driverPhone:"",dn:"",createdBy:S.myId||"",createdAt:Date.now()};
@@ -1393,7 +1394,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     var dept=S.myDept||$("pxDept").value;if(!dept){toast("Please select the department");return}
     var list=S.px.filter(function(o){return o.ok}),docs=[],used={};
     list.forEach(function(o){for(var k=0;k<o.trucks;k++){var nc;do{nc=newCode()}while(used[nc]||S.orders.some(function(x){return x.id===nc}));used[nc]=1;
-      var c=o.cust;docs.push([nc,{customer:c.name,customerId:c.id||"",address:o.address,contact:c.contact||"",phone:c.phone||"",remark:o.remark||c.remark||"",
+      var c=o.cust;docs.push([nc,{customer:c.name,customerId:c.id||"",address:o.address,contact:c.contact||"",phone:c.phone||"",remark:o.remark||c.remark||DEFREMARK,src:"paste",
         mapLink:o.known?(c.mapLink||""):"",stops:[],dept:dept,product:o.product||"",mt:30,loadDate:o.load,unloadDate:o.unload||"",pickup:o.pickup||DEF,
         status:"待派车",transporter:"",truck:"",driver:"",driverPhone:"",dn:"",createdBy:S.myId||"",createdAt:Date.now()+docs.length}])}});
     if(!docs.length)return;
@@ -1658,6 +1659,14 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
 
   /* ---- auto Delivered: loading date has passed and a transporter is assigned ---- */
   S.autoDone={};S.autoAsg={};
+  S.custAdding={};
+  function autoAddCust(){
+    if(!S.realAdmin||!S.custOk||!S.ordersOk)return;
+    S.orders.forEach(function(o){
+      if(o.src!=="paste"||isRet(o)||o.voided)return;var n=String(o.customer||"").trim(),k=pxNorm(n);
+      if(!k||S.custAdding[k]||S.cust.some(function(c){return pxNorm(c.name)===k}))return;
+      S.custAdding[k]=1;
+      setDoc("customers/c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),{name:n,address:o.address||"",contact:"",phone:"",remark:o.remark||DEFREMARK,mapLink:"",createdAt:Date.now()}).catch(function(){delete S.custAdding[k]})})}
   function autoDeliver(){
     if(!S.realAdmin)return;
     var t=today(),n=0;
@@ -2059,13 +2068,13 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
           S.isAdmin=!S.isAdmin;S.editId=null;S.delArm=null;paintRole();
           if(!S.isAdmin){var b=document.querySelector('[data-tab="orders"]');if(b)b.click()}
           renderOrders()}}
-        subscribe("orders",function(list){list.forEach(function(o){if(o&&o.dept&&OLDDEPT[o.dept])o.dept=normDept(o.dept)});S.orders=list;setTimeout(function(){if(S.tab==="wh")renderWh()},0);autoDeliver();S.ordersOk=true;S.loaded=true;clearTimeout(timer);$("syncChip").textContent="Synced "+new Date().toLocaleTimeString();resolveNames();renderOrders();if(S.tab==="send")renderSend();if(S.tab==="sum")renderSum()});
+        subscribe("orders",function(list){list.forEach(function(o){if(o&&o.dept&&OLDDEPT[o.dept])o.dept=normDept(o.dept)});S.orders=list;setTimeout(function(){if(S.tab==="wh")renderWh()},0);autoDeliver();S.ordersOk=true;autoAddCust();S.loaded=true;clearTimeout(timer);$("syncChip").textContent="Synced "+new Date().toLocaleTimeString();resolveNames();renderOrders();if(S.tab==="send")renderSend();if(S.tab==="sum")renderSum()});
         subscribe("customers",function(list){
           S.custRaw={};var flat=[];
           list.forEach(function(d){
             if(Array.isArray(d.items)){S.custRaw[d.id]=d;d.items.forEach(function(it,i){flat.push(Object.assign({},it,{id:d.id+"#"+i,_doc:d.id,_idx:i}))})}else flat.push(Object.assign({},d))});
           S.cust=flat.sort(function(a,b){return String(a.name).localeCompare(String(b.name))});
-          renderLists();if(S.tab==="cust")renderCust()});
+          S.custOk=true;renderLists();if(S.tab==="cust")renderCust();autoAddCust()});
         subscribe("transporters",function(list){S.trans=list.sort(function(a,b){return String(a.name).localeCompare(String(b.name))});renderLists();renderOrders();if(S.tab==="send")renderSend()});
         getEmail().then(function(e){S.myEmail=e;computeMyDept();if(S.tab==="settings")renderSettings()});
         subscribe("deptmap",function(list){list.forEach(function(x){if(x&&x.dept&&OLDDEPT[x.dept])x.dept=normDept(x.dept)});S.deptmap=list;computeMyDept();if(S.tab==="settings")renderSettings()});
