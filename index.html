@@ -454,7 +454,6 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
 
   <section id="view-disp" hidden>
     <div class="miss" id="dMiss" hidden></div>
-    <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><input id="bulkT" list="dlTrans" autocomplete="off" placeholder="Assign selected to transporter…"><button class="btn primary small" id="bulkGo" type="button">Assign</button><button class="btn small" id="bulkClear" type="button">Clear</button></div>
     <div class="filters">
       <label>Status
         <select id="dStatus">
@@ -468,6 +467,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     </div>
     <div class="hint" id="dInfo" style="margin:0 0 10px"></div>
     <input type="checkbox" id="dOnly" hidden>
+    <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><input id="bulkT" list="dlTrans" autocomplete="off" placeholder="Type transporter for the ticked orders…"><button class="btn primary small" id="bulkGo" type="button">Assign</button><button class="btn small" id="bulkClear" type="button">Clear</button></div>
     <div class="orders" id="dispList"></div>
   </section>
 
@@ -811,7 +811,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     S.dtGroups={};
     keys.forEach(function(k){g[k].sort(function(a,b){return dtRank(a)-dtRank(b)});S.dtGroups[k]=g[k].map(function(o){return o.id})});
     var W=[6,5.3,2.4,9,10.9,7.1,7.1,7.2,6.2,8,6.2,8.3,5.4,4.4,6.4];
-    var h='<div class="dt-wrap"><table class="dt xl"><colgroup>'+W.map(function(w){return '<col style="width:'+w+'%">'}).join("")+'</colgroup><thead><tr><th class="dt-c0"></th>'+["DN","MT","Customer","Delivery address","Unloading date","Loading date","Pickup","Truck no.","Driver","Transporter","Remark","Product","Priority / trip","Status"].map(function(c){return '<th>'+c+'</th>'}).join("")+'</tr></thead><tbody>';
+    var h='<div class="dt-wrap"><table class="dt xl"><colgroup>'+W.map(function(w){return '<col style="width:'+w+'%">'}).join("")+'</colgroup><thead><tr><th class="dt-c0"><label style="display:flex;gap:3px;align-items:center;justify-content:center;cursor:pointer;color:#fff"><input type="checkbox" id="xlAll" title="Tick all orders shown"> All</label></th>'+["DN","MT","Customer","Delivery address","Unloading date","Loading date","Pickup","Truck no.","Driver","Transporter","Remark","Product","Priority / trip","Status"].map(function(c){return '<th>'+c+'</th>'}).join("")+'</tr></thead><tbody>';
     if(!all.length)h+='<tr><td colspan="'+XLCOLS+'" class="hint" style="padding:12px">No orders on this date.</td></tr>';
     keys.forEach(function(k){g[k].forEach(function(o){h+=isRet(o)?retRowHtml(o,true):dispRowHtml(o)})});
     return h+'</tbody></table></div>'}
@@ -1052,7 +1052,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     l1.innerHTML=f1.length?ordersTableHtml(f1):'<div class="empty">'+(S.orders.length?"No matching orders.":"No orders yet. Pick a customer and date above, then tap “Add order”.")+'</div>';
     setTimeout(function(){[].forEach.call(l2.querySelectorAll("textarea.xl-ta"),function(t){if(!t.value&&t.placeholder)t.rows=2;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"})},0);
     var pv={};PRODUCTS.concat(S.orders.map(function(o){return o.product})).forEach(function(x){x=String(x||"").trim();if(x)pv[x]=1});var dp=$("dlProd");if(dp)dp.innerHTML=Object.keys(pv).sort().map(function(x){return '<option value="'+esc(x)+'"></option>'}).join("");
-    l2.innerHTML=(S.isAdmin?'<div class="xl-bar"><button type="button" class="btn small primary" data-act="addsp">+ Other trip</button><span class="hint">Return goods, customer → customer, other pickups. Only dispatchers see these.</span></div>':'')+dispTableHtml(f2)}
+    l2.innerHTML=(S.isAdmin?'<div class="xl-bar"><button type="button" class="btn small primary" data-act="addsp">+ Other trip</button><span class="hint">Return goods, customer → customer, other pickups. Only dispatchers see these.</span></div>':'')+dispTableHtml(f2);var xa=$("xlAll");if(xa){var ps=l2.querySelectorAll("input.pick");xa.checked=ps.length>0&&[].every.call(ps,function(c){return c.checked})}}
   $("oQuick").addEventListener("click",function(e){var b=e.target.closest("[data-oq]");if(!b)return;var a=b.dataset.oq;if(a.charAt(0)==="d")$("fDate").value=a.slice(2);else $("fStatus").value=a.slice(2);renderOrders(true)});
   ["fStatus","fDate","fQ","fDept","fAll","dStatus","dDate","dQ","dDept"].forEach(function(id){$(id).addEventListener("input",function(){renderOrders(true)})});
   function onFocusOut(){setTimeout(function(){var a=document.activeElement;if(S.dirty&&!($("orderList").contains(a)||$("dispList").contains(a)))renderOrders(true)},200)}
@@ -1211,7 +1211,8 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     if(S.delArm!==id){S.delArm=id;renderOrders(true);return}
     var rs=retsOf(id);delDoc("orders/"+id).then(function(){rs.forEach(function(r){delDoc("orders/"+r.id).catch(function(){})});S.delArm=null;S.editId=null;toast("Deleted")}).catch(showErr)}
   $("dInfo").addEventListener("click",function(e){if(e.target.closest("#dAllDates")){$("dDate").value="";renderOrders(true)}});
-  $("dispList").addEventListener("change",function(e){var t=e.target;if(t.classList&&t.classList.contains("pick")){if(t.checked)S.sel[t.dataset.pick]=1;else delete S.sel[t.dataset.pick];renderBulk()}});
+  $("dispList").addEventListener("change",function(e){var t=e.target;if(t.id==="xlAll"){[].forEach.call($("dispList").querySelectorAll("input.pick"),function(c){if(t.checked)S.sel[c.dataset.pick]=1;else delete S.sel[c.dataset.pick]});renderOrders(true);renderBulk();return}
+    if(t.classList&&t.classList.contains("pick")){if(t.checked)S.sel[t.dataset.pick]=1;else delete S.sel[t.dataset.pick];renderBulk()}});
   $("bulkClear").addEventListener("click",function(){S.sel={};renderOrders(true)});
   $("bulkGo").addEventListener("click",function(){
     var tn=$("bulkT").value.trim();
