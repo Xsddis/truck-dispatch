@@ -942,7 +942,7 @@ nav.tabs button{padding:7px 12px!important}
   function filtered(ids){
     ids=ids||["fStatus","fDate","fQ","fDept"];
     var st=$(ids[0]).value,dt=$(ids[1]).value,q=$(ids[2]).value.trim().toLowerCase(),dp=$(ids[3]).value;
-    var onlyMine=ids[0]==="fStatus"&&!S.isAdmin&&!!S.myId&&!$("fAll").checked;
+    var onlyMine=!S.isAdmin;
     return sorted(S.orders.filter(function(o){
       if(isRet(o))return false;
       if(onlyMine&&!mine(o))return false;
@@ -1795,7 +1795,7 @@ nav.tabs button{padding:7px 12px!important}
   function sumParents(){
     var st=$("mStatus").value,dt=$("mDate").value,tn=$("mTrans").value.trim(),dp=$("mDept").value;
     return S.orders.filter(function(o){
-      if(isRet(o))return false;
+      if(isRet(o))return false;if(!S.isAdmin&&!mine(o))return false;
       var x=o.status||"待派车",vd=!!o.voided;
       if(st==="void"){if(!vd)return false}
       else if(vd){if(st!=="all")return false}
@@ -2118,7 +2118,7 @@ nav.tabs button{padding:7px 12px!important}
           $("roleChip").textContent=S.realAdmin?(S.isAdmin?"Dispatcher (tap to switch to Sales view)":"Sales view (tap to switch back to Dispatcher)"):(S.isAdmin?"Dispatcher":"Sales");
           $("tabs").hidden=false;
           ["disp","send","wh","cust","settings"].forEach(function(k){$("tab-"+k).hidden=!S.isAdmin});
-          $("fAllWrap").hidden=S.isAdmin;
+          $("fAllWrap").hidden=true;
           applyDept();
         }
         paintRole();
