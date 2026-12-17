@@ -386,30 +386,139 @@ nav.tabs button{padding:7px 12px!important}
   table.ot tr.dt-x td{display:block;padding:0!important}
   .ot-wrap{border:0!important;background:none!important;overflow:visible!important}
 }
+
+:root:not([data-theme="dark"]){--bg:#f4f5f7;--surface:#ffffff;--surface2:#eef0f3;--line:#dde1e6;--fg:#1d2733;--muted:#5d6876;--accent:#1f3a5f;--accent-fg:#ffffff;--info:#2b5c9e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#8fb3e0;--accent-fg:#0d1826}}
+body{background-image:none!important;background-color:var(--bg)!important}
+.panel,.order,.oc-ticket{box-shadow:none!important}
+nav.tabs button[aria-selected="true"]{color:var(--accent)!important;border-bottom-color:var(--accent)!important}
+.xl th{background:#33415c!important;border-color:#2a3650!important}
+.mtbl th{background:#33415c!important;border-color:#2a3650!important}
+.xl td{border-color:#e3e6ea!important}
+.xl td.xl-dn,.mtbl td[style*="#f6a21e"]{background:#fdf1e3!important}
+.xl td.xl-miss,.mtbl td[style*="#ffd966"],table.wh td.wh-empty{background:#fff4cc!important}
+.xl td.xl-pk,.xl tr.xl-ret td.xl-pk,.sp-t td.sp-pk,.mtbl td[style*="#f4a259"]{background:#f9dcc0!important}
+.xl td.xl-rm,.mtbl td[style*="#eea5a5"]{background:#f8dada!important}
+.xl tr.xl-ret td{background:#fffbea!important}
+.xl tr.xl-ret td.xl-note,.mtbl td[style*="#ffff00"]{background:#fff1a8!important}
+.mtbl td[style*="#fffbd1"]{background:#fffbea!important}
+.dt-sec-un td{background:#fbf3ea}
+#xlAll,.xl input.pick{width:16px!important;min-width:0!important;height:16px!important;padding:0!important;margin:0!important}
+:root:not([data-theme="dark"]){--bg:#f3f5f9;--surface:#ffffff;--surface2:#eef1f6;--line:#dfe4ec;--fg:#16253d;--muted:#5f6b7d;--accent:#1b365d;--accent-fg:#ffffff;--info:#2f6fb5;--ok:#1f8a5b;--warn:#c27a12}
+header.top.hb{display:block!important;background:#16294a;color:#fff;border-radius:14px;padding:14px 18px!important;margin:10px 0 10px}
+.hb-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hb-ic{width:44px;height:44px;border-radius:10px;background:#fff;color:#16294a;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.hb-name h1{font-size:19px!important;color:#fff;margin:0;letter-spacing:.3px}
+.hb-s{font-size:12.5px;color:#b9c6dc}
+.hb .sync.hb-on{margin-left:auto;font-size:11.5px;font-weight:600;color:#7be0a6;background:rgba(46,204,113,.14);border-radius:999px;padding:3px 10px}
+.hb .sync.hb-on::before{content:"\25CF  ONLINE · ";letter-spacing:.3px}
+.hb-btn{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
+.hb-greet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.hb-greet b{font-size:20px;font-family:var(--font-head)}
+.hb .role{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#dbe4f3}
+.ov-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.ov-head h2{margin:0;font-size:18px;color:var(--fg)}
+.ov-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.ov-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.ov-card b{font-size:30px;line-height:1.1;color:var(--fg);font-family:var(--font-head)}
+.ov-card span:last-child{font-size:13px;color:var(--muted)}
+.ov-ic{color:#1b365d}.ov-ic.ic-asg{color:#2f6fb5}.ov-ic.ic-del{color:#1f8a5b}.ov-ic.ic-pen{color:#c27a12}
+.ov-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ov-panel h3{margin:0 0 10px;font-size:15px}
+.ov-bar{margin-bottom:10px}
+.ov-bl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:4px}
+.ov-bl b{color:var(--fg)}
+.ov-track{height:8px;background:#e7ebf1;border-radius:999px;overflow:hidden}
+.ov-fill{height:100%;border-radius:999px}
+.f-del{background:#1f8a5b}.f-asg{background:#2f6fb5}.f-pen{background:#e0a030}.f-nav{background:#1b365d}
+@media (max-width:760px){.ov-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-grid{grid-template-columns:minmax(0,1fr)}}
+.pill.s-new{background:#fff3dd;border-color:#f0c77a;color:#9a5b00}
+.pill.s-assigned{background:#e6f0fb;border-color:#a9c7ea;color:#1f5596}
+.pill.s-done{background:#e4f5ec;border-color:#9fd6b8;color:#17704a}
+.pill.s-cancel{background:#f0f1f3;border-color:#d0d4da;color:#6b7280}
+.xl th,.mtbl th{background:#16294a!important;border-color:#24395f!important}
+.oc-chip.on{background:#1b365d!important;border-color:#1b365d!important;color:#fff!important}
+@media (min-width:901px){
+  body{padding-left:236px!important}
+  nav.tabs{position:fixed;left:0;top:0;bottom:0;width:220px;flex-direction:column;gap:2px;background:#13254a;border:0!important;margin:0!important;padding:14px 10px;overflow-y:auto;z-index:20}
+  nav.tabs button{display:flex;align-items:center;gap:10px;color:#c5d0e3!important;border:0!important;border-radius:8px;padding:10px 12px!important;text-align:left;font-size:14px}
+  nav.tabs button:hover{background:rgba(255,255,255,.07);color:#fff!important}
+  nav.tabs button[aria-selected="true"]{background:#2a5bd7!important;color:#fff!important}
+  nav.tabs button[hidden]{display:none!important}
+  header.top.hb .hb-hide,header.top.hb .hb-name{display:none!important}
+}
+.sb-brand{display:flex;align-items:center;gap:10px;color:#fff;padding:4px 6px 16px}
+.sb-brand b{display:block;font-size:15px;letter-spacing:.3px}.sb-brand small{display:block;font-size:11.5px;color:#9fb0cc}
+.sb-brand .hb-ic{width:36px;height:36px;border-radius:9px;background:#fff;color:#13254a;display:flex;align-items:center;justify-content:center}
+@media (max-width:900px){.sb-brand{display:none}nav.tabs{background:#13254a;border-radius:10px;padding:4px}nav.tabs button{color:#c5d0e3!important;display:flex;align-items:center;gap:6px}nav.tabs button[aria-selected="true"]{color:#fff!important;border-bottom-color:#fff!important}}
+header.top.hb{background:#fff!important;color:var(--fg)!important;border:1px solid var(--line);border-radius:12px}
+header.top.hb .hb-name h1{color:var(--fg)!important}.hb-s{color:var(--muted)!important}
+.hb-btn{background:var(--surface2)!important;border-color:var(--line)!important;color:var(--fg)!important}
+.hb .role{background:var(--surface2)!important;border-color:var(--line)!important;color:var(--muted)!important}
+.hb-greet{margin-top:0!important}
+header.top.hb{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 14px}
+header.top.hb .hb-row{order:2;margin-left:auto}
+header.top.hb .hb-greet{order:1}
+.hb .sync.hb-on{color:#1f8a5b!important;background:#e4f5ec!important}
+.ov-card{position:relative}
+.ov-spark{position:absolute;right:14px;top:16px;width:45%;height:34px;display:block}
+.ov-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ov-col{background:#f6f8fb;border:1px solid var(--line);border-radius:10px;padding:6px;min-height:80px}
+.ov-colh{color:#fff;border-radius:7px;padding:6px 10px;font-weight:600;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between}
+.ov-colh.c-pen{background:#d08a1c}.ov-colh.c-asg{background:#2a5bd7}.ov-colh.c-del{background:#1f8a5b}
+.ov-item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px;display:flex;flex-direction:column;gap:1px;font-size:12px;color:var(--muted)}
+.ov-item b{color:var(--fg);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ov-donut-wrap{display:flex;gap:14px;align-items:center}.ov-donut-wrap>#ovBars{flex:1}
+.ov-rec{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ov-rec:last-child{border-bottom:0}
+@media (max-width:1100px){.ov-grid3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.ov-board{grid-template-columns:minmax(0,1fr)}.ov-spark{display:none}.ov-donut-wrap{flex-direction:column;align-items:stretch}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <h1>Truck Dispatch</h1>
-    <span class="role" id="roleChip">Loading</span>
-    <span class="sync" id="syncChip"></span>
-    <button class="btn small" id="helpBtn" type="button" title="How to use">? Help</button>
-    <button class="btn small" id="signOut" type="button" hidden>Sign out</button>
+  <header class="top hb">
+    <div class="hb-row">
+      <div class="hb-ic hb-hide"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>
+      <div class="hb-name"><h1>XSD LOGISTICS</h1><div class="hb-s">Truck Dispatch System</div></div>
+      <span class="sync hb-on" id="syncChip"></span>
+      <button class="btn small hb-btn" id="helpBtn" type="button" title="How to use">? Help</button>
+      <button class="btn small hb-btn" id="signOut" type="button" hidden>Sign out</button>
+    </div>
+    <div class="hb-greet"><b id="hbGreet">Welcome</b><span class="role" id="roleChip">Loading</span></div>
   </header>
   <div id="errBox" hidden class="err"></div>
   <div class="donebox" id="tipBox" hidden style="border-color:var(--info)"></div>
   <nav class="tabs" role="tablist" id="tabs" hidden>
-    <button role="tab" id="tab-orders" aria-selected="true" data-tab="orders">Orders</button>
-    <button role="tab" id="tab-disp" aria-selected="false" data-tab="disp">Dispatch</button>
-    <button role="tab" id="tab-sum" aria-selected="false" data-tab="sum">Summary</button>
-    <button role="tab" id="tab-send" aria-selected="false" data-tab="send">Send to Transporter</button>
-    <button role="tab" id="tab-wh" aria-selected="false" data-tab="wh" hidden>Warehouse</button>
-    <button role="tab" id="tab-cust" aria-selected="false" data-tab="cust">Customers</button>
-    <button role="tab" id="tab-settings" aria-selected="false" data-tab="settings">Settings</button>
+    <div class="sb-brand"><span class="hb-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><span><b>XSD LOGISTICS</b><small>Truck Dispatch</small></span></div>
+    <button role="tab" id="tab-home" aria-selected="true" data-tab="home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><span>Overview</span></button>
+    <button role="tab" id="tab-orders" aria-selected="false" data-tab="orders"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l1 2h3v15H4V6h3z"/><path d="M8 11h8M8 15h6"/></svg><span>Orders</span></button>
+    <button role="tab" id="tab-disp" aria-selected="false" data-tab="disp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Dispatch</span></button>
+    <button role="tab" id="tab-sum" aria-selected="false" data-tab="sum"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Summary</span></button>
+    <button role="tab" id="tab-send" aria-selected="false" data-tab="send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg><span>Send to Transporter</span></button>
+    <button role="tab" id="tab-wh" aria-selected="false" data-tab="wh" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 12 4l9 5v11H3z"/><path d="M8 20v-6h8v6"/></svg><span>Warehouse</span></button>
+    <button role="tab" id="tab-cust" aria-selected="false" data-tab="cust"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3 3 0 0 1 0 6M21 20c0-2.5-1.5-4.6-3.6-5.5"/></svg><span>Customers</span></button>
+    <button role="tab" id="tab-settings" aria-selected="false" data-tab="settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
   </nav>
 
-  <section id="view-orders">
+  <section id="view-home">
+    <div class="ov-head"><h2>Dashboard overview</h2><div class="oq-row" id="ovPeriod"></div></div>
+    <div class="ov-cards">
+      <div class="ov-card"><i class="ov-spark" id="spTot"></i><span class="ov-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><b id="ovTot">0</b><span>Total orders</span></div>
+      <div class="ov-card"><i class="ov-spark" id="spAsg"></i><span class="ov-ic ic-asg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg></span><b id="ovAsg">0</b><span>Assigned (truck arranged)</span></div>
+      <div class="ov-card"><i class="ov-spark" id="spDel"></i><span class="ov-ic ic-del"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m8 12 3 3 5-6"/></svg></span><b id="ovDel">0</b><span>Delivered</span></div>
+      <div class="ov-card"><i class="ov-spark" id="spPen"></i><span class="ov-ic ic-pen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b id="ovPen">0</b><span>Pending (waiting for truck)</span></div>
+    </div>
+    <div class="panel ov-panel"><h3>Orders board</h3><div class="ov-board" id="ovBoard"></div></div>
+    <div class="ov-grid3">
+      <div class="panel ov-panel"><h3>Order status</h3><div class="ov-donut-wrap"><div id="ovDonut"></div><div id="ovBars"></div></div></div>
+      <div class="panel ov-panel"><h3>Orders per day <span class="hint">(last 14 days)</span></h3><div id="ovLine"></div></div>
+      <div class="panel ov-panel"><h3>By transporter</h3><div id="ovTrans"></div></div>
+    </div>
+    <div class="panel ov-panel"><h3>Recent activity</h3><div id="ovRecent"></div></div>
+  </section>
+  <section id="view-orders" hidden>
     <div class="donebox" id="aDone" hidden></div>
     <details class="panel px" id="pxBox">
       <summary><b>Paste orders from Excel</b> <span class="hint">copy the rows from your order sheet and paste them here – many orders at once</span></summary>
@@ -513,6 +622,7 @@ nav.tabs button{padding:7px 12px!important}
       <label>Search<input type="search" id="dQ" placeholder="Customer, address, truck no., transporter, DN"></label>
       <label>Department<select id="dDept"><option value="">All departments</option><option>Jolin (PM1+PM2)</option><option>Suting (PM2)</option><option>CM1</option><option>Logistics</option></select></label>
     </div>
+    <div class="oq-row" id="dQuick"></div>
     <div class="hint" id="dInfo" style="margin:0 0 10px"></div>
     <input type="checkbox" id="dOnly" hidden>
     <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><input id="bulkT" list="dlTrans" autocomplete="off" placeholder="Type transporter for the ticked orders…"><button class="btn primary small" id="bulkGo" type="button">Assign</button><button class="btn small" id="bulkClear" type="button">Clear</button></div>
@@ -676,7 +786,7 @@ nav.tabs button{padding:7px 12px!important}
   function normDept(d){return OLDDEPT[d]||d}
   var DEF="XSD KULIM";
   var $=function(id){return document.getElementById(id)};
-  var S={tokens:{},sel:{},deptmap:[],myEmail:"",myDept:"",open:{},db:null,user:null,isAdmin:false,myId:null,names:{},orders:[],trans:[],cust:[],custRaw:{},custEdit:null,pick:[],editId:null,tab:"orders",delArm:null,loaded:false,ordersOk:false,dirty:false};
+  var S={tokens:{},sel:{},deptmap:[],myEmail:"",myDept:"",open:{},db:null,user:null,isAdmin:false,myId:null,names:{},orders:[],trans:[],cust:[],custRaw:{},custEdit:null,pick:[],editId:null,tab:"home",delArm:null,loaded:false,ordersOk:false,dirty:false};
 
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   var MAPBASE="https://www.google.com/maps/search/?api=1&query=";
@@ -1012,6 +1122,12 @@ nav.tabs button{padding:7px 12px!important}
       h+='<td><button type="button" class="btn small dt-more" data-otog="'+id+'" aria-label="Show details">'+(open?'▴':'▾')+'</button></td></tr>';
       if(open)h+='<tr class="dt-x"><td colspan="9">'+rowHtml(o,false)+'</td></tr>'});
     return h+'</tbody></table></div>'}
+  function renderDQuick(){
+    var box=$("dQuick");if(!box)return;var t=today(),tm=addDays(t,1),cur=$("dDate").value,sv=cur;$("dDate").value="";var base=filtered(["dStatus","dDate","dQ","dDept"]);$("dDate").value=sv;
+    var c={t:0,tm:0,all:base.length};base.forEach(function(o){if(o.loadDate===t)c.t++;if(o.loadDate===tm)c.tm++});
+    function ch(lbl,v,on){return '<button type="button" class="oc-chip'+(on?' on':'')+'" data-dq="'+v+'">'+lbl+'</button>'}
+    box.innerHTML=ch("Today ("+c.t+")",t,cur===t)+ch("Tomorrow ("+c.tm+")",tm,cur===tm)+ch("All ("+c.all+")","",!cur)}
+  $("dQuick").addEventListener("click",function(e){var b=e.target.closest("[data-dq]");if(!b)return;$("dDate").value=b.dataset.dq;renderOrders(true)});
   function renderOQuick(){
     var box=$("oQuick");if(!box)return;
     var t=today(),tm=addDays(t,1),cur=$("fDate").value,sv=$("fDate").value;$("fDate").value="";var base=filtered();$("fDate").value=sv;
@@ -1111,7 +1227,7 @@ nav.tabs button{padding:7px 12px!important}
     f2.filter(function(o){return !o.voided}).forEach(function(o){var k=o.transporter||"Not assigned";cnt[k]=(cnt[k]||0)+1});
     $("dInfo").innerHTML=(dd?'Showing loading date <b>'+esc(dd)+'</b>. ':'Showing all dates. ')+(pOther?'<b style="color:#9a6700">'+pOther+' pending order(s) on other dates</b> <button type="button" class="chip" id="dAllDates">Show all dates</button> ':'')+(Object.keys(cnt).length?'<br>'+Object.keys(cnt).map(function(k){return esc(k)+' <b>'+cnt[k]+'</b>'}).join(' · '):'');
     renderBulk();
-    renderOQuick();
+    renderOQuick();renderDQuick();
     l1.innerHTML=f1.length?ordersTableHtml(f1):'<div class="empty">'+(S.orders.length?"No matching orders.":"No orders yet. Pick a customer and date above, then tap “Add order”.")+'</div>';
     setTimeout(function(){[].forEach.call(l2.querySelectorAll("textarea.xl-ta"),function(t){if(!t.value&&t.placeholder)t.rows=2;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"})},0);
     var pv={};PRODUCTS.concat(S.orders.map(function(o){return o.product})).forEach(function(x){x=String(x||"").trim();if(x)pv[x]=1});var dp=$("dlProd");if(dp)dp.innerHTML=Object.keys(pv).sort().map(function(x){return '<option value="'+esc(x)+'"></option>'}).join("");
@@ -2090,10 +2206,55 @@ nav.tabs button{padding:7px 12px!important}
     setDoc("orders/"+x.id,x.order).then(function(){toast("Order "+x.id+" restored");setTimeout(renderDeleted,600)}).catch(showErr)});
 
   /* ---- tabs ---- */
+  S.ovP=S.ovP||"month";
+  function ovRange(){var t=today(),d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0");
+    if(S.ovP==="today")return [t,t];if(S.ovP==="tomorrow"){var tm=addDays(t,1);return [tm,tm]}
+    if(S.ovP==="week"){var wd=(d.getDay()+6)%7,s=addDays(t,-wd);return [s,addDays(s,6)]}
+    if(S.ovP==="month")return [y+"-"+m+"-01",y+"-"+m+"-31"];return ["","9999"]}
+  function renderHome(){
+    if(!$("ovTot"))return;var r=ovRange();
+    var P=[["today","Today"],["tomorrow","Tomorrow"],["week","This week"],["month","This month"],["all","All"]];
+    $("ovPeriod").innerHTML=P.map(function(p){return '<button type="button" class="oc-chip'+(S.ovP===p[0]?' on':'')+'" data-ovp="'+p[0]+'">'+p[1]+'</button>'}).join("");
+    var l=S.orders.filter(function(o){if(isRet(o)||o.voided)return false;if(!S.isAdmin&&!mine(o))return false;var d=o.loadDate||"";return d>=r[0]&&d<=r[1]});
+    var c={p:0,a:0,d:0};l.forEach(function(o){var s=o.status||"待派车";if(s==="已送达")c.d++;else if(s==="待派车")c.p++;else c.a++});
+    var n=l.length;$("ovTot").textContent=n;$("ovAsg").textContent=c.a;$("ovDel").textContent=c.d;$("ovPen").textContent=c.p;
+    function bar(lbl,v,cls){var pc=n?Math.round(v*100/n):0;return '<div class="ov-bar"><div class="ov-bl"><span>'+lbl+'</span><b>'+v+' · '+pc+'%</b></div><div class="ov-track"><div class="ov-fill '+cls+'" style="width:'+pc+'%"></div></div></div>'}
+    $("ovBars").innerHTML=n?bar("Delivered",c.d,"f-del")+bar("Assigned",c.a,"f-asg")+bar("Pending",c.p,"f-pen"):'<div class="hint">No orders in this period.</div>';
+    var tr={};l.forEach(function(o){var k=o.transporter||"Not assigned yet";tr[k]=(tr[k]||0)+1});
+    var ks=Object.keys(tr).sort(function(a,b){return tr[b]-tr[a]}),mx=ks.length?tr[ks[0]]:1;
+    renderHomeExtra(l);$("ovTrans").innerHTML=ks.length?ks.slice(0,8).map(function(k){return '<div class="ov-bar"><div class="ov-bl"><span>'+esc(k)+'</span><b>'+tr[k]+'</b></div><div class="ov-track"><div class="ov-fill '+(k==="Not assigned yet"?'f-pen':'f-nav')+'" style="width:'+Math.round(tr[k]*100/mx)+'%"></div></div></div>'}).join(""):'<div class="hint">No orders in this period.</div>'}
+  function ovSpark(vals,color){var w=120,h2=34,mx=Math.max.apply(null,vals.concat([1])),st=w/(vals.length-1||1);
+    var pts=vals.map(function(v,i){return (i*st).toFixed(1)+","+(h2-3-(v/mx)*(h2-8)).toFixed(1)}).join(" ");
+    return '<svg viewBox="0 0 '+w+' '+h2+'" width="100%" height="'+h2+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
+  function ovDays(n){var t=today(),a=[];for(var i=n-1;i>=0;i--)a.push(addDays(t,-i));return a}
+  function renderHomeExtra(l){
+    var base=S.orders.filter(function(o){return !isRet(o)&&!o.voided&&(S.isAdmin||mine(o))}),days=ovDays(14);
+    function per(fn){return days.map(function(d){return base.filter(function(o){return o.loadDate===d&&fn(o)}).length})}
+    var st=function(o){return o.status||"待派车"};
+    $("spTot").innerHTML=ovSpark(per(function(){return true}),"#1b365d");
+    $("spAsg").innerHTML=ovSpark(per(function(o){var s=st(o);return s!=="待派车"&&s!=="已送达"}),"#2f6fb5");
+    $("spDel").innerHTML=ovSpark(per(function(o){return st(o)==="已送达"}),"#1f8a5b");
+    $("spPen").innerHTML=ovSpark(per(function(o){return st(o)==="待派车"}),"#e0a030");
+    var cols=[["Pending","待派车","c-pen"],["Assigned","已派车","c-asg"],["Delivered","已送达","c-del"]];
+    $("ovBoard").innerHTML=cols.map(function(c){var it=l.filter(function(o){var s=st(o);return c[1]==="已派车"?(s!=="待派车"&&s!=="已送达"):s===c[1]});
+      it.sort(function(a,b){return String(a.loadDate||"").localeCompare(String(b.loadDate||""))});
+      return '<div class="ov-col"><div class="ov-colh '+c[2]+'">'+c[0]+' <b>'+it.length+'</b></div>'+(it.slice(0,6).map(function(o){var ss=stopsOf(o);return '<div class="ov-item"><b>'+esc(ss.map(function(x){return x.customer}).filter(Boolean).join(" + ")||"—")+'</b><span>'+esc(rvDay(o.loadDate))+' · '+esc(o.product||"")+'</span><span>'+esc(o.transporter||"No transporter")+(o.truck?' · '+esc(o.truck):'')+'</span></div>'}).join("")||'<div class="hint" style="padding:6px">None</div>')+(it.length>6?'<div class="hint" style="padding:4px 6px">+ '+(it.length-6)+' more</div>':'')+'</div>'}).join("");
+    var n=l.length,c={p:0,a:0,d:0};l.forEach(function(o){var s=st(o);if(s==="已送达")c.d++;else if(s==="待派车")c.p++;else c.a++});
+    var R=42,C=2*Math.PI*R,off=0,seg=function(v,col){if(!n||!v)return "";var len=C*v/n,s='<circle r="'+R+'" cx="55" cy="55" fill="none" stroke="'+col+'" stroke-width="16" stroke-dasharray="'+len.toFixed(1)+' '+(C-len).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'" transform="rotate(-90 55 55)"/>';off+=len;return s};
+    $("ovDonut").innerHTML='<svg viewBox="0 0 110 110" width="120" height="120" aria-label="Order status"><circle r="'+R+'" cx="55" cy="55" fill="none" stroke="#e7ebf1" stroke-width="16"/>'+seg(c.d,"#1f8a5b")+seg(c.a,"#2f6fb5")+seg(c.p,"#e0a030")+'<text x="55" y="52" text-anchor="middle" font-size="18" font-weight="700" fill="#16253d">'+n+'</text><text x="55" y="68" text-anchor="middle" font-size="9" fill="#5f6b7d">orders</text></svg>';
+    var dv=per(function(){return true}),mx=Math.max.apply(null,dv.concat([1])),W=300,H=120,stp=W/(dv.length-1);
+    var pts=dv.map(function(v,i){return [i*stp,H-14-(v/mx)*(H-30)]});
+    $("ovLine").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="140" aria-label="Orders per day"><polygon points="0,'+(H-14)+' '+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+' '+W+','+(H-14)+'" fill="#e3ebf6"/><polyline points="'+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+'" fill="none" stroke="#1b365d" stroke-width="2"/>'+pts.map(function(p,i){return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.5" fill="#1b365d"><title>'+days[i]+': '+dv[i]+'</title></circle>'}).join("")+'<text x="0" y="'+(H-2)+'" font-size="9" fill="#5f6b7d">'+days[0].slice(5)+'</text><text x="'+W+'" y="'+(H-2)+'" font-size="9" fill="#5f6b7d" text-anchor="end">'+days[days.length-1].slice(5)+'</text><text x="0" y="10" font-size="9" fill="#5f6b7d">max '+mx+'</text></svg>';
+    var rec=base.slice().sort(function(a,b){return (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)}).slice(0,6);
+    $("ovRecent").innerHTML=rec.length?rec.map(function(o){var s=st(o),cl=SCLASS[s]||"";return '<div class="ov-rec"><span class="pill '+cl+'">'+esc(stl(s))+'</span><b>'+esc(stopsOf(o).map(function(x){return x.customer}).filter(Boolean).join(" + "))+'</b><span class="hint">'+esc(o.id)+' · load '+esc(rvDay(o.loadDate))+(o.transporter?' · '+esc(o.transporter):'')+'</span><span class="hint" style="margin-left:auto">'+esc(new Date(o.updatedAt||o.createdAt||Date.now()).toLocaleString())+'</span></div>'}).join(""):'<div class="hint">No activity yet.</div>'}
+  $("ovPeriod").addEventListener("click",function(e){var b=e.target.closest("[data-ovp]");if(!b)return;S.ovP=b.dataset.ovp;renderHome()});
+  function hbGreet(){var hr=new Date().getHours(),g=hr<12?"Good morning":(hr<18?"Good afternoon":"Good evening"),e=S.myEmail||"",nm=e?e.split("@")[0].split(/[._]/)[0]:"";
+    if(nm)nm=nm.charAt(0).toUpperCase()+nm.slice(1);$("hbGreet").textContent=g+(nm?", "+nm:"")}
   function setTab(t){
     if(!S.isAdmin&&["disp","send","wh","cust","settings"].indexOf(t)>=0)return;
     S.tab=t;document.body.classList.toggle("wide",["disp","sum","send"].indexOf(t)>=0);
-    ["orders","disp","sum","send","wh","cust","settings"].forEach(function(k){$("view-"+k).hidden=(k!==t);$("tab-"+k).setAttribute("aria-selected",k===t?"true":"false")});
+    ["home","orders","disp","sum","send","wh","cust","settings"].forEach(function(k){$("view-"+k).hidden=(k!==t);$("tab-"+k).setAttribute("aria-selected",k===t?"true":"false")});
+    if(t==="home")renderHome();
     if(t==="send")renderSend();
     if(t==="wh")renderWh(true);
     if(t==="sum")renderSum();
@@ -2119,7 +2280,7 @@ nav.tabs button{padding:7px 12px!important}
           $("tabs").hidden=false;
           ["disp","send","wh","cust","settings"].forEach(function(k){$("tab-"+k).hidden=!S.isAdmin});
           $("fAllWrap").hidden=true;
-          applyDept();
+          applyDept();hbGreet();if(S.tab==="home")renderHome();
         }
         paintRole();
         showTip();
@@ -2127,7 +2288,7 @@ nav.tabs button{padding:7px 12px!important}
           S.isAdmin=!S.isAdmin;S.editId=null;S.delArm=null;paintRole();
           if(!S.isAdmin){var b=document.querySelector('[data-tab="orders"]');if(b)b.click()}
           renderOrders()}}
-        subscribe("orders",function(list){list.forEach(function(o){if(o&&o.dept&&OLDDEPT[o.dept])o.dept=normDept(o.dept)});S.orders=list;setTimeout(function(){if(S.tab==="wh")renderWh()},0);autoDeliver();S.ordersOk=true;autoAddCust();S.loaded=true;clearTimeout(timer);$("syncChip").textContent="Synced "+new Date().toLocaleTimeString();resolveNames();renderOrders();if(S.tab==="send")renderSend();if(S.tab==="sum")renderSum()});
+        subscribe("orders",function(list){list.forEach(function(o){if(o&&o.dept&&OLDDEPT[o.dept])o.dept=normDept(o.dept)});S.orders=list;setTimeout(function(){if(S.tab==="wh")renderWh()},0);autoDeliver();S.ordersOk=true;autoAddCust();S.loaded=true;clearTimeout(timer);$("syncChip").textContent="Synced "+new Date().toLocaleTimeString();resolveNames();renderOrders();if(S.tab==="home")renderHome();if(S.tab==="send")renderSend();if(S.tab==="sum")renderSum()});
         subscribe("customers",function(list){
           S.custRaw={};var flat=[];
           list.forEach(function(d){
