@@ -506,6 +506,14 @@ header.top.hb .hb-greet{order:1}
 .rv-issue{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fdecec;border:1px solid #f3b4b4;color:#8a1c12;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .hist{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:#fafbfd;padding:8px 10px;font-size:12.5px}
 .hist-r{padding:6px 0;border-bottom:1px solid var(--line)}.hist-r:last-child{border:0}.hist-r .hint{margin-right:8px}
+
+#addForm .oc-step.oc-bad,#addForm summary.oc-bad,#addForm label.oc-bad{color:#b42318}
+#addForm .oc-bad>.oc-num{background:#d92d20;color:#fff}
+#addForm .oc-step.oc-bad::after,#addForm summary.oc-bad::after,#addForm label.oc-bad::before{content:"!";display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#d92d20;color:#fff;font-size:12px;font-weight:800;margin-left:6px}
+#addForm label.oc-bad::before{margin:0 6px 0 0}
+#addForm input.oc-bad,#addForm select.oc-bad,#addForm label.oc-bad textarea{border-color:#d92d20!important;box-shadow:0 0 0 3px #fde3e1}
+#addForm .oc-chips.oc-bad .oc-chip{border-color:#f3b4b4}
+#addForm .oc-step[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -571,19 +579,19 @@ header.top.hb .hb-greet{order:1}
       <div id="pxPrev" style="margin-top:10px"></div>
     </details>
     <details class="panel px" id="addBox"><summary><b>Add one order by hand</b> <span class="hint">type one customer at a time</span></summary>
-    <form id="addForm" autocomplete="off" style="margin-top:12px">
+    <form id="addForm" autocomplete="off" novalidate style="margin-top:12px">
       <div class="oc-grid">
         <div class="oc-fields">
-          <div class="oc-step"><span class="oc-num">1</span>Customer</div>
+          <div class="oc-step" id="ocStepCust"><span class="oc-num">1</span>Customer</div>
           <input id="aCust" class="oc-big" list="dlCust" autocomplete="off" required placeholder="Pick from the list, or type a new customer name">
-          <div class="oc-step"><span class="oc-num">2</span>Loading date</div>
+          <div class="oc-step" id="ocStepLoad"><span class="oc-num">2</span>Loading date</div>
           <div class="oc-chips" id="ocDateChips">
             <button type="button" class="oc-chip" data-days="0">Today</button>
             <button type="button" class="oc-chip" data-days="1">Tomorrow</button>
             <button type="button" class="oc-chip" data-days="2">Day after</button>
             <span class="oc-or">or pick:</span><input id="aLoad" type="date" required class="oc-date" title="Pick another date">
           </div>
-          <div class="oc-step"><span class="oc-num">3</span>Product</div>
+          <div class="oc-step" id="ocStepProd"><span class="oc-num">3</span>Product</div>
           <div class="oc-chips" id="ocProdChips">
             <button type="button" class="oc-chip" data-prod="Paper Roll">Paper roll</button>
             <button type="button" class="oc-chip" data-prod="Pallet">Pallet</button>
@@ -597,12 +605,12 @@ header.top.hb .hb-greet{order:1}
           <div class="oc-step" id="ocDeptRow"><span class="oc-num">5</span>Department</div>
           <select id="aDept" required class="oc-dept"><option value="">Select</option><option>Jolin (PM1+PM2)</option><option>Suting (PM2)</option><option>CM1</option><option>Logistics</option></select>
           <details class="more" id="aMore" style="margin-top:14px">
-            <summary>More options ▾ <span class="hint">(unloading date, pickup point, delivery address, extra drop-offs)</span></summary>
+            <summary id="aMoreSum">More options ▾ <span class="hint">(unloading date, pickup point, delivery address, extra drop-offs)</span></summary>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">
               <label>Unloading date (default: next day)<input id="aUnload" type="date"></label>
               <label>Pickup point (default XSD KULIM)<input id="aPickup" list="dlPick" autocomplete="off"></label>
             </div>
-            <label style="margin-top:10px">Delivery address (auto-filled when you pick a customer, editable)<textarea id="aAddress" style="min-height:56px"></textarea></label>
+            <label style="margin-top:10px" id="aAddrLbl">Delivery address (auto-filled when you pick a customer, editable)<textarea id="aAddress" style="min-height:56px"></textarea></label>
             <div id="aStops"></div>
             <button type="button" class="btn small" id="aAddStop" style="margin-top:10px">+ Add a drop-off (same truck, multiple customers)</button>
           </details>
@@ -1513,6 +1521,8 @@ header.top.hb .hb-greet{order:1}
   $("aStops").addEventListener("click",function(e){var b=e.target.closest(".xdel");if(b){b.closest(".xrow").remove();renumStops()}});
   $("addForm").addEventListener("submit",function(e){
     e.preventDefault();
+    $("addForm").dataset.tried="1";if(window.__ocRender)window.__ocRender();
+    var fb=document.querySelector("#addForm .oc-bad");if(fb){if(fb.id==="aMoreSum"||fb.id==="aAddrLbl")$("aMore").open=true;fb.scrollIntoView({block:"center",behavior:"smooth"});toast("Please fill in the items marked !");return}
     if(!S.db){toast("Not signed in – cannot add");return}
     var c=custOrTyped($("aCust").value);
     if(!c){toast("Please enter the customer");return}
@@ -1536,6 +1546,7 @@ header.top.hb .hb-greet{order:1}
       if(ad!==String(cx.address||"").trim())sx.mapLink="";
       extras.push(sx)});
     if(bad2){toast(bad2);return}
+    $("addForm").dataset.tried="";
     var nTr=Math.max(1,Math.min(20,parseInt($("aTrucks").value,10)||1)),ids=[];
     while(ids.length<nTr){var nc=newCode();if(ids.indexOf(nc)<0&&!S.orders.some(function(x){return x.id===nc}))ids.push(nc)}
     var id=ids[0];
@@ -2435,7 +2446,12 @@ header.top.hb .hb-greet{order:1}
     if(!pr&&ot&&ot.value&&document.activeElement!==ot){ot.value="";ot.hidden=true}
     [].forEach.call(document.querySelectorAll("#ocProdChips .oc-chip"),function(b){b.classList.toggle("on",b.dataset.other?(!!ot&&!ot.hidden&&!isStd):pr===b.dataset.prod)});
     var dEl=$("aDept"),row=$("ocDeptRow");if(dEl.disabled&&dp){dEl.hidden=true;row.hidden=true}else{dEl.hidden=false;row.hidden=false}
+    var tried=$("addForm").dataset.tried==="1";function mk(id,bad){var e=$(id);if(e)e.classList.toggle("oc-bad",tried&&!!bad)}
+    mk("ocStepCust",!c);mk("aCust",!c);mk("ocStepLoad",!load);mk("aLoad",!load);mk("ocStepProd",!pr);mk("ocProdChips",!pr);
+    mk("ocDeptRow",!dp&&!dEl.disabled);mk("aDept",!dp&&!dEl.disabled);mk("aMoreSum",c&&!ad);mk("aAddrLbl",c&&!ad);
+    if(tried&&c&&!ad)$("aMore").open=true;
   }
+  window.__ocRender=render;
   function fire(el,t){el.dispatchEvent(new Event(t,{bubbles:true}))}
   function trSet(v){var i=$("aTrucks");i.value=Math.max(1,Math.min(20,v));render()}
   document.addEventListener("click",function(e){if(!e.target.closest)return;if(e.target.closest("#ocTrM"))trSet((parseInt($("aTrucks").value,10)||1)-1);if(e.target.closest("#ocTrP"))trSet((parseInt($("aTrucks").value,10)||1)+1)});
