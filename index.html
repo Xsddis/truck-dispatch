@@ -1113,6 +1113,7 @@ header.top.hb .hb-greet{order:1}
         if(st==="active"&&(s==="已送达"||s==="已取消"))return false;
         if(st!=="active"&&st!=="all"&&s!==st)return false}
       if(dt&&o.loadDate!==dt)return false;
+      if(ids[0]==="dStatus"&&S.dRange&&!dt&&!((o.loadDate||"")>=S.dRange[0]&&(o.loadDate||"")<=S.dRange[1]))return false;
       if(ids[0]==="fStatus"&&S.oRange&&!dt&&!((o.loadDate||"")>=S.oRange[0]&&(o.loadDate||"")<=S.oRange[1]))return false;
       if(q&&[o.id,o.truck,o.transporter].concat(stopsOf(o).map(function(x){return [x.customer,x.address,x.dn].join(" ")})).join(" ").toLowerCase().indexOf(q)<0)return false;
       return true}))}
@@ -1176,8 +1177,8 @@ header.top.hb .hb-greet{order:1}
     var box=$("dQuick");if(!box)return;var t=today(),tm=addDays(t,1),cur=$("dDate").value,sv=cur;$("dDate").value="";var base=filtered(["dStatus","dDate","dQ","dDept"]);$("dDate").value=sv;
     var c={t:0,tm:0,all:base.length};base.forEach(function(o){if(o.loadDate===t)c.t++;if(o.loadDate===tm)c.tm++});
     function ch(lbl,v,on){return '<button type="button" class="oc-chip'+(on?' on':'')+'" data-dq="'+v+'">'+lbl+'</button>'}
-    box.innerHTML=ch("Today ("+c.t+")",t,cur===t)+ch("Tomorrow ("+c.tm+")",tm,cur===tm)+ch("All ("+c.all+")","",!cur)}
-  $("dQuick").addEventListener("click",function(e){var b=e.target.closest("[data-dq]");if(!b)return;$("dDate").value=b.dataset.dq;renderOrders(true)});
+    box.innerHTML=ch("Today ("+c.t+")",t,cur===t)+ch("Tomorrow ("+c.tm+")",tm,cur===tm)+ch("All ("+c.all+")","",!cur&&!S.dRange)+(S.dRange&&!cur?'<span class="pill s-assigned">Dates '+esc(rvDay(S.dRange[0]))+' – '+esc(rvDay(S.dRange[1]))+'</span><button type="button" class="oc-chip" data-dq="">✕ Clear dates</button>':'')}
+  $("dQuick").addEventListener("click",function(e){var b=e.target.closest("[data-dq]");if(!b)return;$("dDate").value=b.dataset.dq;S.dRange=null;renderOrders(true)});
   function renderOQuick(){
     var box=$("oQuick");if(!box)return;
     var t=today(),tm=addDays(t,1),cur=$("fDate").value,sv=$("fDate").value;$("fDate").value="";var base=filtered();$("fDate").value=sv;
@@ -1310,7 +1311,7 @@ header.top.hb .hb-greet{order:1}
     l2.innerHTML=(S.isAdmin?'<div class="xl-bar"><button type="button" class="btn small primary" data-act="addsp">+ Other trip</button><span class="hint">Return goods, customer → customer, other pickups. Only dispatchers see these.</span></div>':'')+dispTableHtml(f2);var xa=$("xlAll");if(xa){var ps=l2.querySelectorAll("input.pick");xa.checked=ps.length>0&&[].every.call(ps,function(c){return c.checked})}}
   $("oQuick").addEventListener("click",function(e){var b=e.target.closest("[data-oq]");if(!b)return;var a=b.dataset.oq;if(a.charAt(0)==="r"){S.oRange=null}else if(a.charAt(0)==="d"){$("fDate").value=a.slice(2);S.oRange=null}else $("fStatus").value=a.slice(2);renderOrders(true)});
   
-  ["fStatus","fDate","fQ","fDept","fAll","dStatus","dDate","dQ","dDept"].forEach(function(id){$(id).addEventListener("input",function(){if(id==="fDate")S.oRange=null;renderOrders(true)})});
+  ["fStatus","fDate","fQ","fDept","fAll","dStatus","dDate","dQ","dDept"].forEach(function(id){$(id).addEventListener("input",function(){if(id==="fDate")S.oRange=null;if(id==="dDate")S.dRange=null;renderOrders(true)})});
   function onFocusOut(){setTimeout(function(){var a=document.activeElement;if(S.dirty&&!($("orderList").contains(a)||$("dispList").contains(a)))renderOrders(true)},200)}
   $("orderList").addEventListener("focusout",onFocusOut);$("dispList").addEventListener("focusout",onFocusOut);
 
@@ -2354,10 +2355,14 @@ header.top.hb .hb-greet{order:1}
     $("ovLine").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="140" aria-label="Orders per day"><polygon points="0,'+(H-14)+' '+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+' '+W+','+(H-14)+'" fill="#e3ebf6"/><polyline points="'+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+'" fill="none" stroke="#1b365d" stroke-width="2"/>'+pts.map(function(p,i){return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.5" fill="#1b365d"><title>'+days[i]+': '+dv[i]+'</title></circle>'}).join("")+'<text x="0" y="'+(H-2)+'" font-size="9" fill="#5f6b7d">'+days[0].slice(5)+'</text><text x="'+W+'" y="'+(H-2)+'" font-size="9" fill="#5f6b7d" text-anchor="end">'+days[days.length-1].slice(5)+'</text><text x="0" y="10" font-size="9" fill="#5f6b7d">max '+mx+'</text></svg>';
     var rec=base.slice().sort(function(a,b){return (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)}).slice(0,6);
     $("ovRecent").innerHTML=rec.length?rec.map(function(o){var s=st(o),cl=SCLASS[s]||"";return '<div class="ov-rec ov-go" data-ovid="'+esc(o.id)+'" role="button" tabindex="0"><span class="pill '+cl+'">'+esc(stl(s))+'</span><b>'+esc(stopsOf(o).map(function(x){return x.customer}).filter(Boolean).join(" + "))+'</b><span class="hint">'+esc(o.id)+' · load '+esc(rvDay(o.loadDate))+(o.transporter?' · '+esc(o.transporter):'')+'</span><span class="hint" style="margin-left:auto">'+esc(new Date(o.updatedAt||o.createdAt||Date.now()).toLocaleString())+'</span></div>'}).join(""):'<div class="hint">No activity yet.</div>'}
-  function ovGo(st,id,mode){setTab("orders");$("fStatus").value=id?"all":(st||"all");$("fQ").value=id||"";$("fDept").value="";$("fDate").value="";S.oRange=null;
+  function ovGo(st,id,mode){if(S.isAdmin)return ovGoD(st,id,mode);setTab("orders");$("fStatus").value=id?"all":(st||"all");$("fQ").value=id||"";$("fDept").value="";$("fDate").value="";S.oRange=null;
     if(!id){if(mode==="today")$("fDate").value=today();else if(mode!=="any"&&S.ovP!=="all"){var r=ovRange();if(r[0]===r[1])$("fDate").value=r[0];else S.oRange=r}}
     if(id)S.open["o:"+id]=true;renderOrders(true);
     setTimeout(function(){var rw=id&&document.querySelector('#orderList [data-otog="'+id+'"]');(rw||$("orderList")).scrollIntoView({block:"start",behavior:"smooth"})},60)}
+  function ovGoD(st,id,mode){setTab("disp");$("dStatus").value=id?"all":(st||"all");$("dQ").value=id||"";$("dDept").value="";$("dDate").value="";S.dRange=null;
+    if(!id){if(mode==="today")$("dDate").value=today();else if(mode!=="any"&&S.ovP!=="all"){var r=ovRange();if(r[0]===r[1])$("dDate").value=r[0];else S.dRange=r}}
+    if(id)S.open["d:"+id]=true;renderOrders(true);
+    setTimeout(function(){var rw=id&&document.querySelector('#dispList [data-row="'+id+'"]');(rw||$("dQuick")).scrollIntoView({block:"start",behavior:"smooth"})},60)}
   $("view-home").addEventListener("click",function(e){var g=e.target.closest(".ov-go");if(!g)return;if(g.dataset.ovid)ovGo("",g.dataset.ovid);else if(g.dataset.ovs)ovGo(g.dataset.ovs,"",g.dataset.ovm)});
   $("view-home").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("ov-go"))e.target.click()});
   $("ovPeriod").addEventListener("click",function(e){var b=e.target.closest("[data-ovp]");if(!b)return;S.ovP=b.dataset.ovp;renderHome()});
