@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>XSD Truck Orders</title>
 <style>
-:root{--bg:#eaf5ff;--surface:#fff;--line:#d5dbe3;--fg:#17202b;--muted:#5b6776;--accent:#f97316;--info:#1f5fae;--ok:#1b7a46}
+:root{--bg:#f3f5f9;--surface:#fff;--line:#dde3ec;--fg:#0f1f3a;--muted:#5f6b7d;--accent:#1b365d;--info:#2a5bd7;--ok:#1f8a5b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.45}
 .wrap{max-width:1500px;margin:0 auto;padding:16px}
@@ -32,7 +32,7 @@ a.tel{color:var(--info)}
 
 .tw{overflow:auto;background:#fff;border:1px solid #8795a5;border-radius:8px;max-height:calc(100vh - 130px)}
 table.sh{border-collapse:collapse;min-width:1350px;width:100%;font-size:13.5px}
-table.sh th{position:sticky;top:0;background:#1f3864;color:#fff;font-weight:700;padding:8px 6px;border:1px solid #8795a5;white-space:nowrap;z-index:1}
+table.sh th{position:sticky;top:0;background:#16294a;color:#fff;font-weight:700;padding:8px 6px;border:1px solid #8795a5;white-space:nowrap;z-index:1}
 table.sh td{border:1px solid #c3ccd6;padding:6px;text-align:center;vertical-align:middle}
 table.sh td.l{text-align:left}
 table.sh tr.ret td.note{background:#ffff00;font-weight:700}
@@ -44,15 +44,38 @@ table.sh td.dn{font-weight:700;white-space:nowrap}
 table.sh td.tba{color:#b45309;font-weight:700}
 table.sh a.mp{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;border-radius:6px;padding:5px 10px;white-space:nowrap}
 .hint2{font-size:12px;color:var(--muted);margin:0 0 8px}
+.top{background:#13254a;color:#fff;margin:-16px -16px 14px;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.top .ic{width:34px;height:34px;border-radius:8px;background:#fff;color:#13254a;display:grid;place-items:center;flex:none}
+.top h1{color:#fff}.top .sub{color:#c9d3e6;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}.chip b{margin-left:4px}
+.st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;border:1px solid;white-space:nowrap}
+.st-a{background:#e6f0fb;border-color:#a9c7ea;color:#1f5596}.st-w{background:#efeafd;border-color:#c9b8f3;color:#5b3fb5}.st-d{background:#e4f5ec;border-color:#9fd6b8;color:#17704a}
+.st-n{background:#fff4e0;border-color:#f3c57d;color:#9a5b00}.st-i{background:#fdecec;border-color:#f3b4b4;color:#b42318}
+td.stc{min-width:118px}td.stc .st{margin:2px 0}
+button.up{display:block;margin:6px auto 0;background:var(--accent);color:#fff;border-color:var(--accent);padding:6px 12px}
+.mod{position:fixed;inset:0;background:rgba(15,31,58,.45);display:flex;align-items:flex-start;justify-content:center;padding:16px;z-index:50;overflow:auto}
+.mod[hidden]{display:none}
+.box{background:#fff;border-radius:12px;max-width:460px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.box h2{margin:0 0 2px;font-size:17px}.box .sec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.box label{display:block;font-size:13px;font-weight:600;margin:8px 0 3px}
+.box input,.box textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px}
+.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.box .row button{flex:1}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}button.way{background:#7b5cd6;color:#fff;border-color:#7b5cd6}button.bad{color:#b42318;border-color:#f3b4b4}
+button:disabled{opacity:.45;cursor:not-allowed}
+.msg{font-size:13px;margin-top:8px;min-height:1em}.msg.e{color:#b42318}.msg.g{color:var(--ok)}
+.done{color:var(--ok);font-weight:700}
+
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="title">XSD Truck Orders</h1>
-  <div class="sub" id="sub">Loading…</div>
+  <div class="top"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><div><h1 id="title">XSD Truck Orders</h1><div class="sub" id="sub">Loading…</div></div></div>
+  <div class="chips" id="chips"></div>
   <div class="bar"><span class="small" id="stamp"></span><button id="refresh" type="button">Refresh</button></div>
   <div id="list"></div>
 </div>
+<div class="mod" id="mod" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div id="mBody"></div><div class="row"><button type="button" id="mClose">Close</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -104,19 +127,53 @@ table.sh a.mp{display:inline-block;background:var(--accent);color:#fff;text-deco
     function dd(s){var f=fmtDate(s);return f?f.replace(" (","<br>("):""}
     function pkCell(p){var v=String(p||"XSD KULIM");return '<td class="'+(/^XSD\s*KULIM$/i.test(v.trim())?'':'pk')+'">'+esc(v)+'</td>'}
     function drv(o){var d=[o.driver,o.driverPhone?'<a class="tel" href="tel:'+esc(String(o.driverPhone).replace(/[^\d+]/g,""))+'">'+esc(o.driverPhone)+'</a>':''].filter(Boolean).join("<br>");return d||"-"}
-    var h='<p class="hint2">Scroll sideways to see all columns. Tap "Map" to open Google Maps.</p><div class="tw"><table class="sh"><thead><tr><th>DN</th><th>MT</th><th>Customer</th><th>Delivery address</th><th>Unloading date</th><th>Loading date</th><th>Loading time</th><th>Pickup</th><th>Truck no.</th><th>Driver</th><th>Remark</th><th>Product</th><th>Map</th></tr></thead><tbody>';
+    ORD={};orders.forEach(function(o){ORD[o.id]=o});TRUCKS=res.trucks||[];
+    var cnt={n:0,a:0,w:0,d:0};orders.forEach(function(o){var s=o.status;if(s==="送货中")cnt.w++;else if(s==="已送达")cnt.d++;else{cnt.a++;if(!o.tAccepted)cnt.n++}});
+    $("chips").innerHTML='<span class="chip">To accept<b>'+cnt.n+'</b></span><span class="chip">Assigned<b>'+cnt.a+'</b></span><span class="chip">In Transit<b>'+cnt.w+'</b></span><span class="chip">Delivered<b>'+cnt.d+'</b></span>';
+    function stCell(o,rs){var s=o.status,p=s==="送货中"?'<span class="st st-w">In Transit</span>':s==="已送达"?'<span class="st st-d">Delivered</span>':'<span class="st st-a">Assigned</span>'+(o.tAccepted?'<br><span class="small done">✓ Accepted</span>':'<br><span class="st st-n">Please accept</span>');
+      if(o.issue)p+='<br><span class="st st-i" title="'+esc(o.issue)+'">⚠ Issue</span>';
+      return '<td class="stc"'+(rs>1?' rowspan="'+rs+'"':'')+'>'+p+'<button type="button" class="up" data-up="'+esc(o.id)+'">Update</button></td>'}
+    var h='<p class="hint2">Tap "Update" to accept an order, fill in truck and driver, or mark In Transit / Delivered. Scroll sideways to see all columns.</p><div class="tw"><table class="sh"><thead><tr><th>Status</th><th>DN</th><th>MT</th><th>Customer</th><th>Delivery address</th><th>Unloading date</th><th>Loading date</th><th>Loading time</th><th>Pickup</th><th>Truck no.</th><th>Driver</th><th>Remark</th><th>Product</th><th>Map</th></tr></thead><tbody>';
     list.forEach(function(o){
       if(o.isReturn&&o.special&&!o.retNote&&(o.spFrom||o.spTo)){
         var fr=[o.spFrom,String(o.spFromAddr||"").replace(/\s*\n\s*/g," ")].filter(Boolean).join(", "),to=[o.spTo,String(o.spToAddr||"").replace(/\s*\n\s*/g," ")].filter(Boolean).join(", ");
-        h+='<tr class="sp"><td class="dn">'+esc(o.dn||"-")+'</td><td></td><td class="note">★ '+esc(String(o.spType||"SPECIAL TRIP").toUpperCase())+'</td><td class="l"><b>FROM:</b> '+esc(fr||"-")+'<br><b>TO:</b> '+esc(to||"-")+'</td><td>'+dd(o.unloadDate)+'</td><td>'+dd(o.loadDate)+'</td><td>'+esc(tm12(o.loadTime))+'</td><td>'+esc(o.spFrom||"-")+'</td><td>'+esc(o.truck||"")+'</td><td>'+drv(o)+'</td><td>'+esc(o.remark||"")+'</td><td>'+esc(o.product||"")+'</td><td><a class="mp" target="_blank" rel="noopener" href="'+esc(mapOf({customer:o.spFrom,address:o.spFromAddr,mapLink:o.spFromMap}))+'">Map: From</a><br><a class="mp" target="_blank" rel="noopener" href="'+esc(mapOf({customer:o.spTo,address:o.spToAddr,mapLink:o.spToMap}))+'">Map: To</a></td></tr>';return}
+        h+='<tr class="sp">'+stCell(o,1)+'<td class="dn">'+esc(o.dn||"-")+'</td><td></td><td class="note">★ '+esc(String(o.spType||"SPECIAL TRIP").toUpperCase())+'</td><td class="l"><b>FROM:</b> '+esc(fr||"-")+'<br><b>TO:</b> '+esc(to||"-")+'</td><td>'+dd(o.unloadDate)+'</td><td>'+dd(o.loadDate)+'</td><td>'+esc(tm12(o.loadTime))+'</td><td>'+esc(o.spFrom||"-")+'</td><td>'+esc(o.truck||"")+'</td><td>'+drv(o)+'</td><td>'+esc(o.remark||"")+'</td><td>'+esc(o.product||"")+'</td><td><a class="mp" target="_blank" rel="noopener" href="'+esc(mapOf({customer:o.spFrom,address:o.spFromAddr,mapLink:o.spFromMap}))+'">Map: From</a><br><a class="mp" target="_blank" rel="noopener" href="'+esc(mapOf({customer:o.spTo,address:o.spToAddr,mapLink:o.spToMap}))+'">Map: To</a></td></tr>';return}
       if(o.isReturn){
-        h+='<tr class="ret"><td colspan="4" class="note">'+esc(String(o.retNote||"RETURN TRIP").toUpperCase())+(o.retTo?'<br><span style="font-weight:400">→ '+esc(o.retTo)+'</span>':'')+'</td><td>'+dd(o.unloadDate)+'</td><td>'+dd(o.loadDate)+'</td><td>'+esc(tm12(o.loadTime))+'</td>'+pkCell(o.pickup||"-")+'<td>'+esc(o.truck||"")+'</td><td>'+drv(o)+'</td><td>'+esc(o.remark||"OTHER ARRANGEMENT")+'</td><td>'+esc(o.product||"")+'</td><td>'+'</td></tr>';return}
+        h+='<tr class="ret">'+stCell(o,1)+'<td colspan="4" class="note">'+esc(String(o.retNote||"RETURN TRIP").toUpperCase())+(o.retTo?'<br><span style="font-weight:400">→ '+esc(o.retTo)+'</span>':'')+'</td><td>'+dd(o.unloadDate)+'</td><td>'+dd(o.loadDate)+'</td><td>'+esc(tm12(o.loadTime))+'</td>'+pkCell(o.pickup||"-")+'<td>'+esc(o.truck||"")+'</td><td>'+drv(o)+'</td><td>'+esc(o.remark||"OTHER ARRANGEMENT")+'</td><td>'+esc(o.product||"")+'</td><td>'+'</td></tr>';return}
       var ss=stopsOf(o),n=ss.length;
       ss.forEach(function(x,i){
-        h+='<tr><td class="dn'+(x.dn?'':' tba')+'">'+esc(x.dn||"TBA")+'</td><td>'+(i===0?"30":"Same")+'</td><td class="l">'+(n>1?'<b>('+(i+1)+'/'+n+')</b> ':'')+esc(x.customer)+'</td><td class="l">'+esc(String(x.address||"").replace(/\s*\n\s*/g," "))+((x.contact||x.phone)?'<br><span class="small">Contact '+esc(x.contact||"")+' '+(x.phone?'<a class="tel" href="tel:'+esc(String(x.phone).replace(/[^\d+]/g,""))+'">'+esc(x.phone)+'</a>':'')+'</span>':'')+'</td>';
+        h+='<tr>'+(i===0?stCell(o,n):'')+'<td class="dn'+(x.dn?'':' tba')+'">'+esc(x.dn||"TBA")+'</td><td>'+(i===0?"30":"Same")+'</td><td class="l">'+(n>1?'<b>('+(i+1)+'/'+n+')</b> ':'')+esc(x.customer)+'</td><td class="l">'+esc(String(x.address||"").replace(/\s*\n\s*/g," "))+((x.contact||x.phone)?'<br><span class="small">Contact '+esc(x.contact||"")+' '+(x.phone?'<a class="tel" href="tel:'+esc(String(x.phone).replace(/[^\d+]/g,""))+'">'+esc(x.phone)+'</a>':'')+'</span>':'')+'</td>';
         h+='<td>'+dd(x.unloadDate)+'</td><td>'+dd(o.loadDate)+'</td><td>'+esc(tm12(o.loadTime))+'</td>'+pkCell(o.pickup)+'<td>'+esc(o.truck||"")+'</td><td>'+drv(o)+'</td><td>'+esc(x.remark||"")+'</td><td>'+esc(o.product||"")+'</td><td><a class="mp" target="_blank" rel="noopener" href="'+esc(mapOf(x))+'">Map</a></td></tr>'})});
     h+='</tbody></table></div>';
     $("list").innerHTML=h}
+  var ORD={},TRUCKS=[],CUR=null;
+  function fmtTs(t){if(!t)return "";var d=new Date(+t);return d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+  function openUp(id){var o=ORD[id];if(!o)return;CUR=id;var s=o.status,cust=stopsOf(o).map(function(x){return x.customer}).filter(Boolean).join(" + ")||o.retNote||o.spTo||"Trip";
+    var b='<h2 id="mTitle">'+esc(cust)+'</h2><div class="small">Loading '+esc(fmtDate(o.loadDate))+(o.dn?' · DN '+esc(o.dn):'')+'</div>';
+    b+='<div class="sec"><b>1. Accept order</b><div class="row">'+(o.tAccepted?'<span class="done">✓ Accepted '+esc(fmtTs(o.tAccepted))+'</span>':'<button type="button" class="pri" data-do="accept">✓ Accept this order</button>')+'</div></div>';
+    b+='<div class="sec"><b>2. Truck & driver</b><label for="uTruck">Truck no.</label><input id="uTruck" list="dlT" autocomplete="off" value="'+esc(o.truck||"")+'" placeholder="e.g. VLH5828"><datalist id="dlT">'+TRUCKS.map(function(t){return '<option value="'+esc(t.truck||"")+'">'+esc([t.driver,t.phone].filter(Boolean).join(" · "))+'</option>'}).join("")+'</datalist>';
+    b+='<label for="uDrv">Driver name</label><input id="uDrv" value="'+esc(o.driver||"")+'"><label for="uPh">Driver phone</label><input id="uPh" type="tel" value="'+esc(o.driverPhone||"")+'">';
+    b+='<div class="row"><button type="button" class="pri" data-do="truck">Save truck & driver</button></div></div>';
+    b+='<div class="sec"><b>3. Delivery status</b> <span class="small">'+(o.tTransit?'In Transit '+esc(fmtTs(o.tTransit)):'')+(o.tDelivered?' · Delivered '+esc(fmtTs(o.tDelivered)):'')+'</span><div class="row"><button type="button" class="way" data-do="transit"'+(s==="已派车"?'':' disabled')+'>🚚 Start trip (In Transit)</button><button type="button" class="ok" data-do="delivered"'+(s==="已送达"?' disabled':'')+'>✓ Delivered</button></div></div>';
+    b+='<div class="sec"><b>4. Problem?</b>'+(o.issue?'<div class="st st-i" style="display:block;margin-top:6px;white-space:normal">⚠ '+esc(o.issue)+'</div><div class="row"><button type="button" data-do="solved">Problem solved</button></div>':'<label for="uIss">Describe the problem (breakdown, customer closed, short goods…)</label><textarea id="uIss" rows="2"></textarea><div class="row"><button type="button" class="bad" data-do="issue">⚠ Report problem</button></div>')+'</div>';
+    b+='<div class="msg" id="mMsg"></div>';
+    $("mBody").innerHTML=b;$("mod").hidden=false}
+  function mmsg(t,ok){var m=$("mMsg");if(m){m.textContent=t;m.className="msg "+(ok?"g":"e")}}
+  function send(patch,okTxt){if(!sb||!CUR)return;mmsg("Saving…",true);
+    sb.rpc("transporter_update",{p_token:token,p_id:CUR,p_patch:patch}).then(function(r){
+      if(r.error){mmsg(/transporter_update|function/i.test(r.error.message||"")?"This function is not switched on yet – please tell the XSD dispatcher.":(r.error.message||"Could not save"),false);return}
+      var o=ORD[CUR];Object.keys(r.data||{}).forEach(function(k){o[k]=r.data[k]});openUp(CUR);mmsg(okTxt,true);load()})}
+  $("list").addEventListener("click",function(e){var b=e.target.closest("[data-up]");if(b)openUp(b.dataset.up)});
+  $("mClose").addEventListener("click",function(){$("mod").hidden=true;CUR=null});
+  $("mod").addEventListener("click",function(e){if(e.target.id==="mod"){$("mod").hidden=true;CUR=null}});
+  $("mBody").addEventListener("input",function(e){if(e.target.id!=="uTruck")return;var v=e.target.value.replace(/\s+/g,"").toUpperCase(),t=TRUCKS.filter(function(x){return String(x.truck||"").replace(/\s+/g,"").toUpperCase()===v})[0];if(t){if(t.driver)$("uDrv").value=t.driver;if(t.phone)$("uPh").value=t.phone}});
+  $("mBody").addEventListener("click",function(e){var b=e.target.closest("[data-do]");if(!b||b.disabled)return;var a=b.dataset.do;
+    if(a==="accept")send({accept:"true"},"Order accepted. Thank you!");
+    if(a==="truck"){var t=$("uTruck").value.trim();if(!t){mmsg("Please fill in the truck no.",false);return}send({truck:t,driver:$("uDrv").value.trim(),driverPhone:$("uPh").value.trim()},"Truck & driver saved.")}
+    if(a==="transit"){if(!ORD[CUR].truck&&!$("uTruck").value.trim()){mmsg("Please save the truck no. first.",false);return}send({status:"送货中"},"Marked In Transit.")}
+    if(a==="delivered"){if(!window.confirm("Mark this order as DELIVERED?"))return;send({status:"已送达"},"Marked Delivered. Thank you!")}
+    if(a==="issue"){var x=$("uIss").value.trim();if(!x){mmsg("Please describe the problem.",false);return}send({issue:x},"Problem reported to XSD.")}
+    if(a==="solved")send({issue:""},"Marked as solved.")});
   function load(){
     if(!token){render(null);return}
     if(!sb){$("sub").textContent="";return}

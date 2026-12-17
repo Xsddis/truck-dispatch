@@ -35,6 +35,7 @@
 .oc-go{width:100%;height:46px;font-size:15px;margin-top:10px}
 .donebox[hidden]{display:none!important}
 .oc-other{flex:1 1 220px;height:40px;min-width:180px}
+
 </style>
 <style>
 /* Layout: one list for everyone. A quick-add bar on top, one row per order, dispatcher fills the row in place. */
@@ -462,7 +463,7 @@ header.top.hb .hb-greet{order:1}
 .hb .sync.hb-on{color:#1f8a5b!important;background:#e4f5ec!important}
 .ov-card{position:relative}.ov-go{cursor:pointer;transition:box-shadow .15s,border-color .15s}.ov-card.ov-go:hover,.ov-item.ov-go:hover{border-color:#2a5bd7;box-shadow:0 2px 10px rgba(27,54,93,.12)}.ov-colh.ov-go:hover{filter:brightness(1.08)}.ov-rec.ov-go:hover{background:#f1f5fb}.ov-more{display:block;width:100%;margin-top:4px;padding:7px;border:1px dashed #c5cfdd;border-radius:8px;background:#fff;color:#1b365d;font:inherit;font-weight:600}.ov-more:hover{background:#eef3fb}
 .ov-spark{position:absolute;right:14px;top:16px;width:45%;height:34px;display:block}
-.ov-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ov-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .ov-col{background:#f6f8fb;border:1px solid var(--line);border-radius:10px;padding:6px;min-height:80px}
 .ov-colh{color:#fff;border-radius:7px;padding:6px 10px;font-weight:600;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between}
 .ov-colh.c-pen{background:#d08a1c}.ov-colh.c-asg{background:#2a5bd7}.ov-colh.c-del{background:#1f8a5b}
@@ -474,6 +475,37 @@ header.top.hb .hb-greet{order:1}
 .ov-rec:last-child{border-bottom:0}
 @media (max-width:1100px){.ov-grid3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.ov-board{grid-template-columns:minmax(0,1fr)}.ov-spark{display:none}.ov-donut-wrap{flex-direction:column;align-items:stretch}}
+
+.pill.s-way{background:#efeafd;border-color:#c9b8f3;color:#5b3fb5}
+.pill.s-issue{background:#fdecec;border-color:#f3b4b4;color:#b42318}
+.pill.s-late{background:#fff1e0;border-color:#f5c58a;color:#a8590b}
+.order.bar-way{border-left-color:#7b5cd6}.dt-r.bar-way td:first-child{box-shadow:inset 3px 0 0 #7b5cd6}
+.acc{color:#1f8a5b;font-weight:700}
+@media (min-width:1301px){.ov-cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:761px) and (max-width:1300px){.ov-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ov-ic.ic-way{color:#7b5cd6}.ov-ic.ic-late{color:#c2410c}.ov-card.late b{color:#c2410c}
+.ov-colh.c-way{background:#7b5cd6}.f-way{background:#7b5cd6}
+@media (min-width:761px) and (max-width:1100px){.ov-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ov-today{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ov-tq{border:1px solid var(--line);border-left:4px solid #c5cfdd;border-radius:10px;padding:8px 12px;background:#fff;display:flex;flex-direction:column}
+.ov-tq b{font-size:22px;line-height:1.2;color:var(--fg);font-family:var(--font-head)}.ov-tq span{font-size:12.5px;color:var(--muted)}
+.ov-tq:hover{box-shadow:0 2px 10px rgba(27,54,93,.12)}.ov-tq.zero b{color:#9aa5b5}
+.ov-tq.q-pen{border-left-color:#e0a030}.ov-tq.q-asg{border-left-color:#2f6fb5}.ov-tq.q-way{border-left-color:#7b5cd6}.ov-tq.q-del{border-left-color:#1f8a5b}.ov-tq.q-bad{border-left-color:#d92d20}.ov-tq.q-late{border-left-color:#c2410c}
+.ov-tq.q-bad:not(.zero) b{color:#b42318}.ov-tq.q-late:not(.zero) b{color:#c2410c}
+@media (max-width:1100px){.ov-today{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.ov-today{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ov-cust{display:inline-flex;align-items:center;gap:4px}.ov-cust input{width:auto!important;min-width:0!important;padding:5px 8px;font-size:13px}
+.tl{display:flex;margin:12px 0 2px;flex-wrap:nowrap}
+.tl-s{flex:1;min-width:0;position:relative;padding:20px 6px 0 0;font-size:12px;color:var(--muted);display:flex;flex-direction:column}
+.tl-s::before{content:"";position:absolute;top:6px;left:16px;right:2px;height:2px;background:#dde3ec}.tl-s:last-child::before{display:none}
+.tl-d{position:absolute;top:0;left:0;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #c5cfdd;box-sizing:border-box}
+.tl-s.done .tl-d{background:#1f8a5b;border-color:#1f8a5b}.tl-s.done::before{background:#1f8a5b}.tl-s.cur::before{background:#dde3ec}
+.tl-s.cur .tl-d{background:#2a5bd7;border-color:#2a5bd7;box-shadow:0 0 0 4px #dbe6fb}
+.tl-s b{color:var(--fg);font-size:12.5px}.tl-s.todo b{color:var(--muted);font-weight:500}
+@media (max-width:600px){.tl{flex-direction:column;gap:10px}.tl-s{padding:0 0 0 24px}.tl-s::before{top:16px;bottom:-12px;left:6px;right:auto;width:2px;height:auto}}
+.rv-issue{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fdecec;border:1px solid #f3b4b4;color:#8a1c12;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hist{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:#fafbfd;padding:8px 10px;font-size:12.5px}
+.hist-r{padding:6px 0;border-bottom:1px solid var(--line)}.hist-r:last-child{border:0}.hist-r .hint{margin-right:8px}
 </style>
 </head>
 <body>
@@ -505,11 +537,14 @@ header.top.hb .hb-greet{order:1}
   <section id="view-home">
     <div class="ov-head"><h2>Dashboard overview</h2><div class="oq-row" id="ovPeriod"></div></div>
     <div class="ov-cards">
-      <div class="ov-card ov-go" data-ovs="all" role="button" tabindex="0" title="Show these orders"><i class="ov-spark" id="spTot"></i><span class="ov-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><b id="ovTot">0</b><span>Total orders</span></div>
-      <div class="ov-card ov-go" data-ovs="已派车" role="button" tabindex="0" title="Show these orders"><i class="ov-spark" id="spAsg"></i><span class="ov-ic ic-asg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg></span><b id="ovAsg">0</b><span>Assigned (truck arranged)</span></div>
-      <div class="ov-card ov-go" data-ovs="已送达" role="button" tabindex="0" title="Show these orders"><i class="ov-spark" id="spDel"></i><span class="ov-ic ic-del"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m8 12 3 3 5-6"/></svg></span><b id="ovDel">0</b><span>Delivered</span></div>
+      <div class="ov-card ov-go" data-ovs="all" role="button" tabindex="0" title="Show these orders"><i class="ov-spark" id="spTot"></i><span class="ov-ic "><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><b id="ovTot">0</b><span>Total orders</span></div>
       <div class="ov-card ov-go" data-ovs="待派车" role="button" tabindex="0" title="Show these orders"><i class="ov-spark" id="spPen"></i><span class="ov-ic ic-pen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b id="ovPen">0</b><span>Pending (waiting for truck)</span></div>
+      <div class="ov-card ov-go" data-ovs="已派车" role="button" tabindex="0" title="Show these orders"><i class="ov-spark" id="spAsg"></i><span class="ov-ic ic-asg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg></span><b id="ovAsg">0</b><span>Assigned (truck arranged)</span></div>
+      <div class="ov-card ov-go" data-ovs="送货中" role="button" tabindex="0" title="Show these orders"><i class="ov-spark" id="spWay"></i><span class="ov-ic ic-way"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h13"/><path d="m11 7 5 5-5 5"/><path d="M19 5v14"/></svg></span><b id="ovWay">0</b><span>In Transit (on the road)</span></div>
+      <div class="ov-card ov-go" data-ovs="已送达" role="button" tabindex="0" title="Show these orders"><i class="ov-spark" id="spDel"></i><span class="ov-ic ic-del"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m8 12 3 3 5-6"/></svg></span><b id="ovDel">0</b><span>Delivered</span></div>
+      <div class="ov-card ov-go late" data-ovs="delayed" role="button" tabindex="0" title="Show these orders"><span class="ov-ic ic-late"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg></span><b id="ovLate">0</b><span>Delayed (past unloading date)</span></div>
     </div>
+    <div class="panel ov-panel"><h3>Today's operation <span class="hint" id="ovTodayD"></span></h3><div class="ov-today" id="ovToday"></div></div>
     <div class="panel ov-panel"><h3>Orders board</h3><div class="ov-board" id="ovBoard"></div></div>
     <div class="ov-grid3">
       <div class="panel ov-panel"><h3>Order status</h3><div class="ov-donut-wrap"><div id="ovDonut"></div><div id="ovBars"></div></div></div>
@@ -597,7 +632,7 @@ header.top.hb .hb-greet{order:1}
       <label>Status
         <select id="fStatus">
           <option value="active">Active</option><option value="all">All</option>
-          <option value="待派车">Pending</option><option value="已派车">Assigned</option><option value="已送达">Delivered</option><option value="void">Void</option>
+          <option value="待派车">Pending</option><option value="已派车">Assigned</option><option value="送货中">In Transit</option><option value="已送达">Delivered</option><option value="delayed">Delayed</option><option value="issue">Has issue</option><option value="void">Void</option>
         </select>
       </label>
       <label>Loading date<input type="date" id="fDate"></label>
@@ -615,7 +650,7 @@ header.top.hb .hb-greet{order:1}
       <label>Status
         <select id="dStatus">
           <option value="active">Active</option><option value="all">All</option>
-          <option value="待派车">Pending</option><option value="已派车">Assigned</option><option value="已送达">Delivered</option><option value="void">Void</option>
+          <option value="待派车">Pending</option><option value="已派车">Assigned</option><option value="送货中">In Transit</option><option value="已送达">Delivered</option><option value="delayed">Delayed</option><option value="issue">Has issue</option><option value="void">Void</option>
         </select>
       </label>
       <label>Loading date<input type="date" id="dDate"></label>
@@ -636,7 +671,7 @@ header.top.hb .hb-greet{order:1}
       <label>Status
         <select id="mStatus">
           <option value="active">Active</option><option value="all">All</option>
-          <option value="待派车">Pending</option><option value="已派车">Assigned</option><option value="已送达">Delivered</option><option value="void">Void</option>
+          <option value="待派车">Pending</option><option value="已派车">Assigned</option><option value="送货中">In Transit</option><option value="已送达">Delivered</option><option value="delayed">Delayed</option><option value="issue">Has issue</option><option value="void">Void</option>
         </select>
       </label>
       <label>Department<select id="mDept"><option value="">All departments</option><option>Jolin (PM1+PM2)</option><option>Suting (PM2)</option><option>CM1</option><option>Logistics</option></select></label>
@@ -776,9 +811,9 @@ header.top.hb .hb-greet{order:1}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
-  var STEN={"待派车":"Pending","已派车":"Assigned","已装货":"Loaded","送货中":"In transit","已送达":"Delivered","已取消":"Cancelled"};
+  var STEN={"待派车":"Pending","已派车":"Assigned","已装货":"Loaded","送货中":"In Transit","已送达":"Delivered","已取消":"Cancelled"};
   function stl(x){return STEN[x]||x}
-  var STATUSES=["待派车","已派车","已送达"];
+  var STATUSES=["待派车","已派车","送货中","已送达"];
   var SCLASS={"待派车":"s-new","已派车":"s-assigned","已装货":"s-loaded","送货中":"s-way","已送达":"s-done","已取消":"s-cancel"};
   var PRODUCTS=["Paper Roll","Pallet","Paper Roll & Pallet"];
   var DEPTS=["Jolin (PM1+PM2)","Suting (PM2)","CM1","Logistics"];
@@ -825,7 +860,11 @@ header.top.hb .hb-greet{order:1}
     var run=function(){var p=(c.get||c.list).call(c);Promise.resolve(p).then(function(s){cb(norm(s))},showErr)};
     run();return setInterval(run,5000)}
   function setDoc(path,data){return Promise.resolve(S.db.doc(path).set(data))}
-  function updDoc(path,data){return Promise.resolve(S.db.doc(path).update(data))}
+  var TKEY={"已派车":"tAssigned","送货中":"tTransit","已送达":"tDelivered"};
+  function updDoc(path,data){if(data&&data.status&&path.indexOf("orders/")===0){var k=TKEY[data.status],oo=S.orders.filter(function(x){return "orders/"+x.id===path})[0];if(k&&data[k]==null&&(!oo||oo.status!==data.status))data[k]=Date.now()}return Promise.resolve(S.db.doc(path).update(data))}
+  function dueOf(o){var d=stopsOf(o).map(function(x){return x.unloadDate}).filter(Boolean).sort();return d.length?d[d.length-1]:(o.loadDate||"")}
+  function isDelayed(o){var s=o.status||"待派车",due=dueOf(o);return !o.voided&&!isRet(o)&&s!=="已送达"&&s!=="已取消"&&!!due&&due<today()}
+  function flagTags(o){return (o.issue&&!o.voided?' <span class="pill s-issue" title="'+esc(o.issue)+'">⚠ Issue</span>':'')+(isDelayed(o)?' <span class="pill s-late">Delayed</span>':'')}
   function delDoc(path){return Promise.resolve(S.db.doc(path).delete())}
 
   /* ---- helpers ---- */
@@ -989,7 +1028,7 @@ header.top.hb .hb-greet{order:1}
       h+='<tr class="dt-r'+(vd?' dt-void':'')+(k>0?' xl-sub':'')+'" data-row="'+id+'">';
       if(k===0)h+=moveCell(id,n,vd,S.sel[o.id],(vd?'':'<button type="button" class="btn small" data-act="addret" data-id="'+id+'" title="Add a return trip for the same truck">+ Return</button>')+'<button type="button" class="btn small dt-more" data-dt="'+esc(tkey)+'" title="Edit customer, address, drop-offs">'+(open?'▴ Close':'▾ Edit')+'</button>');
       if(k===0){var rs0=n>1?' rowspan="'+n+'"':'';h+='<td class="xl-dn"'+rs0+'>'+xin(id,n>1?"dnAll":"stop.0.dn",x.dn,dis,' placeholder="TBA"')+'</td><td class="xl-c"'+rs0+'>30</td>'}
-      h+='<td class="xl-cust"><b>'+(n>1?'('+(k+1)+'/'+n+') ':'')+esc(x.customer||"—")+'</b>'+(k===0?'<div class="hint">'+id+(o.dept?' · '+esc(o.dept):'')+(needResend(o)?' · <span style="color:var(--bad)">changed – resend</span>':'')+'</div>':'')+'</td>';
+      h+='<td class="xl-cust"><b>'+(n>1?'('+(k+1)+'/'+n+') ':'')+esc(x.customer||"—")+'</b>'+(k===0?'<div class="hint">'+id+(o.dept?' · '+esc(o.dept):'')+(needResend(o)?' · <span style="color:var(--bad)">changed – resend</span>':'')+(o.tAccepted?' · <span class="acc">✓ accepted</span>':'')+'</div>'+flagTags(o):'')+'</td>';
       h+='<td class="xl-addr">'+esc(String(x.address||"").replace(/\s*\n\s*/g," "))+'</td>';
       h+='<td>'+xin(id,"stop."+k+".unloadDate",x.unloadDate,dis,' type="date"')+'</td>';
       if(k===0){var rs=n>1?' rowspan="'+n+'"':'';
@@ -1059,11 +1098,14 @@ header.top.hb .hb-greet{order:1}
       if(dp&&o.dept!==dp)return false;
       var s=o.status||"待派车",vd=!!o.voided;
       if(st==="void"){if(!vd)return false}
+      else if(st==="delayed"){if(!isDelayed(o))return false}
+      else if(st==="issue"){if(vd||!o.issue)return false}
       else if(vd){if(st!=="all")return false}
       else{
         if(st==="active"&&(s==="已送达"||s==="已取消"))return false;
         if(st!=="active"&&st!=="all"&&s!==st)return false}
       if(dt&&o.loadDate!==dt)return false;
+      if(ids[0]==="fStatus"&&S.oRange&&!dt&&!((o.loadDate||"")>=S.oRange[0]&&(o.loadDate||"")<=S.oRange[1]))return false;
       if(q&&[o.id,o.truck,o.transporter].concat(stopsOf(o).map(function(x){return [x.customer,x.address,x.dn].join(" ")})).join(" ").toLowerCase().indexOf(q)<0)return false;
       return true}))}
   function fld(o,key,label,ed,cfg){
@@ -1110,15 +1152,15 @@ header.top.hb .hb-greet{order:1}
       var open=!!S.open["o:"+o.id]||S.editId===o.id;
       var dns=stops.map(function(x){return x.dn||""}).filter(Boolean);
       var stTxt=vd?"Void":stl(st),stCls=vd?"s-cancel":(SCLASS[st]||"");
-      var barCls=vd?"bar-void":({"待派车":"bar-new","已派车":"bar-asg","已送达":"bar-done"}[st]||"");
+      var barCls=vd?"bar-void":({"待派车":"bar-new","已派车":"bar-asg","送货中":"bar-way","已送达":"bar-done"}[st]||"");
       var tba='<span class="rv-tba">TBA</span>';
       h+='<tr class="dt-r ot-r '+barCls+(vd?' dt-void':'')+'" data-otog="'+id+'">';
       h+='<td class="ot-ck">'+(canDel(o)?'<input type="checkbox" class="osel" data-osel="'+id+'"'+(S.osel[o.id]?' checked':'')+' aria-label="Select order">':'')+'</td>';
       h+='<td class="ot-dn">'+(dns.length?esc(dns.join(" & ")):tba)+'</td>';
       h+='<td class="dt-cust"><b>'+esc(stops.map(function(x){return x.customer}).filter(Boolean).join(" + "))+'</b>'+(n>1?' <span class="pill s-assigned">'+n+' stops</span>':'')+'<div class="hint">'+id+(o.dept?' · '+esc(o.dept):'')+'</div></td>';
       h+='<td>'+esc(rvDay(o.loadDate))+'</td><td>'+esc(o.product||"—")+'</td>';
-      h+='<td><span class="pill '+stCls+'">'+esc(stTxt)+'</span></td>';
-      h+='<td>'+(o.transporter?esc(o.transporter):'—')+'</td><td>'+(o.truck?esc(o.truck):(o.transporter?tba:'—'))+'</td>';
+      h+='<td><span class="pill '+stCls+'">'+esc(stTxt)+'</span>'+flagTags(o)+'</td>';
+      h+='<td>'+(o.transporter?esc(o.transporter)+(o.tAccepted?' <span class="acc" title="Accepted by transporter">✓</span>':''):'—')+'</td><td>'+(o.truck?esc(o.truck):(o.transporter?tba:'—'))+'</td>';
       h+='<td><button type="button" class="btn small dt-more" data-otog="'+id+'" aria-label="Show details">'+(open?'▴':'▾')+'</button></td></tr>';
       if(open)h+='<tr class="dt-x"><td colspan="9">'+rowHtml(o,false)+'</td></tr>'});
     return h+'</tbody></table></div>'}
@@ -1136,7 +1178,8 @@ header.top.hb .hb-greet{order:1}
     var wait=inDay.filter(function(o){return !o.voided&&(o.status||"待派车")==="待派车"}).length,fs=$("fStatus").value;
     function ch(lbl,act,on){return '<button type="button" class="oc-chip'+(on?' on':'')+'" data-oq="'+act+'">'+lbl+'</button>'}
     box.innerHTML='<div class="oq-row">'+ch("Today ("+c.t+")","d:"+t,cur===t)+ch("Tomorrow ("+c.tm+")","d:"+tm,cur===tm)+ch("All ("+c.all+")","d:",!cur)+'</div>'
-      +'<div class="oq-row">'+ch("All status","s:active",fs==="active")+ch("Waiting for truck ("+wait+")","s:待派车",fs==="待派车")+ch("Assigned","s:已派车",fs==="已派车")+'</div>'
+      +'<div class="oq-row">'+ch("All status","s:active",fs==="active")+ch("Waiting for truck ("+wait+")","s:待派车",fs==="待派车")+ch("Assigned","s:已派车",fs==="已派车")+ch("In Transit","s:送货中",fs==="送货中")+(function(){var nd=base.filter(isDelayed).length;return nd?ch("Delayed ("+nd+")","s:delayed",fs==="delayed"):""})()+'</div>'
+      +(S.oRange&&!cur?'<div class="oq-row"><span class="pill s-assigned">Dates '+esc(rvDay(S.oRange[0]))+' – '+esc(rvDay(S.oRange[1]))+'</span><button type="button" class="oc-chip" data-oq="r:">✕ Clear dates</button></div>':'')
       +(function(){var n=oselIds().length;return n?'<div class="oq-row"><button type="button" class="btn small danger" id="oselDel">'+(S.oselArm?'Sure? Delete '+n+' order(s) – tap again':'🗑 Delete '+n+' selected')+'</button><button type="button" class="btn small" id="oselClr">Clear</button></div>':''})()}
   function rvDay(s){if(!s)return "No date";var p=String(s).split("-");if(p.length!==3)return String(s);var d=new Date(+p[0],+p[1]-1,+p[2]);return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+" "+(+p[2])+"/"+(+p[1])}
   function routeView(o,stops,n,id,vd,isAdm,mayVoid,canE,disp,st){
@@ -1161,18 +1204,43 @@ header.top.hb .hb-greet{order:1}
         +'<span class="rv-ti"><span class="rv-tl">Truck no.</span> '+(o.truck?'<b>'+esc(o.truck)+'</b>':tbaS)+'</span>'
         +'<span class="rv-ti"><span class="rv-tl">Driver</span> '+(o.driver?'<b>'+esc(o.driver)+'</b>':tbaS)+(o.driverPhone?' · <a href="tel:'+esc(String(o.driverPhone).replace(/[^\d+]/g,""))+'">'+esc(o.driverPhone)+'</a>':'')+'</span></div>';
     }else h+='<div class="rv-truck">🚚 No truck yet — '+(vd?'order is void':'waiting for dispatcher')+'</div>';
+    h+=issueBox(o,isAdm)+(vd?'':timelineHtml(o))+histHtml(o);
     if(!disp&&!isAdm&&mine(o)&&!canE&&!vd)h+='<div class="hint" style="margin-top:8px">Already dispatched – to change or cancel, contact the dispatcher.</div>';
     h+='<div class="rv-btns">';
+    if(isAdm||mine(o))h+='<button class="btn small" data-act="hist" data-id="'+id+'">'+(S.hist&&S.hist[o.id]?'Hide history':'History')+'</button>';
+    if(isAdm&&!vd&&!o.issue)h+='<button class="btn small" data-act="issue" data-id="'+id+'">⚠ Report issue</button>';
     if(isAdm||mine(o))h+='<button class="btn small" data-act="copy" data-id="'+id+'">Copy</button>';
     if(vd){if(mayVoid)h+='<button class="btn small" data-act="unvoid" data-id="'+id+'">Restore</button>'}
     else if(mayVoid)h+='<button class="btn small danger" data-act="void" data-id="'+id+'">'+(S.delArm==="void:"+o.id?"Sure? Tap again to void":"Void")+'</button>';
     if(!disp&&canE)h+='<button class="btn small primary" data-act="edit" data-id="'+id+'">Edit</button>';
     h+='</div></div>';
     return h}
+  function fmtTs(t){if(!t)return "";var d=new Date(typeof t==="number"?t:Date.parse(t));if(isNaN(d))return "";return d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+  function myName(){var e=S.myEmail||"";return e?e.split("@")[0]:"Dispatcher"}
+  function issueBox(o,isAdm){if(!o.issue)return "";return '<div class="rv-issue">⚠ <b>Issue:</b> '+esc(o.issue)+' <span class="hint">'+esc(o.issueBy||"")+(o.tIssue?' · '+esc(fmtTs(o.tIssue)):'')+'</span>'+(isAdm?'<button class="btn small" data-act="issueclr" data-id="'+esc(o.id)+'">Mark solved</button>':'')+'</div>'}
+  function timelineHtml(o){
+    var s=o.status||"待派车",rk={"待派车":0,"已派车":1,"已装货":1,"送货中":2,"已送达":3}[s]||0;
+    var L=[["Order created",o.createdAt,true],["Transporter assigned",o.tAssigned,rk>=1],["Accepted",o.tAccepted,!!o.tAccepted||rk>=2],["In Transit",o.tTransit,!!o.tTransit||rk===2],["Delivered",o.tDelivered,rk===3]];
+    var last=0;L.forEach(function(x,i){if(x[2])last=i});
+    return '<div class="tl">'+L.map(function(x,i){var cls=x[2]?(i===last?'done cur':'done'):'todo';
+      var sub=x[1]?fmtTs(x[1])+(i===4&&o.autoDelivered?' · auto':''):(x[2]?'—':(i===last+1?'Next':''));
+      return '<div class="tl-s '+cls+'"><span class="tl-d"></span><b>'+x[0]+'</b><span>'+esc(sub)+'</span></div>'}).join("")+'</div>'}
+  var HFL={status:"Status",transporter:"Transporter",truck:"Truck no.",driver:"Driver",driverPhone:"Driver phone",loadDate:"Loading date",loadTime:"Loading time",unloadDate:"Unloading date",customer:"Customer",address:"Address",contact:"Contact",phone:"Phone",dn:"DN",product:"Product",remark:"Remark",pickup:"Pickup",stops:"Drop-offs",voided:"Void",issue:"Issue",dept:"Department",sentAt:"Sent to transporter",sentTo:"Sent to",mapLink:"Map"};
+  function hv(k,v){if(v==null||v==="")return "—";if(k==="status")return stl(v);if(k==="sentAt")return fmtTs(v);if(typeof v==="boolean")return v?"Yes":"No";if(typeof v==="object")return "(changed)";v=String(v);return v.length>60?v.slice(0,57)+"…":v}
+  function histHtml(o){var x=S.hist&&S.hist[o.id];if(!x)return "";
+    if(x==="loading")return '<div class="hist"><span class="hint">Loading history…</span></div>';
+    if(x.err)return '<div class="hist"><span class="hint">'+esc(x.err)+'</span></div>';
+    if(!x.length)return '<div class="hist"><span class="hint">No changes recorded yet (recording started on 17 Dec 2026).</span></div>';
+    return '<div class="hist"><b>History</b>'+x.map(function(r){var parts=[];
+      if(r.action==="created")parts.push("Created the order");else if(r.action==="deleted")parts.push("Deleted the order");
+      var ch=r.changes||{};if(ch.tAccepted&&ch.tAccepted[1])parts.push("Accepted the order");
+      Object.keys(ch).forEach(function(k){if(!HFL[k])return;if(k==="issue"){parts.push(ch[k][1]?"Reported issue: "+hv(k,ch[k][1]):"Marked issue solved");return}parts.push(HFL[k]+": "+hv(k,ch[k][0])+" → "+hv(k,ch[k][1]))});
+      if(!parts.length)return "";
+      return '<div class="hist-r"><span class="hint">'+esc(fmtTs(r.at))+'</span><b>'+esc(r.by||"Unknown")+'</b> – '+parts.map(esc).join("; ")+'</div>'}).join("")+'</div>'}
   function rowHtml(o,disp){
     var vd=!!o.voided,isAdm=S.isAdmin,canE=!vd&&(isAdm||(mine(o)&&undispatched(o))),st=o.status||"待派车";
     var stTxt=vd?"Void":stl(st),stCls=vd?"s-cancel":(SCLASS[st]||"");
-    var barCls=vd?"bar-void":({"待派车":"bar-new","已派车":"bar-asg","已送达":"bar-done"}[st]||"");
+    var barCls=vd?"bar-void":({"待派车":"bar-new","已派车":"bar-asg","送货中":"bar-way","已送达":"bar-done"}[st]||"");
     var mayVoid=isAdm||(mine(o)&&undispatched(o));
     var editing=disp?(isAdm&&!vd):(S.editId===o.id&&canE),dEd=disp&&isAdm&&!vd,cEd=editing,id=esc(o.id);
     var stops=stopsOf(o),n=stops.length;
@@ -1232,8 +1300,9 @@ header.top.hb .hb-greet{order:1}
     setTimeout(function(){[].forEach.call(l2.querySelectorAll("textarea.xl-ta"),function(t){if(!t.value&&t.placeholder)t.rows=2;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"})},0);
     var pv={};PRODUCTS.concat(S.orders.map(function(o){return o.product})).forEach(function(x){x=String(x||"").trim();if(x)pv[x]=1});var dp=$("dlProd");if(dp)dp.innerHTML=Object.keys(pv).sort().map(function(x){return '<option value="'+esc(x)+'"></option>'}).join("");
     l2.innerHTML=(S.isAdmin?'<div class="xl-bar"><button type="button" class="btn small primary" data-act="addsp">+ Other trip</button><span class="hint">Return goods, customer → customer, other pickups. Only dispatchers see these.</span></div>':'')+dispTableHtml(f2);var xa=$("xlAll");if(xa){var ps=l2.querySelectorAll("input.pick");xa.checked=ps.length>0&&[].every.call(ps,function(c){return c.checked})}}
-  $("oQuick").addEventListener("click",function(e){var b=e.target.closest("[data-oq]");if(!b)return;var a=b.dataset.oq;if(a.charAt(0)==="d")$("fDate").value=a.slice(2);else $("fStatus").value=a.slice(2);renderOrders(true)});
-  ["fStatus","fDate","fQ","fDept","fAll","dStatus","dDate","dQ","dDept"].forEach(function(id){$(id).addEventListener("input",function(){renderOrders(true)})});
+  $("oQuick").addEventListener("click",function(e){var b=e.target.closest("[data-oq]");if(!b)return;var a=b.dataset.oq;if(a.charAt(0)==="r"){S.oRange=null}else if(a.charAt(0)==="d"){$("fDate").value=a.slice(2);S.oRange=null}else $("fStatus").value=a.slice(2);renderOrders(true)});
+  
+  ["fStatus","fDate","fQ","fDept","fAll","dStatus","dDate","dQ","dDept"].forEach(function(id){$(id).addEventListener("input",function(){if(id==="fDate")S.oRange=null;renderOrders(true)})});
   function onFocusOut(){setTimeout(function(){var a=document.activeElement;if(S.dirty&&!($("orderList").contains(a)||$("dispList").contains(a)))renderOrders(true)},200)}
   $("orderList").addEventListener("focusout",onFocusOut);$("dispList").addEventListener("focusout",onFocusOut);
 
@@ -1346,6 +1415,12 @@ header.top.hb .hb-greet{order:1}
     if(tg&&!e.target.closest('button,a,input,select,textarea')){var tid=tg.dataset.tog;if(tid.charAt(0)==="o"&&S.editId===tid.slice(2))return;S.open[tid]=!S.open[tid];renderOrders(true);return}
     var b=e.target.closest('button[data-act]');if(!b)return;
     var id=b.dataset.id,act=b.dataset.act;
+    if(act==="issue"){var tx=window.prompt("Describe the issue (e.g. truck breakdown, customer closed, short shipment):","");if(tx&&tx.trim())updDoc("orders/"+id,{issue:tx.trim().slice(0,300),tIssue:Date.now(),issueBy:myName()}).then(function(){toast("Issue reported")}).catch(showErr);return}
+    if(act==="issueclr"){updDoc("orders/"+id,{issue:"",tIssue:null,issueBy:null}).then(function(){toast("Issue marked solved")}).catch(showErr);return}
+    if(act==="hist"){S.hist=S.hist||{};if(S.hist[id]){delete S.hist[id];renderOrders(true);return}
+      if(!S.db||typeof S.db.rpc!=="function"){S.hist[id]={err:"History works on the live website only."};renderOrders(true);return}
+      S.hist[id]="loading";renderOrders(true);
+      Promise.resolve(S.db.rpc("order_history",{p_id:id})).then(function(l){S.hist[id]=l||[];renderOrders(true)}).catch(function(e){var m=(e&&e.message)||String(e);S.hist[id]={err:/order_history|function/i.test(m)?"History is not switched on yet.":m};renderOrders(true)});return}
     if(act==="addret"){
       if(!S.isAdmin){toast("Only the dispatcher can add a return trip");return}
       var po=S.orders.filter(function(x){return x.id===id})[0];if(!po)return;
@@ -1845,7 +1920,7 @@ header.top.hb .hb-greet{order:1}
     if(!S.realAdmin)return;
     var t=today(),n=0;
     S.orders.forEach(function(o){
-      if(o.status==="已装货"||o.status==="送货中")updDoc("orders/"+o.id,{status:"已派车"}).catch(function(){});
+      if(o.status==="已装货")updDoc("orders/"+o.id,{status:"已派车"}).catch(function(){});
       if(!o.voided&&o.transporter&&(o.status||"待派车")==="待派车"&&!S.autoAsg[o.id]){S.autoAsg[o.id]=1;updDoc("orders/"+o.id,{status:"已派车"}).catch(function(){delete S.autoAsg[o.id]})}
       var st=o.status||"待派车";
       if(o.voided||st==="已送达"||st==="已取消"||!o.transporter||!o.loadDate||o.loadDate>=t||S.autoDone[o.id])return;
@@ -1894,6 +1969,8 @@ header.top.hb .hb-greet{order:1}
     function ok(o,useDept){
       var x=o.status||"待派车",vd=!!o.voided;
       if(st==="void"){if(!vd)return false}
+      else if(st==="delayed"){if(!isDelayed(o))return false}
+      else if(st==="issue"){if(vd||!o.issue)return false}
       else if(vd){if(st!=="all")return false}
       else{
         if(st==="active"&&(x==="已送达"||x==="已取消"))return false;
@@ -1914,6 +1991,8 @@ header.top.hb .hb-greet{order:1}
       if(isRet(o))return false;if(!S.isAdmin&&!mine(o))return false;
       var x=o.status||"待派车",vd=!!o.voided;
       if(st==="void"){if(!vd)return false}
+      else if(st==="delayed"){if(!isDelayed(o))return false}
+      else if(st==="issue"){if(vd||!o.issue)return false}
       else if(vd){if(st!=="all")return false}
       else{
         if(st==="active"&&(x==="已送达"||x==="已取消"))return false;
@@ -2207,53 +2286,71 @@ header.top.hb .hb-greet{order:1}
 
   /* ---- tabs ---- */
   S.ovP=S.ovP||"month";
-  function ovRange(){var t=today(),d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0");
-    if(S.ovP==="today")return [t,t];if(S.ovP==="tomorrow"){var tm=addDays(t,1);return [tm,tm]}
+  function stK(o){var s=o.status||"待派车";return s==="已装货"?"已派车":s}
+  function ovRange(){var t=today(),d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),ms=y+"-"+m+"-01";
+    if(S.ovP==="today")return [t,t];if(S.ovP==="yesterday"){var ye=addDays(t,-1);return [ye,ye]}if(S.ovP==="tomorrow"){var tm=addDays(t,1);return [tm,tm]}
     if(S.ovP==="week"){var wd=(d.getDay()+6)%7,s=addDays(t,-wd);return [s,addDays(s,6)]}
-    if(S.ovP==="month")return [y+"-"+m+"-01",y+"-"+m+"-31"];return ["","9999"]}
+    if(S.ovP==="month")return [ms,y+"-"+m+"-31"];
+    if(S.ovP==="custom"){var a=S.ovFrom||ms,b=S.ovTo||t;return a<=b?[a,b]:[b,a]}
+    return ["","9999"]}
+  function ovBase(){return S.orders.filter(function(o){return !isRet(o)&&!o.voided&&(S.isAdmin||mine(o))})}
   function renderHome(){
     if(!$("ovTot"))return;var r=ovRange();
-    var P=[["today","Today"],["tomorrow","Tomorrow"],["week","This week"],["month","This month"],["all","All"]];
-    $("ovPeriod").innerHTML=P.map(function(p){return '<button type="button" class="oc-chip'+(S.ovP===p[0]?' on':'')+'" data-ovp="'+p[0]+'">'+p[1]+'</button>'}).join("");
-    var l=S.orders.filter(function(o){if(isRet(o)||o.voided)return false;if(!S.isAdmin&&!mine(o))return false;var d=o.loadDate||"";return d>=r[0]&&d<=r[1]});
-    var c={p:0,a:0,d:0};l.forEach(function(o){var s=o.status||"待派车";if(s==="已送达")c.d++;else if(s==="待派车")c.p++;else c.a++});
-    var n=l.length;$("ovTot").textContent=n;$("ovAsg").textContent=c.a;$("ovDel").textContent=c.d;$("ovPen").textContent=c.p;
+    var P=[["today","Today"],["yesterday","Yesterday"],["tomorrow","Tomorrow"],["week","This week"],["month","This month"],["custom","Custom"],["all","All"]];
+    var pv=$("ovPeriod"),ae=document.activeElement;
+    if(!(ae&&pv.contains(ae)&&ae.tagName==="INPUT"))pv.innerHTML=P.map(function(p){return '<button type="button" class="oc-chip'+(S.ovP===p[0]?' on':'')+'" data-ovp="'+p[0]+'">'+p[1]+'</button>'}).join("")
+      +(S.ovP==="custom"?'<span class="ov-cust"><input type="date" id="ovFrom" value="'+esc(r[0])+'" aria-label="From date"> – <input type="date" id="ovTo" value="'+esc(r[1])+'" aria-label="To date"></span>':'');
+    var base=ovBase(),l=base.filter(function(o){var d=o.loadDate||"";return d>=r[0]&&d<=r[1]});
+    var c={p:0,a:0,w:0,d:0,late:0};l.forEach(function(o){var s=stK(o);if(s==="已送达")c.d++;else if(s==="待派车")c.p++;else if(s==="送货中")c.w++;else c.a++;if(isDelayed(o))c.late++});
+    var n=l.length;$("ovTot").textContent=n;$("ovPen").textContent=c.p;$("ovAsg").textContent=c.a;$("ovWay").textContent=c.w;$("ovDel").textContent=c.d;$("ovLate").textContent=c.late;
     function bar(lbl,v,cls){var pc=n?Math.round(v*100/n):0;return '<div class="ov-bar"><div class="ov-bl"><span>'+lbl+'</span><b>'+v+' · '+pc+'%</b></div><div class="ov-track"><div class="ov-fill '+cls+'" style="width:'+pc+'%"></div></div></div>'}
-    $("ovBars").innerHTML=n?bar("Delivered",c.d,"f-del")+bar("Assigned",c.a,"f-asg")+bar("Pending",c.p,"f-pen"):'<div class="hint">No orders in this period.</div>';
+    $("ovBars").innerHTML=n?bar("Delivered",c.d,"f-del")+bar("In Transit",c.w,"f-way")+bar("Assigned",c.a,"f-asg")+bar("Pending",c.p,"f-pen"):'<div class="hint">No orders in this period.</div>';
     var tr={};l.forEach(function(o){var k=o.transporter||"Not assigned yet";tr[k]=(tr[k]||0)+1});
     var ks=Object.keys(tr).sort(function(a,b){return tr[b]-tr[a]}),mx=ks.length?tr[ks[0]]:1;
-    renderHomeExtra(l);$("ovTrans").innerHTML=ks.length?ks.slice(0,8).map(function(k){return '<div class="ov-bar"><div class="ov-bl"><span>'+esc(k)+'</span><b>'+tr[k]+'</b></div><div class="ov-track"><div class="ov-fill '+(k==="Not assigned yet"?'f-pen':'f-nav')+'" style="width:'+Math.round(tr[k]*100/mx)+'%"></div></div></div>'}).join(""):'<div class="hint">No orders in this period.</div>'}
+    $("ovTrans").innerHTML=ks.length?ks.slice(0,8).map(function(k){return '<div class="ov-bar"><div class="ov-bl"><span>'+esc(k)+'</span><b>'+tr[k]+'</b></div><div class="ov-track"><div class="ov-fill '+(k==="Not assigned yet"?'f-pen':'f-nav')+'" style="width:'+Math.round(tr[k]*100/mx)+'%"></div></div></div>'}).join(""):'<div class="hint">No orders in this period.</div>';
+    var t=today(),td=base.filter(function(o){return o.loadDate===t});
+    var T=[["Waiting for truck",td.filter(function(o){return stK(o)==="待派车"}).length,"待派车","today","q-pen"],
+      ["Assigned",td.filter(function(o){return stK(o)==="已派车"}).length,"已派车","today","q-asg"],
+      ["In Transit (all dates)",base.filter(function(o){return stK(o)==="送货中"}).length,"送货中","any","q-way"],
+      ["Delivered",td.filter(function(o){return stK(o)==="已送达"}).length,"已送达","today","q-del"],
+      ["With issues",base.filter(function(o){return !!o.issue}).length,"issue","any","q-bad"],
+      ["Delayed",base.filter(isDelayed).length,"delayed","any","q-late"]];
+    $("ovTodayD").textContent="("+rvDay(t)+")";
+    $("ovToday").innerHTML=T.map(function(x){return '<div class="ov-tq ov-go '+x[4]+(x[1]?'':' zero')+'" data-ovs="'+x[2]+'" data-ovm="'+x[3]+'" role="button" tabindex="0"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
+    renderHomeExtra(l)}
   function ovSpark(vals,color){var w=120,h2=34,mx=Math.max.apply(null,vals.concat([1])),st=w/(vals.length-1||1);
     var pts=vals.map(function(v,i){return (i*st).toFixed(1)+","+(h2-3-(v/mx)*(h2-8)).toFixed(1)}).join(" ");
     return '<svg viewBox="0 0 '+w+' '+h2+'" width="100%" height="'+h2+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
   function ovDays(n){var t=today(),a=[];for(var i=n-1;i>=0;i--)a.push(addDays(t,-i));return a}
   function renderHomeExtra(l){
-    var base=S.orders.filter(function(o){return !isRet(o)&&!o.voided&&(S.isAdmin||mine(o))}),days=ovDays(14);
+    var base=ovBase(),days=ovDays(14);
     function per(fn){return days.map(function(d){return base.filter(function(o){return o.loadDate===d&&fn(o)}).length})}
-    var st=function(o){return o.status||"待派车"};
+    var st=stK;
     $("spTot").innerHTML=ovSpark(per(function(){return true}),"#1b365d");
-    $("spAsg").innerHTML=ovSpark(per(function(o){var s=st(o);return s!=="待派车"&&s!=="已送达"}),"#2f6fb5");
-    $("spDel").innerHTML=ovSpark(per(function(o){return st(o)==="已送达"}),"#1f8a5b");
     $("spPen").innerHTML=ovSpark(per(function(o){return st(o)==="待派车"}),"#e0a030");
-    var cols=[["Pending","待派车","c-pen"],["Assigned","已派车","c-asg"],["Delivered","已送达","c-del"]];
-    $("ovBoard").innerHTML=cols.map(function(c){var it=l.filter(function(o){var s=st(o);return c[1]==="已派车"?(s!=="待派车"&&s!=="已送达"):s===c[1]});
+    $("spAsg").innerHTML=ovSpark(per(function(o){return st(o)==="已派车"}),"#2f6fb5");
+    $("spWay").innerHTML=ovSpark(per(function(o){return st(o)==="送货中"}),"#7b5cd6");
+    $("spDel").innerHTML=ovSpark(per(function(o){return st(o)==="已送达"}),"#1f8a5b");
+    var cols=[["Pending","待派车","c-pen"],["Assigned","已派车","c-asg"],["In Transit","送货中","c-way"],["Delivered","已送达","c-del"]];
+    $("ovBoard").innerHTML=cols.map(function(c){var it=l.filter(function(o){return st(o)===c[1]});
       it.sort(function(a,b){return String(a.loadDate||"").localeCompare(String(b.loadDate||""))});
-      return '<div class="ov-col"><div class="ov-colh ov-go '+c[2]+'" data-ovs="'+c[1]+'" title="Show these orders">'+c[0]+' <b>'+it.length+'</b></div>'+(it.slice(0,6).map(function(o){var ss=stopsOf(o);return '<div class="ov-item ov-go" data-ovid="'+esc(o.id)+'" role="button" tabindex="0" title="Open order"><b>'+esc(ss.map(function(x){return x.customer}).filter(Boolean).join(" + ")||"—")+'</b><span>'+esc(rvDay(o.loadDate))+' · '+esc(o.product||"")+'</span><span>'+esc(o.transporter||"No transporter")+(o.truck?' · '+esc(o.truck):'')+'</span></div>'}).join("")||'<div class="hint" style="padding:6px">None</div>')+(it.length>6?'<button type="button" class="ov-more ov-go" data-ovs="'+c[1]+'">+ '+(it.length-6)+' more – show all</button>':'')+'</div>'}).join("");
-    var n=l.length,c={p:0,a:0,d:0};l.forEach(function(o){var s=st(o);if(s==="已送达")c.d++;else if(s==="待派车")c.p++;else c.a++});
+      return '<div class="ov-col"><div class="ov-colh ov-go '+c[2]+'" data-ovs="'+c[1]+'" title="Show these orders">'+c[0]+' <b>'+it.length+'</b></div>'+(it.slice(0,6).map(function(o){var ss=stopsOf(o);return '<div class="ov-item ov-go" data-ovid="'+esc(o.id)+'" role="button" tabindex="0" title="Open order"><b>'+esc(ss.map(function(x){return x.customer}).filter(Boolean).join(" + ")||"—")+'</b><span>'+esc(rvDay(o.loadDate))+' · '+esc(o.product||"")+'</span><span>'+esc(o.transporter||"No transporter")+(o.truck?' · '+esc(o.truck):'')+(o.tAccepted&&c[1]==="已派车"?' · <span class="acc">✓</span>':'')+'</span>'+(o.issue||isDelayed(o)?'<span>'+flagTags(o)+'</span>':'')+'</div>'}).join("")||'<div class="hint" style="padding:6px">None</div>')+(it.length>6?'<button type="button" class="ov-more ov-go" data-ovs="'+c[1]+'">+ '+(it.length-6)+' more – show all</button>':'')+'</div>'}).join("");
+    var n=l.length,c={p:0,a:0,w:0,d:0};l.forEach(function(o){var s=st(o);if(s==="已送达")c.d++;else if(s==="待派车")c.p++;else if(s==="送货中")c.w++;else c.a++});
     var R=42,C=2*Math.PI*R,off=0,seg=function(v,col){if(!n||!v)return "";var len=C*v/n,s='<circle r="'+R+'" cx="55" cy="55" fill="none" stroke="'+col+'" stroke-width="16" stroke-dasharray="'+len.toFixed(1)+' '+(C-len).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'" transform="rotate(-90 55 55)"/>';off+=len;return s};
-    $("ovDonut").innerHTML='<svg viewBox="0 0 110 110" width="120" height="120" aria-label="Order status"><circle r="'+R+'" cx="55" cy="55" fill="none" stroke="#e7ebf1" stroke-width="16"/>'+seg(c.d,"#1f8a5b")+seg(c.a,"#2f6fb5")+seg(c.p,"#e0a030")+'<text x="55" y="52" text-anchor="middle" font-size="18" font-weight="700" fill="#16253d">'+n+'</text><text x="55" y="68" text-anchor="middle" font-size="9" fill="#5f6b7d">orders</text></svg>';
+    $("ovDonut").innerHTML='<svg viewBox="0 0 110 110" width="120" height="120" aria-label="Order status"><circle r="'+R+'" cx="55" cy="55" fill="none" stroke="#e7ebf1" stroke-width="16"/>'+seg(c.d,"#1f8a5b")+seg(c.w,"#7b5cd6")+seg(c.a,"#2f6fb5")+seg(c.p,"#e0a030")+'<text x="55" y="52" text-anchor="middle" font-size="18" font-weight="700" fill="#16253d">'+n+'</text><text x="55" y="68" text-anchor="middle" font-size="9" fill="#5f6b7d">orders</text></svg>';
     var dv=per(function(){return true}),mx=Math.max.apply(null,dv.concat([1])),W=300,H=120,stp=W/(dv.length-1);
     var pts=dv.map(function(v,i){return [i*stp,H-14-(v/mx)*(H-30)]});
     $("ovLine").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="140" aria-label="Orders per day"><polygon points="0,'+(H-14)+' '+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+' '+W+','+(H-14)+'" fill="#e3ebf6"/><polyline points="'+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+'" fill="none" stroke="#1b365d" stroke-width="2"/>'+pts.map(function(p,i){return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.5" fill="#1b365d"><title>'+days[i]+': '+dv[i]+'</title></circle>'}).join("")+'<text x="0" y="'+(H-2)+'" font-size="9" fill="#5f6b7d">'+days[0].slice(5)+'</text><text x="'+W+'" y="'+(H-2)+'" font-size="9" fill="#5f6b7d" text-anchor="end">'+days[days.length-1].slice(5)+'</text><text x="0" y="10" font-size="9" fill="#5f6b7d">max '+mx+'</text></svg>';
     var rec=base.slice().sort(function(a,b){return (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)}).slice(0,6);
     $("ovRecent").innerHTML=rec.length?rec.map(function(o){var s=st(o),cl=SCLASS[s]||"";return '<div class="ov-rec ov-go" data-ovid="'+esc(o.id)+'" role="button" tabindex="0"><span class="pill '+cl+'">'+esc(stl(s))+'</span><b>'+esc(stopsOf(o).map(function(x){return x.customer}).filter(Boolean).join(" + "))+'</b><span class="hint">'+esc(o.id)+' · load '+esc(rvDay(o.loadDate))+(o.transporter?' · '+esc(o.transporter):'')+'</span><span class="hint" style="margin-left:auto">'+esc(new Date(o.updatedAt||o.createdAt||Date.now()).toLocaleString())+'</span></div>'}).join(""):'<div class="hint">No activity yet.</div>'}
-  function ovGo(st,id){setTab("orders");$("fStatus").value=id?"all":st;$("fQ").value=id||"";$("fDept").value="";
-    $("fDate").value=(!id&&(S.ovP==="today"||S.ovP==="tomorrow"))?ovRange()[0]:"";
+  function ovGo(st,id,mode){setTab("orders");$("fStatus").value=id?"all":(st||"all");$("fQ").value=id||"";$("fDept").value="";$("fDate").value="";S.oRange=null;
+    if(!id){if(mode==="today")$("fDate").value=today();else if(mode!=="any"&&S.ovP!=="all"){var r=ovRange();if(r[0]===r[1])$("fDate").value=r[0];else S.oRange=r}}
     if(id)S.open["o:"+id]=true;renderOrders(true);
-    setTimeout(function(){var r=id&&document.querySelector('#orderList [data-otog="'+id+'"]');(r||$("orderList")).scrollIntoView({block:"start",behavior:"smooth"})},60)}
-  $("view-home").addEventListener("click",function(e){var g=e.target.closest(".ov-go");if(!g)return;if(g.dataset.ovid)ovGo("",g.dataset.ovid);else if(g.dataset.ovs)ovGo(g.dataset.ovs)});
+    setTimeout(function(){var rw=id&&document.querySelector('#orderList [data-otog="'+id+'"]');(rw||$("orderList")).scrollIntoView({block:"start",behavior:"smooth"})},60)}
+  $("view-home").addEventListener("click",function(e){var g=e.target.closest(".ov-go");if(!g)return;if(g.dataset.ovid)ovGo("",g.dataset.ovid);else if(g.dataset.ovs)ovGo(g.dataset.ovs,"",g.dataset.ovm)});
   $("view-home").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("ov-go"))e.target.click()});
   $("ovPeriod").addEventListener("click",function(e){var b=e.target.closest("[data-ovp]");if(!b)return;S.ovP=b.dataset.ovp;renderHome()});
+  $("ovPeriod").addEventListener("change",function(e){if(e.target.id==="ovFrom")S.ovFrom=e.target.value;else if(e.target.id==="ovTo")S.ovTo=e.target.value;else return;e.target.blur();renderHome()});
   function hbGreet(){var hr=new Date().getHours(),g=hr<12?"Good morning":(hr<18?"Good afternoon":"Good evening"),e=S.myEmail||"",nm=e?e.split("@")[0].split(/[._]/)[0]:"";
     if(nm)nm=nm.charAt(0).toUpperCase()+nm.slice(1);$("hbGreet").textContent=g+(nm?", "+nm:"")}
   function setTab(t){
