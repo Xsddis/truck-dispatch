@@ -326,7 +326,7 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
 .px textarea{width:100%;margin-top:8px;font-size:12px;min-height:90px}
 .px .mtbl{min-width:0!important}
 .ot td.ot-ck,.ot th.ot-ck{width:30px;text-align:center}
-.ot td.ot-ck input,.ot th.ot-ck input{width:16px;height:16px;cursor:pointer}
+.ot td.ot-ck input,.ot th.ot-ck input{width:16px!important;min-width:0!important;height:16px!important;padding:0!important;margin:0!important;cursor:pointer}
 .sa-list{display:flex;flex-direction:column;gap:6px}
 .sa-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .sa-row b{min-width:150px}
@@ -349,6 +349,43 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
 .sp-item .ret-box label.wide{flex:1 1 220px}
 .sp-st{min-width:110px}
 .dt input[type=time]{min-width:110px}
+header.top{padding:8px 0 4px!important;gap:6px 12px!important}
+header.top h1{font-size:18px}
+.sync{margin-left:auto}
+nav.tabs{margin-bottom:8px!important}
+nav.tabs button{padding:7px 12px!important}
+.filters{flex-wrap:nowrap!important;gap:8px!important;margin-bottom:8px!important;align-items:flex-end}
+.filters label{flex:1 1 0!important;min-width:0;font-size:11.5px}
+.filters input,.filters select{padding:5px 8px!important;height:32px;font-size:13px}
+.oq-row{margin-bottom:4px}
+@media (max-width:700px){
+  .filters{flex-wrap:wrap!important}
+  .filters label{flex:1 1 45%!important}
+  header.top h1{font-size:16px}
+  .wrap{padding:0}
+  table.ot,table.ot tbody{display:block;width:100%;min-width:0!important}
+  table.ot thead{display:none}
+  table.ot tr.ot-r{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:"cust more" "dn st" "ld pr" "tr tk";gap:2px 8px;padding:10px 8px 10px 38px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface)}
+  table.ot tr.ot-r td{display:block;border:0!important;padding:0!important;font-size:13px}
+  table.ot tr.ot-r td:nth-child(1){position:absolute!important;left:12px;top:12px;width:18px!important;min-width:0!important;max-width:18px!important;text-align:left!important;box-shadow:none!important}
+  table.ot tr.ot-r td:nth-child(1) input{margin:2px 0 0!important;position:static!important}
+  table.ot tr.ot-r td.dt-cust{min-width:0!important;max-width:none!important;white-space:normal!important}
+  table.ot tr.ot-r td:nth-child(2){grid-area:dn;font-size:12px}
+  table.ot tr.ot-r td:nth-child(2)::before{content:"DN ";color:var(--muted)}
+  table.ot tr.ot-r td:nth-child(3){grid-area:cust}
+  table.ot tr.ot-r td:nth-child(4){grid-area:ld}
+  table.ot tr.ot-r td:nth-child(4)::before{content:"Load ";color:var(--muted)}
+  table.ot tr.ot-r td:nth-child(5){grid-area:pr;text-align:right}
+  table.ot tr.ot-r td:nth-child(6){grid-area:st;text-align:right}
+  table.ot tr.ot-r td:nth-child(7){grid-area:tr}
+  table.ot tr.ot-r td:nth-child(7)::before{content:"Transporter ";color:var(--muted)}
+  table.ot tr.ot-r td:nth-child(8){grid-area:tk;text-align:right}
+  table.ot tr.ot-r td:nth-child(8)::before{content:"Truck ";color:var(--muted)}
+  table.ot tr.ot-r td:nth-child(9){grid-area:more;align-self:start}
+  table.ot tr.dt-x{display:block}
+  table.ot tr.dt-x td{display:block;padding:0!important}
+  .ot-wrap{border:0!important;background:none!important;overflow:visible!important}
+}
 </style>
 </head>
 <body>
@@ -357,7 +394,8 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
     <h1>Truck Dispatch</h1>
     <span class="role" id="roleChip">Loading</span>
     <span class="sync" id="syncChip"></span>
-    <button class="btn small" id="signOut" type="button" hidden style="margin-left:auto">Sign out</button>
+    <button class="btn small" id="helpBtn" type="button" title="How to use">? Help</button>
+    <button class="btn small" id="signOut" type="button" hidden>Sign out</button>
   </header>
   <div id="errBox" hidden class="err"></div>
   <div class="donebox" id="tipBox" hidden style="border-color:var(--info)"></div>
@@ -1714,11 +1752,12 @@ table.wh{font-size:9.5px!important}table.wh th{font-size:9px!important;padding:5
   function showTip(){
     var role=S.realAdmin?"dispatcher":"sales",key="truckTip_"+role,seen=false;
     try{seen=!!localStorage.getItem(key)}catch(e){}
-    if(seen||S.tipShown)return;S.tipShown=true;
+    if(!S.tipForce)return;S.tipForce=false;
     var L=role==="dispatcher"?["New orders appear in Dispatch. Type a transporter on the row to assign, or tick several rows and assign them together.","Open an order for truck no., driver and DN. Tomorrow's loading is shown by default; use \"Show all dates\" to see the rest.","Send to Transporter → Generate image & copy → paste into WhatsApp."]:["Pick customer, loading date and product, then Add order. Use More options for pickup, unloading date or extra drop-offs.","Tap an order to see details. You can Edit or Void your own orders while they are Pending.","Summary shows every order and which transporter has it."];
     var b=$("tipBox");
     b.innerHTML='<span><b>Quick guide</b><br>'+L.map(function(x,i){return (i+1)+'. '+esc(x)}).join('<br>')+'</span><button type="button" class="btn small" id="tipX">Got it</button>';
     b.hidden=false;$("tipX").onclick=function(){b.hidden=true;try{localStorage.setItem(key,"1")}catch(e){}}}
+  $("helpBtn").addEventListener("click",function(){var b=$("tipBox");if(!b.hidden){b.hidden=true;return}S.tipForce=true;S.tipShown=false;showTip()});
   function renderSettings(){
     $("dmMe").textContent=S.myEmail?("This account's email: "+S.myEmail+(S.myDept?" → "+S.myDept:" (no department assigned)")):"This account's email could not be read – automatic department assignment will not work until the email permission is granted.";
     var l=S.deptmap.slice().sort(function(a,b){return String(a.email).localeCompare(String(b.email))});
