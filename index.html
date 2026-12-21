@@ -514,6 +514,16 @@ header.top.hb .hb-greet{order:1}
 #addForm input.oc-bad,#addForm select.oc-bad,#addForm label.oc-bad textarea{border-color:#d92d20!important;box-shadow:0 0 0 3px #fde3e1}
 #addForm .oc-chips.oc-bad .oc-chip{border-color:#f3b4b4}
 #addForm .oc-step[hidden]{display:none}
+
+.bulk .bk{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
+.bulk input,.bulk select{width:auto!important;min-width:0!important;padding:6px 8px;font-size:13px}
+#bulkT{min-width:170px!important}#bulkP{min-width:120px!important}
+#bulkBar label.bk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:4px;margin:0}
+#bulkBar input,#bulkBar select{height:32px!important;min-height:0!important;width:auto!important;flex:0 0 auto;margin:0}
+#bulkBar input[type=date]{width:140px!important}
+.bulk-msg{flex-basis:100%;font-size:13px;background:#f1f5fb;border-radius:6px;padding:6px 10px}
+.bad-t{color:#b42318;font-weight:600}
+.rc-go{cursor:pointer}.rc-go:hover{background:#f1f5fb}
 </style>
 </head>
 <body>
@@ -668,8 +678,16 @@ header.top.hb .hb-greet{order:1}
     <div class="oq-row" id="dQuick"></div>
     <div class="hint" id="dInfo" style="margin:0 0 10px"></div>
     <input type="checkbox" id="dOnly" hidden>
-    <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><input id="bulkT" list="dlTrans" autocomplete="off" placeholder="Type transporter for the ticked orders…"><button class="btn primary small" id="bulkGo" type="button">Assign</button><button class="btn small" id="bulkClear" type="button">Clear</button></div>
+    <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b>
+      <input id="bulkT" list="dlTrans" autocomplete="off" placeholder="Transporter…" title="Assign or change transporter">
+      <label class="bk">Loading<input type="date" id="bulkLD"></label>
+      <label class="bk">Unloading<input type="date" id="bulkUD"></label>
+      <input id="bulkP" list="dlPick" autocomplete="off" placeholder="Pickup…" title="Pickup point">
+      <select id="bulkS" title="Status"><option value="">Status…</option><option value="已派车">Assigned</option><option value="送货中">In Transit</option><option value="已送达">Delivered</option></select>
+      <button class="btn primary small" id="bulkGo" type="button">Apply</button><button class="btn small" id="bulkUn" type="button" title="Remove transporter, truck and driver – back to Pending">Unassign</button><button class="btn small" id="bulkClear" type="button">Clear</button>
+      <div class="bulk-msg" id="bulkMsg" hidden></div></div>
     <div class="orders" id="dispList"></div>
+    <details class="panel" id="dRecentBox" style="margin-top:14px"><summary><b>Recent changes</b> <span class="hint">latest 30 – tap one to open it</span></summary><div id="dRecent"></div></details>
   </section>
 
   <section id="view-sum" hidden>
@@ -872,7 +890,7 @@ header.top.hb .hb-greet{order:1}
   function updDoc(path,data){if(data&&data.status&&path.indexOf("orders/")===0){var k=TKEY[data.status],oo=S.orders.filter(function(x){return "orders/"+x.id===path})[0];if(k&&data[k]==null&&(!oo||oo.status!==data.status))data[k]=Date.now()}return Promise.resolve(S.db.doc(path).update(data))}
   function dueOf(o){var d=stopsOf(o).map(function(x){return x.unloadDate}).filter(Boolean).sort();return d.length?d[d.length-1]:(o.loadDate||"")}
   function isDelayed(o){var s=o.status||"待派车",due=dueOf(o);return !o.voided&&!isRet(o)&&s!=="已送达"&&s!=="已取消"&&!!due&&due<today()}
-  function flagTags(o){return (o.issue&&!o.voided?' <span class="pill s-issue" title="'+esc(o.issue)+'">⚠ Issue</span>':'')+(isDelayed(o)?' <span class="pill s-late">Delayed</span>':'')}
+  function flagTags(o){return (o.issue&&!o.voided?' <span class="pill s-issue" title="'+esc(o.issue)+'">⚠ Issue</span>':'')+(isDelayed(o)?' <span class="pill s-late">Delayed</span>':'')+(S.dupTk&&S.dupTk[o.id]&&!o.voided?' <span class="pill s-late" title="This truck has another order on the same loading date">Same truck twice</span>':'')}
   function delDoc(path){return Promise.resolve(S.db.doc(path).delete())}
 
   /* ---- helpers ---- */
@@ -1091,7 +1109,7 @@ header.top.hb .hb-greet{order:1}
   function l1ToggleInit(){$("orderList").addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("past"))S.openPast=e.target.open},true)}
   function renderBulk(){
     var ids=Object.keys(S.sel).filter(function(id){return S.orders.some(function(o){return o.id===id&&!o.voided})});
-    $("bulkBar").hidden=!S.isAdmin||!ids.length;$("bulkN").textContent=ids.length+" selected"}
+    $("bulkBar").hidden=!S.isAdmin||!ids.length;$("bulkN").textContent=ids.length+" selected";if(S.bulkArm&&S.bulkArmN!==ids.length)bulkReset();S.bulkArmN=ids.length}
   var DEFREMARK="Must arrive before 3.00pm";
   function stopFromCust(c){return {customer:c.name,customerId:c.id,address:c.address||"",contact:c.contact||"",phone:c.phone||"",remark:c.remark||DEFREMARK,unloadDate:"",dn:"",mapLink:c.mapLink||""}}
 
@@ -1178,6 +1196,8 @@ header.top.hb .hb-greet{order:1}
     var c={t:0,tm:0,all:base.length};base.forEach(function(o){if(o.loadDate===t)c.t++;if(o.loadDate===tm)c.tm++});
     function ch(lbl,v,on){return '<button type="button" class="oc-chip'+(on?' on':'')+'" data-dq="'+v+'">'+lbl+'</button>'}
     box.innerHTML=ch("Today ("+c.t+")",t,cur===t)+ch("Tomorrow ("+c.tm+")",tm,cur===tm)+ch("All ("+c.all+")","",!cur&&!S.dRange)+(S.dRange&&!cur?'<span class="pill s-assigned">Dates '+esc(rvDay(S.dRange[0]))+' – '+esc(rvDay(S.dRange[1]))+'</span><button type="button" class="oc-chip" data-dq="">✕ Clear dates</button>':'')}
+  $("dRecentBox").addEventListener("toggle",renderRecent);
+  $("dRecent").addEventListener("click",function(e){var r=e.target.closest("[data-rc]");if(r)ovGoD("",r.dataset.rc)});
   $("dQuick").addEventListener("click",function(e){var b=e.target.closest("[data-dq]");if(!b)return;$("dDate").value=b.dataset.dq;S.dRange=null;renderOrders(true)});
   function renderOQuick(){
     var box=$("oQuick");if(!box)return;
@@ -1265,6 +1285,7 @@ header.top.hb .hb-greet{order:1}
     if(dEd){h+='<select data-id="'+id+'" data-f="status">'+STATUSES.map(function(x){return '<option value="'+x+'"'+(x===st?" selected":"")+'>'+stl(x)+'</option>'}).join("")+'</select>'}
     else h+='<span class="pill '+stCls+'">'+esc(stTxt)+'</span>';
     h+='<span class="hint">Submitted by '+esc(nameOf(o.createdBy))+'</span>';
+    if(disp&&isAdm)h+='<button class="btn small" data-act="hist" data-id="'+id+'">'+(S.hist&&S.hist[o.id]?'Hide history':'History')+'</button>';
     if(isAdm&&needResend(o))h+='<span class="pill s-cancel" style="color:#c00">Changed after sending to transporter – please resend</span>';
     if(isAdm||mine(o))h+='<button class="btn small" data-act="copy" data-id="'+id+'">Copy order</button>';
     if(vd){if(mayVoid)h+='<button class="btn small" data-act="unvoid" data-id="'+id+'">Restore order</button>'}
@@ -1289,14 +1310,23 @@ header.top.hb .hb-greet{order:1}
     h+='</div>';
     if(!disp&&!isAdm&&mine(o)&&!canE&&!vd)h+='<div class="hint" style="margin-top:8px">Already dispatched – cannot be edited. To change or cancel, contact the dispatcher.</div>';
     if(!disp&&!isAdm&&mine(o)&&canE&&!editing)h+='<div class="hint" style="margin-top:8px">You submitted this order: tap “Edit” to change it, or delete it if it is wrong.</div>';
+    if(disp)h+=histHtml(o);
     if(dEd&&st!=="待派车")h+='<div class="hint" style="margin-top:8px">For sales to edit this order: clear the transporter (it goes back to “Pending”), then sales can edit or delete it.</div>';
     return h+'</article>'}
+  function dupScan(){var dn={},tk={},d={},t={};
+    S.orders.forEach(function(o){if(o.voided||isRet(o))return;
+      var tr=String(o.truck||"").replace(/\s+/g,"").toUpperCase();if(tr&&o.loadDate){var kk=o.loadDate+"|"+tr;(tk[kk]=tk[kk]||{})[o.id]=1}});
+    Object.keys(tk).forEach(function(k){var ids=Object.keys(tk[k]);if(ids.length>1)ids.forEach(function(i){t[i]=1})});
+    S.dnIdx=dn;S.dupDN=d;S.dupTk=t}
+  function renderRecent(){var box=$("dRecent");if(!box||!$("dRecentBox").open)return;
+    var l=S.orders.slice().sort(function(a,b){return Math.max(b.updatedAt||0,b.tUpd||0,b.createdAt||0)-Math.max(a.updatedAt||0,a.tUpd||0,a.createdAt||0)}).slice(0,30);
+    box.innerHTML=l.length?l.map(function(o){var s=o.status||"待派车",t=Math.max(o.updatedAt||0,o.tUpd||0,o.createdAt||0);return '<div class="ov-rec rc-go" data-rc="'+esc(o.id)+'" role="button" tabindex="0"><span class="hint" style="min-width:80px">'+esc(fmtTs(t))+'</span><span class="pill '+(o.voided?'s-cancel':(SCLASS[s]||''))+'">'+esc(o.voided?"Void":stl(s))+'</span><b>'+esc(isRet(o)?(o.retNote||o.spType||"Other trip"):stopsOf(o).map(function(x){return x.customer}).filter(Boolean).join(" + "))+'</b><span class="hint">'+esc(o.id)+(o.transporter?' · '+esc(o.transporter):'')+(o.truck?' · '+esc(o.truck):'')+(o.tUpd&&o.tUpd>=(o.updatedAt||0)?' · by transporter':'')+'</span></div>'}).join(""):'<div class="hint">No orders yet.</div>'}
   function renderOrders(force){
     var l1=$("orderList"),l2=$("dispList"),ae=document.activeElement;
     if(!force&&ae&&(l1.contains(ae)||l2.contains(ae))&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){S.dirty=true;return}
     S.dirty=false;
     if(!S.ordersOk&&!S.orders.length){l1.innerHTML=l2.innerHTML='<div class="empty">Loading orders…</div>';return}
-    var f1=filtered(),f2=filtered(["dStatus","dDate","dQ","dDept"]);
+    dupScan();var f1=filtered(),f2=filtered(["dStatus","dDate","dQ","dDept"]);renderRecent();
     renderMiss();
     var np=S.orders.filter(function(o){return !o.voided&&(o.status||"待派车")==="待派车"}).length;
     $("tab-disp").textContent="Dispatch"+(np?" ("+np+")":"");
@@ -1486,13 +1516,39 @@ header.top.hb .hb-greet{order:1}
   $("dInfo").addEventListener("click",function(e){if(e.target.closest("#dAllDates")){$("dDate").value="";renderOrders(true)}});
   $("dispList").addEventListener("change",function(e){var t=e.target;if(t.id==="xlAll"){[].forEach.call($("dispList").querySelectorAll("input.pick"),function(c){if(t.checked)S.sel[c.dataset.pick]=1;else delete S.sel[c.dataset.pick]});renderOrders(true);renderBulk();return}
     if(t.classList&&t.classList.contains("pick")){if(t.checked)S.sel[t.dataset.pick]=1;else delete S.sel[t.dataset.pick];renderBulk()}});
-  $("bulkClear").addEventListener("click",function(){S.sel={};renderOrders(true)});
+  function bulkIds(){return Object.keys(S.sel).filter(function(id){return S.orders.some(function(o){return o.id===id&&!o.voided})})}
+  function bulkMsg(t){var m=$("bulkMsg");m.hidden=!t;m.innerHTML=t||""}
+  function bulkReset(){S.bulkArm=null;$("bulkGo").textContent="Apply";$("bulkUn").textContent="Unassign";bulkMsg("")}
+  ["bulkT","bulkLD","bulkUD","bulkP","bulkS"].forEach(function(k){$(k).addEventListener("input",bulkReset)});
+  function bulkRun(ids,mk,done){var oo=ids.map(function(id){return S.orders.filter(function(x){return x.id===id})[0]}).filter(Boolean),skip=0;
+    Promise.all(oo.map(function(o){var p=mk(o);if(!p){skip++;return null}p.updatedAt=Date.now();return updDoc("orders/"+o.id,p).then(function(){syncRets(o,p)})})).then(function(){
+      var sent=oo.filter(function(o){return o.sentAt&&o.sentTo}).map(function(o){return o.sentTo}),su={};sent.forEach(function(x){su[x]=(su[x]||0)+1});
+      S.sel={};bulkReset();["bulkT","bulkLD","bulkUD","bulkP","bulkS"].forEach(function(k){$(k).value=""});renderOrders(true);
+      toast(done(oo.length-skip)+(skip?" · "+skip+" skipped (no transporter)":""))}).catch(showErr)}
   $("bulkGo").addEventListener("click",function(){
-    var tn=$("bulkT").value.trim();
-    if(!inList(S.trans,tn)){toast("Pick the transporter from the suggestions");return}
-    var ids=Object.keys(S.sel).filter(function(id){return S.orders.some(function(o){return o.id===id&&!o.voided})});
-    if(!ids.length)return;
-    Promise.all(ids.map(function(id){var o=S.orders.filter(function(x){return x.id===id})[0],p={transporter:tn,updatedAt:Date.now()};if(undispatched(o))p.status="已派车";return updDoc("orders/"+id,p).then(function(){syncRets(o,p)})})).then(function(){S.sel={};$("bulkT").value="";toast("Assigned "+ids.length+" order(s) to "+tn);renderOrders(true)}).catch(showErr)});
+    var ids=bulkIds();if(!ids.length)return;
+    var tn=$("bulkT").value.trim(),ld=$("bulkLD").value,ud=$("bulkUD").value,pk=$("bulkP").value.trim(),st=$("bulkS").value;
+    if(tn&&!inList(S.trans,tn)){toast("Pick the transporter from the suggestions");return}
+    if(pk&&pk!==DEF&&!inList(S.pick,pk)){toast("Pick the pickup point from the suggestions");return}
+    if(!tn&&!ld&&!ud&&!pk&&!st){toast("Fill in at least one field to change");return}
+    var oo=ids.map(function(id){return S.orders.filter(function(x){return x.id===id})[0]}).filter(Boolean);
+    if(S.bulkArm!=="go"){S.bulkArm="go";$("bulkGo").textContent="Tap again to apply";
+      var ch=[];if(tn)ch.push("Transporter → <b>"+esc(tn)+"</b>");if(ld)ch.push("Loading → <b>"+esc(rvDay(ld))+"</b>");if(ud)ch.push("Unloading → <b>"+esc(rvDay(ud))+"</b>");if(pk)ch.push("Pickup → <b>"+esc(pk)+"</b>");if(st)ch.push("Status → <b>"+esc(stl(st))+"</b>");
+      var sw=tn?oo.filter(function(o){return o.sentAt&&o.sentTo&&o.sentTo!==tn}):[],sn={};sw.forEach(function(o){sn[o.sentTo]=(sn[o.sentTo]||0)+1});
+      bulkMsg("Change <b>"+oo.length+"</b> order(s): "+ch.join(" · ")+(Object.keys(sn).length?'<br><span class="bad-t">⚠ '+Object.keys(sn).map(function(k){return sn[k]+" order(s) already sent to "+esc(k)}).join(", ")+" – tell them to cancel.</span>":"")+(tn?'<br><span class="hint">Orders moving to a different transporter lose their old truck and driver.</span>':''));return}
+    bulkRun(ids,function(o){var p={};
+      if(tn&&tn!==o.transporter){p.transporter=tn;if(o.truck||o.driver||o.driverPhone){p.truck="";p.driver="";p.driverPhone=""}if(undispatched(o))p.status="已派车"}
+      if(ld)p.loadDate=ld;if(pk)p.pickup=pk;
+      if(ud){var ss=stopsOf(o).map(function(x){var y=Object.assign({},x);y.unloadDate=ud;return y});Object.assign(p,patchFromStops(ss))}
+      if(st){if(!(tn||o.transporter)){if(!Object.keys(p).length)return null}else p.status=st}
+      return Object.keys(p).length?p:null},function(n){return "Updated "+n+" order(s)"})});
+  $("bulkUn").addEventListener("click",function(){
+    var ids=bulkIds();if(!ids.length)return;var oo=ids.map(function(id){return S.orders.filter(function(x){return x.id===id})[0]}).filter(Boolean);
+    if(S.bulkArm!=="un"){S.bulkArm="un";$("bulkUn").textContent="Tap again to unassign";
+      var sn={};oo.forEach(function(o){if(o.sentAt&&o.sentTo)sn[o.sentTo]=(sn[o.sentTo]||0)+1});
+      bulkMsg("Remove transporter, truck and driver from <b>"+oo.length+"</b> order(s) – they go back to Pending."+(Object.keys(sn).length?'<br><span class="bad-t">⚠ '+Object.keys(sn).map(function(k){return sn[k]+" order(s) already sent to "+esc(k)}).join(", ")+" – tell them to cancel.</span>":""));return}
+    bulkRun(ids,function(o){return {transporter:"",truck:"",driver:"",driverPhone:"",status:"待派车"}},function(n){return "Unassigned "+n+" order(s)"})});
+  $("bulkClear").addEventListener("click",function(){S.sel={};bulkReset();renderOrders(true)});
   l1ToggleInit();
   $("dMiss").addEventListener("click",function(e){var b=e.target.closest("[data-miss]");if(!b)return;S.miss=b.dataset.miss&&S.miss!==b.dataset.miss?b.dataset.miss:null;renderOrders(true)});
   $("orderList").addEventListener("click",onOrderClick);$("dispList").addEventListener("click",onOrderClick);
