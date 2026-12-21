@@ -524,6 +524,9 @@ header.top.hb .hb-greet{order:1}
 .bulk-msg{flex-basis:100%;font-size:13px;background:#f1f5fb;border-radius:6px;padding:6px 10px}
 .bad-t{color:#b42318;font-weight:600}
 .rc-go{cursor:pointer}.rc-go:hover{background:#f1f5fb}
+
+.ov-remind{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fff4e0;border:1px solid #f3c57d;border-left:5px solid #d97706;color:#7a4300;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.ov-remind[hidden]{display:none}.ov-remind .btn{background:#d97706;border-color:#d97706;color:#fff}
 </style>
 </head>
 <body>
@@ -553,6 +556,7 @@ header.top.hb .hb-greet{order:1}
   </nav>
 
   <section id="view-home">
+    <div class="ov-remind" id="ovRemind" hidden></div>
     <div class="ov-head"><h2>Dashboard overview</h2><div class="oq-row" id="ovPeriod"></div></div>
     <div class="ov-cards">
       <div class="ov-card ov-go" data-ovs="all" role="button" tabindex="0" title="Show these orders"><i class="ov-spark" id="spTot"></i><span class="ov-ic "><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><b id="ovTot">0</b><span>Total orders</span></div>
@@ -890,7 +894,7 @@ header.top.hb .hb-greet{order:1}
   function updDoc(path,data){if(data&&data.status&&path.indexOf("orders/")===0){var k=TKEY[data.status],oo=S.orders.filter(function(x){return "orders/"+x.id===path})[0];if(k&&data[k]==null&&(!oo||oo.status!==data.status))data[k]=Date.now()}return Promise.resolve(S.db.doc(path).update(data))}
   function dueOf(o){var d=stopsOf(o).map(function(x){return x.unloadDate}).filter(Boolean).sort();return d.length?d[d.length-1]:(o.loadDate||"")}
   function isDelayed(o){var s=o.status||"待派车",due=dueOf(o);return !o.voided&&!isRet(o)&&s!=="已送达"&&s!=="已取消"&&!!due&&due<today()}
-  function flagTags(o){return (o.issue&&!o.voided?' <span class="pill s-issue" title="'+esc(o.issue)+'">⚠ Issue</span>':'')+(isDelayed(o)?' <span class="pill s-late">Delayed</span>':'')+(S.dupTk&&S.dupTk[o.id]&&!o.voided?' <span class="pill s-late" title="This truck has another order on the same loading date">Same truck twice</span>':'')}
+  function flagTags(o){return (o.issue&&!o.voided?' <span class="pill s-issue" title="'+esc(o.issue)+'">⚠ Issue</span>':'')+(isDelayed(o)?' <span class="pill s-late">Delayed</span>':'')}
   function delDoc(path){return Promise.resolve(S.db.doc(path).delete())}
 
   /* ---- helpers ---- */
@@ -2385,7 +2389,10 @@ header.top.hb .hb-greet{order:1}
       ["Delayed",base.filter(isDelayed).length,"delayed","any","q-late"]];
     $("ovTodayD").textContent="("+rvDay(t)+")";
     $("ovToday").innerHTML=T.map(function(x){return '<div class="ov-tq ov-go '+x[4]+(x[1]?'':' zero')+'" data-ovs="'+x[2]+'" data-ovm="'+x[3]+'" role="button" tabindex="0"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
-    renderHomeExtra(l)}
+    renderRemind();renderHomeExtra(l)}
+  function renderRemind(){var b=$("ovRemind");if(!b)return;var now=new Date(),tm=addDays(today(),1);
+    var n=S.isAdmin&&now.getHours()>=16?S.orders.filter(function(o){return !o.voided&&!isRet(o)&&o.loadDate===tm&&(o.status||"待派车")==="待派车"}).length:0;
+    b.hidden=!n;if(n)b.innerHTML='<span>⚠ <b>'+n+' order(s) for tomorrow ('+esc(rvDay(tm))+')</b> still have no truck.</span><button type="button" class="btn small" id="ovRemindGo">Assign now</button>'}
   function ovSpark(vals,color){var w=120,h2=34,mx=Math.max.apply(null,vals.concat([1])),st=w/(vals.length-1||1);
     var pts=vals.map(function(v,i){return (i*st).toFixed(1)+","+(h2-3-(v/mx)*(h2-8)).toFixed(1)}).join(" ");
     return '<svg viewBox="0 0 '+w+' '+h2+'" width="100%" height="'+h2+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
@@ -2416,10 +2423,12 @@ header.top.hb .hb-greet{order:1}
     if(id)S.open["o:"+id]=true;renderOrders(true);
     setTimeout(function(){var rw=id&&document.querySelector('#orderList [data-otog="'+id+'"]');(rw||$("orderList")).scrollIntoView({block:"start",behavior:"smooth"})},60)}
   function ovGoD(st,id,mode){setTab("disp");$("dStatus").value=id?"all":(st||"all");$("dQ").value=id||"";$("dDept").value="";$("dDate").value="";S.dRange=null;
-    if(!id){if(mode==="today")$("dDate").value=today();else if(mode!=="any"&&S.ovP!=="all"){var r=ovRange();if(r[0]===r[1])$("dDate").value=r[0];else S.dRange=r}}
+    if(!id){if(mode==="tomorrow")$("dDate").value=addDays(today(),1);else if(mode==="today")$("dDate").value=today();else if(mode!=="any"&&S.ovP!=="all"){var r=ovRange();if(r[0]===r[1])$("dDate").value=r[0];else S.dRange=r}}
     if(id)S.open["d:"+id]=true;renderOrders(true);
     setTimeout(function(){var rw=id&&document.querySelector('#dispList [data-row="'+id+'"]');(rw||$("dQuick")).scrollIntoView({block:"start",behavior:"smooth"})},60)}
   $("view-home").addEventListener("click",function(e){var g=e.target.closest(".ov-go");if(!g)return;if(g.dataset.ovid)ovGo("",g.dataset.ovid);else if(g.dataset.ovs)ovGo(g.dataset.ovs,"",g.dataset.ovm)});
+  $("ovRemind").addEventListener("click",function(e){if(e.target.closest("#ovRemindGo"))ovGoD("待派车","","tomorrow")});
+  setInterval(function(){if(S.tab==="home")renderRemind()},60000);
   $("view-home").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("ov-go"))e.target.click()});
   $("ovPeriod").addEventListener("click",function(e){var b=e.target.closest("[data-ovp]");if(!b)return;S.ovP=b.dataset.ovp;renderHome()});
   $("ovPeriod").addEventListener("change",function(e){if(e.target.id==="ovFrom")S.ovFrom=e.target.value;else if(e.target.id==="ovTo")S.ovTo=e.target.value;else return;e.target.blur();renderHome()});
