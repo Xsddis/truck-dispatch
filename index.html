@@ -527,6 +527,85 @@ header.top.hb .hb-greet{order:1}
 
 .ov-remind{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fff4e0;border:1px solid #f3c57d;border-left:5px solid #d97706;color:#7a4300;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 .ov-remind[hidden]{display:none}.ov-remind .btn{background:#d97706;border-color:#d97706;color:#fff}
+
+.m-only{display:none!important}
+@media (max-width:760px){
+  .m-only{display:inline-flex!important}.m-hide{display:none}
+  nav.tabs[hidden]{display:none!important}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  input,select,textarea{font-size:16px!important}
+  /* header: one compact line */
+  header.top.hb{padding:8px 12px!important;margin:8px 0!important;gap:6px 10px!important;flex-wrap:wrap}
+  header.top.hb .hb-greet b{font-size:16px}
+  header.top.hb .hb-greet .role{font-size:11px;padding:2px 8px}
+  header.top.hb .hb-name,header.top.hb .hb-ic{display:none!important}
+  header.top.hb .hb-row{gap:6px}
+  .hb .sync.hb-on{font-size:0!important;padding:0!important;background:none!important;width:12px;height:12px}
+  .hb .sync.hb-on::before{content:"\25CF"!important;font-size:14px;color:#1f8a5b}
+  .hb-btn{min-height:34px}
+  /* bottom navigation */
+  nav.tabs{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;width:auto!important;height:auto;z-index:40;display:flex!important;flex-direction:row!important;gap:0!important;margin:0!important;border-radius:0!important;padding:4px 4px calc(4px + env(safe-area-inset-bottom))!important;background:#13254a!important;overflow:visible!important;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+  nav.tabs .sb-brand,nav.tabs button.m-more{display:none!important}
+  nav.tabs button{flex:1 1 0;min-width:0;flex-direction:column!important;gap:2px!important;justify-content:center;align-items:center;padding:6px 2px!important;font-size:11px!important;border:0!important;border-radius:10px!important;color:#c5d0e3!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  nav.tabs button svg{width:20px;height:20px}
+  nav.tabs button[aria-selected="true"]{background:#2a5bd7!important;color:#fff!important}
+  .m-sheet{position:fixed;inset:0;z-index:39;background:rgba(15,31,58,.35);display:flex;align-items:flex-end}
+  .m-sheet[hidden]{display:none}
+  .m-sheet-box{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:10px 10px calc(84px + env(safe-area-inset-bottom));display:grid;gap:6px}
+  .m-sheet-btn{display:flex;align-items:center;gap:12px;font:inherit;font-size:16px;font-weight:600;color:var(--fg);background:#f3f5f9;border:0;border-radius:10px;padding:14px}
+  .m-sheet-btn.on{background:#2a5bd7;color:#fff}
+  /* filters collapse */
+  .filters{display:none!important}.filters.mf-open{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+  .mf-btn{margin:0 0 8px}.mf-btn.on{background:var(--accent);color:#fff}
+  .oq-row,#ovPeriod,#dQuick{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .oq-row::-webkit-scrollbar,#ovPeriod::-webkit-scrollbar,#dQuick::-webkit-scrollbar{display:none}
+  .oc-chip{flex:0 0 auto;min-height:38px}
+  /* dashboard */
+  .ov-head{flex-direction:column;align-items:stretch}.ov-head h2{font-size:16px}
+  .ov-card{padding:10px 12px}.ov-card b{font-size:24px}.ov-card span:last-child{font-size:12px}
+  .ov-today{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}.ov-tq{padding:6px 8px}.ov-tq b{font-size:18px}.ov-tq span{font-size:11px}
+  .ov-board{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding-bottom:4px}
+  .ov-col{flex:0 0 84%;scroll-snap-align:start}
+  /* dispatch: table becomes cards */
+  #dispList .dt-wrap{overflow:visible!important;border:0;background:none}
+  #dispList table.xl,#dispList table.xl tbody{display:block;width:100%!important;min-width:0!important}
+  #dispList table.xl thead,#dispList table.xl colgroup{display:none}
+  #dispList table.xl tr.dt-r{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;background:#fff;border:1px solid var(--line);border-left:4px solid #2a5bd7;border-radius:12px;padding:10px 12px;margin:0 0 10px}
+  #dispList table.xl tr.xl-sub{margin-top:-10px;border-top:1px dashed var(--line);border-radius:0 0 12px 12px}
+  #dispList table.xl tr.xl-ret{border-left-color:#c2410c;background:#fffbea}
+  #dispList table.xl tr.dt-void{opacity:.6}
+  #dispList table.xl td{display:flex;flex-direction:column;gap:2px;border:0!important;padding:0!important;width:auto!important;min-width:0;text-align:left!important;background:none!important;box-shadow:none!important;order:0}
+  #dispList table.xl td::before{content:attr(data-label);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  #dispList table.xl td[data-label=""]::before{display:none}
+  #dispList table.xl td[data-label="MT"]{display:none}
+  #dispList table.xl td.dt-c0{grid-column:1/-1;order:-5;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+  #dispList table.xl td.dt-c0 .dt-move{display:flex;gap:6px;align-items:center}
+  #dispList table.xl td.dt-c0 .dt-handle,#dispList table.xl td.dt-c0 .dt-mv{display:none!important}
+  #dispList table.xl td.dt-c0 input.pick{width:22px!important;height:22px!important;min-width:0!important}
+  #dispList table.xl td.xl-cust{grid-column:1/-1;order:-4;font-size:15px}
+  #dispList table.xl td.xl-addr,#dispList table.xl td.xl-note,#dispList table.xl td[data-label="Remark"]{grid-column:1/-1}
+  #dispList table.xl td.xl-addr{order:-3;color:var(--muted);font-size:13px}
+  #dispList table.xl td input,#dispList table.xl td select,#dispList table.xl td textarea{width:100%!important;min-width:0!important;height:auto;min-height:40px;border:1px solid var(--line)!important;border-radius:8px;padding:6px 8px;background:#fff}
+  #dispList table.xl td.xl-miss input{background:#fff8e1!important;border-color:#f3c57d!important}
+  #dispList table.xl td.dt-c0 .xl-acts,#dispList table.xl td.dt-c0>div{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px;align-items:center}
+  #dispList table.xl td.dt-c0 .btn{min-height:36px;padding:4px 14px!important;width:auto!important;font-size:13px!important}
+  #dispList table.xl td.dt-c0 .xl-acts{margin:0!important}
+  #dispList table.xl td.xl-cust::before,#dispList table.xl td.xl-addr::before{display:none}
+  #dispList table.xl td input,#dispList table.xl td select,#dispList table.xl td textarea{text-align:left!important}
+  #dispList table.xl td[data-label="DN"]{order:1}#dispList table.xl td[data-label="Status"]{order:2}
+  #dispList table.xl td[data-label="Loading date"]{order:3}#dispList table.xl td[data-label="Unloading date"]{order:4}
+  #dispList table.xl td[data-label="Transporter"]{order:5}#dispList table.xl td[data-label="Truck no."]{order:6}
+  #dispList table.xl td[data-label="Driver"]{order:7}#dispList table.xl td[data-label="Pickup"]{order:8}
+  #dispList table.xl td[data-label="Product"]{order:9}#dispList table.xl td[data-label="Priority / trip"]{order:10}#dispList table.xl td[data-label="Remark"]{order:11}
+  #dispList table.xl tr.dt-x{display:block;margin:-6px 0 10px}#dispList table.xl tr.dt-x>td{display:block}
+  #dispList table.xl tr.dt-x>td::before{display:none}
+  #bulkBar{position:fixed!important;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));top:auto!important;z-index:38;max-height:55vh;overflow:auto;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+  #bulkBar input,#bulkBar select{flex:1 1 140px!important;width:auto!important}
+  /* add order: Place order always reachable */
+  #addBox[open]{padding-bottom:64px}
+  #addBox[open] #aSubmit{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));width:auto;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .btn{min-height:38px}
+}
 </style>
 </head>
 <body>
@@ -549,11 +628,13 @@ header.top.hb .hb-greet{order:1}
     <button role="tab" id="tab-orders" aria-selected="false" data-tab="orders"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l1 2h3v15H4V6h3z"/><path d="M8 11h8M8 15h6"/></svg><span>Orders</span></button>
     <button role="tab" id="tab-disp" aria-selected="false" data-tab="disp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Dispatch</span></button>
     <button role="tab" id="tab-sum" aria-selected="false" data-tab="sum"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Summary</span></button>
-    <button role="tab" id="tab-send" aria-selected="false" data-tab="send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg><span>Send to Transporter</span></button>
+    <button role="tab" id="tab-send" aria-selected="false" data-tab="send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg><span>Send<span class="m-hide"> to Transporter</span></span></button>
     <button role="tab" id="tab-wh" aria-selected="false" data-tab="wh" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 12 4l9 5v11H3z"/><path d="M8 20v-6h8v6"/></svg><span>Warehouse</span></button>
     <button role="tab" id="tab-cust" aria-selected="false" data-tab="cust"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3 3 0 0 1 0 6M21 20c0-2.5-1.5-4.6-3.6-5.5"/></svg><span>Customers</span></button>
     <button role="tab" id="tab-settings" aria-selected="false" data-tab="settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+    <button role="tab" id="tab-more" class="m-only" aria-selected="false" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button>
   </nav>
+  <div class="m-sheet" id="moreSheet" hidden><div class="m-sheet-box" id="moreBox"></div></div>
 
   <section id="view-home">
     <div class="ov-remind" id="ovRemind" hidden></div>
@@ -650,6 +731,7 @@ header.top.hb .hb-greet{order:1}
       </div>
     </form>
     </details>
+    <button type="button" class="btn small m-only mf-btn" data-mf="1">⚙ Filters</button>
     <div class="filters">
       <label>Status
         <select id="fStatus">
@@ -668,6 +750,7 @@ header.top.hb .hb-greet{order:1}
 
   <section id="view-disp" hidden>
     <div class="miss" id="dMiss" hidden></div>
+    <button type="button" class="btn small m-only mf-btn" data-mf="1">⚙ Filters</button>
     <div class="filters">
       <label>Status
         <select id="dStatus">
@@ -1325,6 +1408,12 @@ header.top.hb .hb-greet{order:1}
   function renderRecent(){var box=$("dRecent");if(!box||!$("dRecentBox").open)return;
     var l=S.orders.slice().sort(function(a,b){return Math.max(b.updatedAt||0,b.tUpd||0,b.createdAt||0)-Math.max(a.updatedAt||0,a.tUpd||0,a.createdAt||0)}).slice(0,30);
     box.innerHTML=l.length?l.map(function(o){var s=o.status||"待派车",t=Math.max(o.updatedAt||0,o.tUpd||0,o.createdAt||0);return '<div class="ov-rec rc-go" data-rc="'+esc(o.id)+'" role="button" tabindex="0"><span class="hint" style="min-width:80px">'+esc(fmtTs(t))+'</span><span class="pill '+(o.voided?'s-cancel':(SCLASS[s]||''))+'">'+esc(o.voided?"Void":stl(s))+'</span><b>'+esc(isRet(o)?(o.retNote||o.spType||"Other trip"):stopsOf(o).map(function(x){return x.customer}).filter(Boolean).join(" + "))+'</b><span class="hint">'+esc(o.id)+(o.transporter?' · '+esc(o.transporter):'')+(o.truck?' · '+esc(o.truck):'')+(o.tUpd&&o.tUpd>=(o.updatedAt||0)?' · by transporter':'')+'</span></div>'}).join(""):'<div class="hint">No orders yet.</div>'}
+  function labelTable(t){if(!t)return;var hd=[].map.call(t.querySelectorAll("thead th"),function(th){return th.textContent.trim()}),occ=[];
+    [].forEach.call(t.querySelectorAll("tbody tr"),function(tr){var col=0,nx=occ.map(function(x){return Math.max(0,x-1)});
+      [].forEach.call(tr.children,function(td){while(occ[col]>0)col++;var cs=+td.getAttribute("colspan")||1,rs=+td.getAttribute("rowspan")||1;
+        td.setAttribute("data-label",col===0?"":(hd[col]||""));for(var i=0;i<cs;i++)nx[col+i]=Math.max(nx[col+i]||0,rs-1);col+=cs});
+      occ=nx})}
+  window.__labelTable=labelTable;
   function renderOrders(force){
     var l1=$("orderList"),l2=$("dispList"),ae=document.activeElement;
     if(!force&&ae&&(l1.contains(ae)||l2.contains(ae))&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){S.dirty=true;return}
@@ -1333,7 +1422,7 @@ header.top.hb .hb-greet{order:1}
     dupScan();var f1=filtered(),f2=filtered(["dStatus","dDate","dQ","dDept"]);renderRecent();
     renderMiss();
     var np=S.orders.filter(function(o){return !o.voided&&(o.status||"待派车")==="待派车"}).length;
-    $("tab-disp").textContent="Dispatch"+(np?" ("+np+")":"");
+    var tdp=$("tab-disp"),tsp=tdp.querySelector("span");(tsp||tdp).textContent="Dispatch"+(np?" ("+np+")":"");
     var dd=$("dDate").value,pOther=dd?S.orders.filter(function(o){return !o.voided&&(o.status||"待派车")==="待派车"&&o.loadDate!==dd}).length:0,cnt={};
     f2.filter(function(o){return !o.voided}).forEach(function(o){var k=o.transporter||"Not assigned";cnt[k]=(cnt[k]||0)+1});
     $("dInfo").innerHTML=(dd?'Showing loading date <b>'+esc(dd)+'</b>. ':'Showing all dates. ')+(pOther?'<b style="color:#9a6700">'+pOther+' pending order(s) on other dates</b> <button type="button" class="chip" id="dAllDates">Show all dates</button> ':'')+(Object.keys(cnt).length?'<br>'+Object.keys(cnt).map(function(k){return esc(k)+' <b>'+cnt[k]+'</b>'}).join(' · '):'');
@@ -1342,7 +1431,7 @@ header.top.hb .hb-greet{order:1}
     l1.innerHTML=f1.length?ordersTableHtml(f1):'<div class="empty">'+(S.orders.length?"No matching orders.":"No orders yet. Pick a customer and date above, then tap “Add order”.")+'</div>';
     setTimeout(function(){[].forEach.call(l2.querySelectorAll("textarea.xl-ta"),function(t){if(!t.value&&t.placeholder)t.rows=2;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"})},0);
     var pv={};PRODUCTS.concat(S.orders.map(function(o){return o.product})).forEach(function(x){x=String(x||"").trim();if(x)pv[x]=1});var dp=$("dlProd");if(dp)dp.innerHTML=Object.keys(pv).sort().map(function(x){return '<option value="'+esc(x)+'"></option>'}).join("");
-    l2.innerHTML=(S.isAdmin?'<div class="xl-bar"><button type="button" class="btn small primary" data-act="addsp">+ Other trip</button><span class="hint">Return goods, customer → customer, other pickups. Only dispatchers see these.</span></div>':'')+dispTableHtml(f2);var xa=$("xlAll");if(xa){var ps=l2.querySelectorAll("input.pick");xa.checked=ps.length>0&&[].every.call(ps,function(c){return c.checked})}}
+    l2.innerHTML=(S.isAdmin?'<div class="xl-bar"><button type="button" class="btn small primary" data-act="addsp">+ Other trip</button><span class="hint">Return goods, customer → customer, other pickups. Only dispatchers see these.</span></div>':'')+dispTableHtml(f2);labelTable(l2.querySelector("table.xl"));var xa=$("xlAll");if(xa){var ps=l2.querySelectorAll("input.pick");xa.checked=ps.length>0&&[].every.call(ps,function(c){return c.checked})}}
   $("oQuick").addEventListener("click",function(e){var b=e.target.closest("[data-oq]");if(!b)return;var a=b.dataset.oq;if(a.charAt(0)==="r"){S.oRange=null}else if(a.charAt(0)==="d"){$("fDate").value=a.slice(2);S.oRange=null}else $("fStatus").value=a.slice(2);renderOrders(true)});
   
   ["fStatus","fDate","fQ","fDept","fAll","dStatus","dDate","dQ","dDept"].forEach(function(id){$(id).addEventListener("input",function(){if(id==="fDate")S.oRange=null;if(id==="dDate")S.dRange=null;renderOrders(true)})});
@@ -2434,11 +2523,13 @@ header.top.hb .hb-greet{order:1}
   $("ovPeriod").addEventListener("change",function(e){if(e.target.id==="ovFrom")S.ovFrom=e.target.value;else if(e.target.id==="ovTo")S.ovTo=e.target.value;else return;e.target.blur();renderHome()});
   function hbGreet(){var hr=new Date().getHours(),g=hr<12?"Good morning":(hr<18?"Good afternoon":"Good evening"),e=S.myEmail||"",nm=e?e.split("@")[0].split(/[._]/)[0]:"";
     if(nm)nm=nm.charAt(0).toUpperCase()+nm.slice(1);$("hbGreet").textContent=g+(nm?", "+nm:"")}
+  var MORE_T=["sum","wh","cust","settings"];
   function setTab(t){
     if(!S.isAdmin&&["disp","send","wh","cust","settings"].indexOf(t)>=0)return;
     S.tab=t;document.body.classList.toggle("wide",["disp","sum","send"].indexOf(t)>=0);
     ["home","orders","disp","sum","send","wh","cust","settings"].forEach(function(k){$("view-"+k).hidden=(k!==t);$("tab-"+k).setAttribute("aria-selected",k===t?"true":"false")});
     if(t==="home")renderHome();
+    var tm=$("tab-more");if(tm)tm.setAttribute("aria-selected",MORE_T.indexOf(t)>=0?"true":"false");
     if(t==="send")renderSend();
     if(t==="wh")renderWh(true);
     if(t==="sum")renderSum();
@@ -2446,7 +2537,12 @@ header.top.hb .hb-greet{order:1}
     if(t==="settings")renderSettings();
     if(t==="cust")renderCust();
     if(t==="disp")renderOrders(true)}
-  document.querySelectorAll("nav.tabs button").forEach(function(b){b.addEventListener("click",function(){setTab(b.dataset.tab)})});
+  document.querySelectorAll("nav.tabs button[data-tab]").forEach(function(b){b.addEventListener("click",function(){$("moreSheet").hidden=true;setTab(b.dataset.tab)})});
+  var MORE=["sum","wh","cust","settings"];MORE.forEach(function(k){var b=$("tab-"+k);if(b)b.classList.add("m-more")});
+  $("tab-more").addEventListener("click",function(){var sh=$("moreSheet");if(!sh.hidden){sh.hidden=true;return}
+    $("moreBox").innerHTML=MORE.map(function(k){var b=$("tab-"+k);if(!b||b.hidden)return "";return '<button type="button" class="m-sheet-btn'+(S.tab===k?' on':'')+'" data-mt="'+k+'">'+b.innerHTML+'</button>'}).join("");sh.hidden=false});
+  $("moreSheet").addEventListener("click",function(e){var b=e.target.closest("[data-mt]");$("moreSheet").hidden=true;if(b)setTab(b.dataset.mt)});
+  document.addEventListener("click",function(e){var b=e.target.closest("[data-mf]");if(!b)return;var f=b.nextElementSibling;if(f&&f.classList.contains("filters")){f.classList.toggle("mf-open");b.classList.toggle("on",f.classList.contains("mf-open"))}});
 
   /* ---- boot ---- */
   function boot(){
