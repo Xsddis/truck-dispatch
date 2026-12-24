@@ -606,6 +606,19 @@ header.top.hb .hb-greet{order:1}
   #addBox[open] #aSubmit{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));width:auto;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.25)}
   .btn{min-height:38px}
 }
+
+.net-bar{position:sticky;top:0;z-index:60;margin:8px 0;padding:10px 14px;border-radius:10px;font-size:14px}
+.net-bar[hidden]{display:none}
+.net-bar.off{background:#fdecec;border:1px solid #f3b4b4;border-left:5px solid #d92d20;color:#8a1c12}
+.net-bar.on{background:#e4f5ec;border:1px solid #9fd6b8;border-left:5px solid #1f8a5b;color:#17704a}
+.hb .sync.hb-on.off{color:#b42318!important;background:#fdecec!important;font-size:0!important}
+.hb .sync.hb-on.off::before{content:"\25CF  OFFLINE"!important;font-size:11.5px;color:#b42318}
+
+@media (min-width:761px){
+  .dt-wrap:has(table.xl){overflow:visible!important}
+  table.xl thead th{position:sticky!important;top:var(--thTop,0px)!important;z-index:4;box-shadow:0 2px 0 #0f1f3a}
+  #bulkBar{z-index:6}
+}
 </style>
 </head>
 <body>
@@ -620,6 +633,7 @@ header.top.hb .hb-greet{order:1}
     </div>
     <div class="hb-greet"><b id="hbGreet">Welcome</b><span class="role" id="roleChip">Loading</span></div>
   </header>
+  <div class="net-bar" id="netBar" hidden></div>
   <div id="errBox" hidden class="err"></div>
   <div class="donebox" id="tipBox" hidden style="border-color:var(--info)"></div>
   <nav class="tabs" role="tablist" id="tabs" hidden>
@@ -958,7 +972,14 @@ header.top.hb .hb-greet{order:1}
     if(l)return MAPBASE+encodeURIComponent(l.replace(/\s+/g,""));
     return MAPBASE+encodeURIComponent([st.customer,cleanAddr(st.address)].filter(Boolean).join(", "))}
   function toast(t){var el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(function(){el.hidden=true},2000)}
-  function showErr(e){var b=$("errBox");var m=(e&&(e.message||e.code))||String(e||"Unknown error");b.textContent="Data connection error: "+m;b.hidden=false}
+  var NET={ok:true,t:null};
+  function isNetErr(m){return !navigator.onLine||/failed to fetch|networkerror|network request failed|load failed|offline/i.test(m)}
+  function netBad(){if(!NET.ok)return;NET.ok=false;clearTimeout(NET.t);var b=$("netBar");b.className="net-bar off";b.innerHTML="⚠ <b>Offline</b> – no internet. Changes are <b>not saved</b> until the connection is back.";b.hidden=false;var c=$("syncChip");if(c)c.classList.add("off")}
+  function netGood(){if(NET.ok)return;NET.ok=true;var b=$("netBar");b.className="net-bar on";b.innerHTML="✓ Back online – data refreshed.";b.hidden=false;var c=$("syncChip");if(c)c.classList.remove("off");
+    try{document.dispatchEvent(new Event("visibilitychange"))}catch(e){}if($("errBox").textContent.indexOf("Data connection error")===0)$("errBox").hidden=true;clearTimeout(NET.t);NET.t=setTimeout(function(){b.hidden=true},3500)}
+  window.addEventListener("offline",netBad);window.addEventListener("online",function(){netGood()});
+  function showErr(e){var b=$("errBox");var m=(e&&(e.message||e.code))||String(e||"Unknown error");
+    if(isNetErr(m)){netBad();toast("Not saved – no internet connection");if(S.orders)setTimeout(function(){renderOrders(true)},50);return}b.textContent="Data connection error: "+m;b.hidden=false}
   function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
   function newCode(){var d=new Date();var y=String(d.getFullYear()).slice(2),m=String(d.getMonth()+1).padStart(2,"0"),dd=String(d.getDate()).padStart(2,"0");
     return "TR"+y+m+dd+"-"+Math.random().toString(36).slice(2,5).toUpperCase()}
@@ -969,16 +990,16 @@ header.top.hb .hb-greet{order:1}
     return docs.map(function(d){var data=typeof d.data==="function"?d.data():(d.data&&typeof d.data==="object"?d.data:d);var o=Object.assign({},data);o.id=d.id||data.id;return o})}
   function subscribe(name,cb){
     var c=S.db.collection(name);
-    if(typeof c.onSnapshot==="function"){return c.onSnapshot(function(s){cb(norm(s))},showErr)}
+    if(typeof c.onSnapshot==="function"){return c.onSnapshot(function(s){if(navigator.onLine)netGood();cb(norm(s))},showErr)}
     var run=function(){var p=(c.get||c.list).call(c);Promise.resolve(p).then(function(s){cb(norm(s))},showErr)};
     run();return setInterval(run,5000)}
-  function setDoc(path,data){return Promise.resolve(S.db.doc(path).set(data))}
+  function setDoc(path,data){if(!navigator.onLine)return Promise.reject(new Error("offline"));return Promise.resolve(S.db.doc(path).set(data))}
   var TKEY={"已派车":"tAssigned","送货中":"tTransit","已送达":"tDelivered"};
-  function updDoc(path,data){if(data&&data.status&&path.indexOf("orders/")===0){var k=TKEY[data.status],oo=S.orders.filter(function(x){return "orders/"+x.id===path})[0];if(k&&data[k]==null&&(!oo||oo.status!==data.status))data[k]=Date.now()}return Promise.resolve(S.db.doc(path).update(data))}
+  function updDoc(path,data){if(!navigator.onLine)return Promise.reject(new Error("offline"));if(data&&data.status&&path.indexOf("orders/")===0){var k=TKEY[data.status],oo=S.orders.filter(function(x){return "orders/"+x.id===path})[0];if(k&&data[k]==null&&(!oo||oo.status!==data.status))data[k]=Date.now()}return Promise.resolve(S.db.doc(path).update(data))}
   function dueOf(o){var d=stopsOf(o).map(function(x){return x.unloadDate}).filter(Boolean).sort();return d.length?d[d.length-1]:(o.loadDate||"")}
   function isDelayed(o){var s=o.status||"待派车",due=dueOf(o);return !o.voided&&!isRet(o)&&s!=="已送达"&&s!=="已取消"&&!!due&&due<today()}
   function flagTags(o){return (o.issue&&!o.voided?' <span class="pill s-issue" title="'+esc(o.issue)+'">⚠ Issue</span>':'')+(isDelayed(o)?' <span class="pill s-late">Delayed</span>':'')}
-  function delDoc(path){return Promise.resolve(S.db.doc(path).delete())}
+  function delDoc(path){if(!navigator.onLine)return Promise.reject(new Error("offline"));return Promise.resolve(S.db.doc(path).delete())}
 
   /* ---- helpers ---- */
   function nameOf(id){return (id&&S.names[id])||"Sales"}
@@ -1196,7 +1217,9 @@ header.top.hb .hb-greet{order:1}
   function l1ToggleInit(){$("orderList").addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("past"))S.openPast=e.target.open},true)}
   function renderBulk(){
     var ids=Object.keys(S.sel).filter(function(id){return S.orders.some(function(o){return o.id===id&&!o.voided})});
-    $("bulkBar").hidden=!S.isAdmin||!ids.length;$("bulkN").textContent=ids.length+" selected";if(S.bulkArm&&S.bulkArmN!==ids.length)bulkReset();S.bulkArmN=ids.length}
+    $("bulkBar").hidden=!S.isAdmin||!ids.length;$("bulkN").textContent=ids.length+" selected";if(S.bulkArm&&S.bulkArmN!==ids.length)bulkReset();S.bulkArmN=ids.length;setTimeout(thTop,0)}
+  function thTop(){var b=$("bulkBar"),m=window.matchMedia&&window.matchMedia("(max-width:760px)").matches;document.documentElement.style.setProperty("--thTop",(!b||b.hidden||m)?"0px":(b.offsetHeight+4)+"px")}
+  window.addEventListener("resize",thTop);
   var DEFREMARK="Must arrive before 3.00pm";
   function stopFromCust(c){return {customer:c.name,customerId:c.id,address:c.address||"",contact:c.contact||"",phone:c.phone||"",remark:c.remark||DEFREMARK,unloadDate:"",dn:"",mapLink:c.mapLink||""}}
 
@@ -1618,6 +1641,7 @@ header.top.hb .hb-greet{order:1}
       var sent=oo.filter(function(o){return o.sentAt&&o.sentTo}).map(function(o){return o.sentTo}),su={};sent.forEach(function(x){su[x]=(su[x]||0)+1});
       S.sel={};bulkReset();["bulkT","bulkLD","bulkUD","bulkP","bulkS"].forEach(function(k){$(k).value=""});renderOrders(true);
       toast(done(oo.length-skip)+(skip?" · "+skip+" skipped (no transporter)":""))}).catch(showErr)}
+  new (window.MutationObserver||function(){this.observe=function(){}})(function(){thTop()}).observe($("bulkBar"),{childList:true,subtree:true,attributes:true});
   $("bulkGo").addEventListener("click",function(){
     var ids=bulkIds();if(!ids.length)return;
     var tn=$("bulkT").value.trim(),ld=$("bulkLD").value,ud=$("bulkUD").value,pk=$("bulkP").value.trim(),st=$("bulkS").value;
